@@ -1,0 +1,6 @@
+Flask
+Flask-MySQLdb
+cloudinary
+groq
+python-dotenv
+requests
