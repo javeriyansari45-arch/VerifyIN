@@ -245,6 +245,8 @@ Brand: <the formal manufacturer/company name only, or "Not clearly visible">"""
 def home():
     return render_template('home.html')
 
+    
+
 
 @app.route('/complaint', methods=['GET', 'POST'])
 def complaint():
@@ -413,5 +415,5 @@ def scan():
     """
 
 
-if __name__ == '__main__':
-    app.run(debug=True)
+if __name__ == "__main__":
+    app.run(debug=False, use_reloader=False, host="127.0.0.1", port=8000)

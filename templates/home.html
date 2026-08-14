@@ -5,1541 +5,1010 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>VerifyIN - Dashboard</title>
-
-    <!-- Tailwind -->
-    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <title>VerifyIN - Food Safety Dashboard</title>
 
     <!-- Google Fonts -->
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Manrope:wght@400;500;600;700;800&family=Material+Symbols+Outlined:FILL,wght@0..1,100..700&display=swap"
-        rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <!-- Tailwind Configuration -->
-    <script>
-        tailwind.config = {
-            darkMode: "class",
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
 
-            theme: {
-                extend: {
+    <!-- Material Symbols -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined"
+          rel="stylesheet">
 
-                    colors: {
-                        primary: "#111d48",
-                        "primary-container": "#28335f",
-                        "primary-fixed": "#dde1ff",
-                        "primary-fixed-dim": "#b9c4f9",
-
-                        secondary: "#64529e",
-                        "secondary-container": "#bdaafe",
-                        "secondary-fixed": "#e8deff",
-                        "secondary-fixed-dim": "#cdbdff",
-
-                        tertiary: "#301d00",
-                        "tertiary-container": "#4c3000",
-                        "tertiary-fixed": "#ffddb3",
-                        "tertiary-fixed-dim": "#fcba58",
-
-                        error: "#ba1a1a",
-                        "error-container": "#ffdad6",
-
-                        background: "#fdf9f0",
-                        surface: "#fdf9f0",
-                        "surface-bright": "#fdf9f0",
-                        "surface-dim": "#dddad1",
-                        "surface-variant": "#e6e2d9",
-                        "surface-container-lowest": "#ffffff",
-                        "surface-container-low": "#f7f3ea",
-                        "surface-container": "#f1eee5",
-                        "surface-container-high": "#ece8df",
-                        "surface-container-highest": "#e6e2d9",
-
-                        outline: "#767680",
-                        "outline-variant": "#c6c5d0",
-
-                        "on-surface": "#1c1c16",
-                        "on-surface-variant": "#45464f",
-
-                        "on-primary": "#ffffff",
-                        "on-primary-container": "#919ccf",
-                        "on-primary-fixed": "#0b1843",
-                        "on-primary-fixed-variant": "#394471",
-
-                        "on-secondary": "#ffffff",
-                        "on-secondary-container": "#4c3a85",
-                        "on-secondary-fixed": "#200658",
-                        "on-secondary-fixed-variant": "#4c3a85",
-
-                        "on-tertiary": "#ffffff",
-                        "on-tertiary-container": "#cf9335",
-                        "on-tertiary-fixed": "#291800",
-                        "on-tertiary-fixed-variant": "#624000",
-
-                        "on-error": "#ffffff",
-                        "on-error-container": "#93000a",
-
-                        "inverse-primary": "#b9c4f9",
-                        "inverse-surface": "#31302b",
-                        "inverse-on-surface": "#f4f0e7"
-                    },
-
-                    borderRadius: {
-                        DEFAULT: "0.125rem",
-                        lg: "0.25rem",
-                        xl: "0.5rem",
-                        full: "0.75rem"
-                    },
-
-                    spacing: {
-                        "container-max": "1200px",
-                        base: "8px",
-                        "margin-mobile": "16px",
-                        gutter: "24px",
-                        "margin-desktop": "40px"
-                    },
-
-                    fontFamily: {
-                        display: ["Manrope"],
-                        "headline-lg": ["Manrope"],
-                        "headline-md": ["Manrope"],
-                        "body-md": ["DM Sans"],
-                        "body-lg": ["DM Sans"],
-                        "body-sm": ["DM Sans"],
-                        button: ["Manrope"],
-                        "label-md": ["Manrope"]
-                    },
-
-                    fontSize: {
-                        display: [
-                            "48px",
-                            {
-                                lineHeight: "1.1",
-                                letterSpacing: "-0.02em",
-                                fontWeight: "800"
-                            }
-                        ],
-
-                        "headline-lg": [
-                            "32px",
-                            {
-                                lineHeight: "1.2",
-                                letterSpacing: "-0.01em",
-                                fontWeight: "700"
-                            }
-                        ],
-
-                        "headline-lg-mobile": [
-                            "28px",
-                            {
-                                lineHeight: "1.2",
-                                fontWeight: "700"
-                            }
-                        ],
-
-                        "headline-md": [
-                            "24px",
-                            {
-                                lineHeight: "1.3",
-                                fontWeight: "700"
-                            }
-                        ],
-
-                        "body-md": [
-                            "16px",
-                            {
-                                lineHeight: "1.6",
-                                fontWeight: "400"
-                            }
-                        ],
-
-                        "body-lg": [
-                            "18px",
-                            {
-                                lineHeight: "1.6",
-                                fontWeight: "400"
-                            }
-                        ],
-
-                        "body-sm": [
-                            "14px",
-                            {
-                                lineHeight: "1.5",
-                                fontWeight: "400"
-                            }
-                        ],
-
-                        button: [
-                            "16px",
-                            {
-                                lineHeight: "1",
-                                fontWeight: "600"
-                            }
-                        ],
-
-                        "label-md": [
-                            "14px",
-                            {
-                                lineHeight: "1",
-                                letterSpacing: "0.05em",
-                                fontWeight: "600"
-                            }
-                        ]
-                    }
-                }
-            }
-        };
-    </script>
-
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="css/style.css">
-
-    <!-- JavaScript -->
-    <script src="js/script.js" defer></script>
+    <!-- VerifyIN CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/home.css') }}">
 </head>
 
+<body>
 
-<body class="antialiased min-h-screen flex">
+<!-- =====================================================
+     SIDEBAR
+===================================================== -->
 
-    <!-- =====================================================
-         MOBILE OVERLAY
-    ====================================================== -->
+<aside class="sidebar">
 
-    <div id="sidebarOverlay"
-        class="fixed inset-0 bg-black/40 z-40 hidden md:hidden">
+    <div class="brand">
+
+        <div class="brand-icon">
+            <span class="material-symbols-outlined">verified_user</span>
+        </div>
+
+        <div>
+            <div class="brand-name">
+                Verify<span>IN</span>
+            </div>
+
+            <div class="brand-tagline">
+                Food Safety. People First.
+            </div>
+        </div>
+
     </div>
 
 
-    <!-- =====================================================
-         SIDEBAR
-    ====================================================== -->
+    <nav class="sidebar-menu">
 
-    <nav id="sidebar"
-        class="fixed left-0 top-0 h-full w-72 bg-primary-container border-r border-outline-variant z-50 flex flex-col p-4 transform -translate-x-full md:translate-x-0 transition-transform duration-300">
+        <a href="{{ url_for('home') }}" class="nav-item active">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span>Dashboard</span>
+        </a>
 
-        <!-- Logo -->
+        <a href="{{ url_for('scan') }}" class="nav-item">
+            <span class="material-symbols-outlined">qr_code_scanner</span>
+            <span>Scan Product</span>
+        </a>
 
-        <div class="mb-10 flex items-center gap-3 px-3">
+        <a href="#" class="nav-item">
+            <span class="material-symbols-outlined">biotech</span>
+            <span>Ingredient Check</span>
+        </a>
 
-            <span
-                class="material-symbols-outlined text-on-primary text-3xl icon-fill">
-                verified_user
-            </span>
+        <a href="#" class="nav-item">
+            <span class="material-symbols-outlined">fact_check</span>
+            <span>Food Check</span>
+        </a>
 
-            <div>
+        <a href="#" class="nav-item">
+            <span class="material-symbols-outlined">report_problem</span>
+            <span>My Complaints</span>
+        </a>
 
-                <div
-                    class="font-display text-headline-md font-extrabold text-on-primary">
-                    Verify<span class="text-secondary-fixed">IN</span>
-                </div>
+        <a href="#" class="nav-item">
+            <span class="material-symbols-outlined">warning</span>
+            <span>Food Alerts</span>
+        </a>
 
-                <div
-                    class="font-label-md text-label-md text-on-primary-container">
-                    Food Safety. People First.
-                </div>
+        <a href="#" class="nav-item">
+            <span class="material-symbols-outlined">analytics</span>
+            <span>Reports</span>
+        </a>
 
-            </div>
-
-        </div>
-
-
-        <!-- Navigation -->
-
-        <div class="flex-1 overflow-y-auto space-y-2 pr-2">
-
-            <a href="#"
-                data-page="Dashboard"
-                class="nav-link active flex items-center gap-3 px-4 py-3 text-on-primary-fixed-variant bg-surface-container-highest font-bold rounded-lg">
-
-                <span class="material-symbols-outlined icon-fill">
-                    dashboard
-                </span>
-
-                <span class="font-label-md text-label-md">
-                    Dashboard
-                </span>
-
-            </a>
-
-
-            <a href="#"
-                data-page="Scan Product"
-                class="nav-link flex items-center gap-3 px-4 py-3 text-on-primary-container font-medium rounded-lg">
-
-                <span class="material-symbols-outlined">
-                    qr_code_scanner
-                </span>
-
-                <span class="font-label-md text-label-md">
-                    Scan Product
-                </span>
-
-            </a>
-
-
-            <a href="#"
-                data-page="Ingredient Check"
-                class="nav-link flex items-center gap-3 px-4 py-3 text-on-primary-container font-medium rounded-lg">
-
-                <span class="material-symbols-outlined">
-                    biotech
-                </span>
-
-                <span class="font-label-md text-label-md">
-                    Ingredient Check
-                </span>
-
-            </a>
-
-
-            <a href="#"
-                data-page="Food Check"
-                class="nav-link flex items-center gap-3 px-4 py-3 text-on-primary-container font-medium rounded-lg">
-
-                <span class="material-symbols-outlined">
-                    fact_check
-                </span>
-
-                <span class="font-label-md text-label-md">
-                    Food Check
-                </span>
-
-            </a>
-
-
-            <a href="#"
-                data-page="My Complaints"
-                class="nav-link flex items-center gap-3 px-4 py-3 text-on-primary-container font-medium rounded-lg">
-
-                <span class="material-symbols-outlined">
-                    report_problem
-                </span>
-
-                <span class="font-label-md text-label-md">
-                    My Complaints
-                </span>
-
-            </a>
-
-
-            <a href="#"
-                data-page="Food Alerts"
-                class="nav-link flex items-center gap-3 px-4 py-3 text-on-primary-container font-medium rounded-lg">
-
-                <span class="material-symbols-outlined">
-                    warning
-                </span>
-
-                <span class="font-label-md text-label-md">
-                    Food Alerts
-                </span>
-
-            </a>
-
-
-            <a href="#"
-                data-page="Reports"
-                class="nav-link flex items-center gap-3 px-4 py-3 text-on-primary-container font-medium rounded-lg">
-
-                <span class="material-symbols-outlined">
-                    analytics
-                </span>
-
-                <span class="font-label-md text-label-md">
-                    Reports
-                </span>
-
-            </a>
-
-
-            <a href="#"
-                data-page="FSSAI Resources"
-                class="nav-link flex items-center gap-3 px-4 py-3 text-on-primary-container font-medium rounded-lg">
-
-                <span class="material-symbols-outlined">
-                    library_books
-                </span>
-
-                <span class="font-label-md text-label-md">
-                    FSSAI Resources
-                </span>
-
-            </a>
-
-        </div>
-
-
-        <!-- Report -->
-
-        <div class="mt-auto pt-8 border-t border-primary-fixed-variant/30 px-2 pb-4">
-
-            <button id="reportIssueBtn"
-                class="w-full bg-surface-container-highest text-primary font-button text-button py-3 px-4 rounded-lg flex items-center justify-center gap-2 hover:bg-surface-variant">
-
-                <span class="material-symbols-outlined">
-                    campaign
-                </span>
-
-                Report an Issue
-
-            </button>
-
-        </div>
+        <a href="#" class="nav-item">
+            <span class="material-symbols-outlined">library_books</span>
+            <span>FSSAI Resources</span>
+        </a>
 
     </nav>
 
 
-    <!-- =====================================================
-         MAIN
-    ====================================================== -->
+    <div class="sidebar-bottom">
 
-    <main
-        class="flex-1 ml-0 md:ml-72 min-h-screen flex flex-col w-full max-w-[1280px] mx-auto relative">
+        <button class="report-button">
+            <span class="material-symbols-outlined">campaign</span>
+            Report an Issue
+        </button>
+
+    </div>
+
+</aside>
 
 
-        <!-- =================================================
-             TOP NAVIGATION
-        ================================================== -->
+<!-- =====================================================
+     MAIN
+===================================================== -->
 
-        <header
-            class="bg-surface border-b border-outline-variant/30 h-16 sticky top-0 z-30 flex justify-between items-center w-full px-6 md:px-12">
+<main class="main">
 
-            <!-- Mobile Menu -->
+    <!-- TOP BAR -->
 
-            <button id="mobileMenuBtn"
-                class="md:hidden text-on-surface-variant mr-3">
+    <header class="topbar">
+
+        <button class="mobile-menu-button" type="button">
+            <span class="material-symbols-outlined">menu</span>
+        </button>
+
+
+        <div class="breadcrumb">
+            <span>Dashboard</span>
+            <span class="material-symbols-outlined">chevron_right</span>
+            <strong>Home</strong>
+        </div>
+
+
+        <div class="global-search">
+
+            <span class="material-symbols-outlined">
+                search
+            </span>
+
+            <input
+                type="text"
+                placeholder="Search products, ingredients, reports..."
+                autocomplete="off">
+
+        </div>
+
+
+        <div class="topbar-actions">
+
+            <button class="notification-button" type="button">
 
                 <span class="material-symbols-outlined">
-                    menu
+                    notifications
+                </span>
+
+                <span class="notification-dot"></span>
+
+            </button>
+
+
+            <button class="settings-button" type="button">
+
+                <span class="material-symbols-outlined">
+                    settings
                 </span>
 
             </button>
 
 
-            <!-- Breadcrumb -->
+            <div class="profile">
 
-            <div class="hidden sm:flex items-center text-on-surface-variant font-label-md text-label-md">
+                <div class="profile-avatar">
+                    ZA
+                </div>
 
-                <span>
-                    Dashboard
+                <span class="profile-name">
+                    Zara Ansari
                 </span>
 
-                <span
-                    class="material-symbols-outlined text-[16px] mx-1">
-                    chevron_right
-                </span>
-
-                <span class="text-primary">
-                    Home
+                <span class="material-symbols-outlined">
+                    expand_more
                 </span>
 
             </div>
 
+        </div>
 
-            <!-- Search -->
-
-            <div
-                class="flex-1 max-w-md mx-6 hidden md:block relative">
-
-                <span
-                    class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">
-                    search
-                </span>
-
-                <input
-                    id="searchInput"
-                    class="w-full bg-surface-container border-none rounded-full py-2 pl-10 pr-4 font-body-sm text-body-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary/20 placeholder:text-on-surface-variant/70"
-                    placeholder="Search for products, ingredients, reports..."
-                    type="text">
-
-            </div>
+    </header>
 
 
-            <!-- Right Side -->
+    <!-- PAGE CONTENT -->
 
-            <div class="flex items-center gap-4">
-
-                <!-- Notifications -->
-
-                <button
-                    id="notificationBtn"
-                    class="text-on-surface-variant hover:text-primary relative">
-
-                    <span class="material-symbols-outlined">
-                        notifications
-                    </span>
-
-                    <span
-                        class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full ring-2 ring-surface">
-                    </span>
-
-                </button>
-
-
-                <!-- Settings -->
-
-                <button
-                    id="settingsBtn"
-                    class="text-on-surface-variant hover:text-primary">
-
-                    <span class="material-symbols-outlined">
-                        settings
-                    </span>
-
-                </button>
-
-
-                <!-- User -->
-
-                <button
-                    id="profileBtn"
-                    class="flex items-center gap-3 pl-4 border-l border-outline-variant/50">
-
-                    <div
-                        class="w-8 h-8 rounded-full bg-secondary flex items-center justify-center text-white font-bold">
-                        ZA
-                    </div>
-
-                    <span
-                        class="hidden sm:block font-label-md text-label-md text-primary">
-                        Zara Ansari
-                    </span>
-
-                    <span
-                        class="material-symbols-outlined text-[20px] text-on-surface-variant">
-                        expand_more
-                    </span>
-
-                </button>
-
-            </div>
-
-        </header>
+    <div class="page-content">
 
 
         <!-- =================================================
-             CONTENT
+             HERO
         ================================================== -->
 
-        <div
-            class="flex-1 overflow-y-auto px-6 py-12 md:px-12 md:py-16 space-y-24">
+        <section class="hero-section">
 
 
-            <!-- =================================================
-                 HERO
-            ================================================== -->
+            <div class="hero-content">
 
-            <section
-                class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                <div class="hero-badge">
 
-                <!-- Hero Text -->
+                    <span class="material-symbols-outlined">
+                        verified
+                    </span>
 
-                <div class="lg:col-span-5 space-y-8">
-
-                    <div
-                        class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed font-label-md text-[12px] uppercase tracking-widest">
-
-                        <span class="material-symbols-outlined text-[14px]">
-                            policy
-                        </span>
-
-                        Verify Before You Trust
-
-                    </div>
-
-
-                    <h1
-                        class="font-display text-headline-lg-mobile md:text-display text-on-surface leading-tight">
-
-                        Know what's inside.
-                        <br>
-
-                        <span class="text-secondary">
-                            Know what you're buying.
-                        </span>
-
-                    </h1>
-
-
-                    <p
-                        class="font-body-lg text-body-lg text-on-surface-variant max-w-lg leading-relaxed">
-
-                        Empowering consumers with instant, reliable food-safety checks. Analyze ingredients, verify authentic packaging, and report issues directly to regulatory bodies.
-
-                    </p>
-
-
-                    <div
-                        class="flex flex-wrap items-center pt-4 gap-4">
-
-                        <button
-                            id="heroScanBtn"
-                            class="bg-primary text-on-primary font-button text-button px-8 py-4 rounded-xl flex items-center gap-2 hover:bg-primary-container hover:-translate-y-0.5">
-
-                            <span class="material-symbols-outlined text-[20px]">
-                                qr_code_scanner
-                            </span>
-
-                            Scan a Product
-
-                            <span class="material-symbols-outlined text-[18px]">
-                                arrow_forward
-                            </span>
-
-                        </button>
-
-
-                        <button
-                            id="heroReportBtn"
-                            class="bg-transparent text-on-surface font-button text-button px-8 py-4 rounded-xl flex items-center gap-2 hover:bg-surface-container">
-
-                            <span class="material-symbols-outlined text-[20px]">
-                                campaign
-                            </span>
-
-                            Report an Issue
-
-                        </button>
-
-                    </div>
+                    Verify Before You Trust
 
                 </div>
 
 
-                <!-- Hero Image -->
+                <h1 class="hero-title">
 
-                <div
-                    class="lg:col-span-7 relative h-[400px] lg:h-[500px] flex items-center justify-center overflow-hidden">
+                    Know what's inside.
 
-                    <div
-                        class="absolute inset-0 bg-[#F1EEE5] opacity-40 blur-[100px] rounded-full scale-110">
-                    </div>
+                    <span>
+                        Know what you're buying.
+                    </span>
 
-                    <div
-                        class="absolute inset-0 bg-[#FFF8E1] opacity-30 blur-[120px] rounded-full scale-125">
-                    </div>
+                </h1>
 
 
-                    <div
-                        class="relative w-full h-full flex items-center justify-center">
+                <p class="hero-description">
 
-                        <div
-                            class="absolute inset-0 z-20 shadow-[inset_0_0_80px_60px_#fdf9f0] pointer-events-none">
-                        </div>
+                    Empowering consumers with instant,
+                    reliable food-safety checks. Analyze
+                    ingredients, verify authentic packaging,
+                    and report suspicious products directly.
+
+                </p>
 
 
-                        <img
-                            class="relative z-10 w-full h-full object-cover opacity-90 mix-blend-multiply hero-product-image"
-                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuAi5u0lLptkUGj5ySsa8iN9rnKatdcKl7MIomFJq2lUG6BkvXFal5uSt6ajgcQ7utLJch4INWoDdNXsrXgEtVafxseagqCo0Lk0IusyEVstHOqxLMCPh7XpKupMsPjsEMEENAKfzkHIQhgIusMArfoVKg0b6GOPnhGh8sOqAKztwMD3Ft1zn0BtaqWd8dUWWoW1W1mlaXAK_oYR7RL20X_kRXjeqL98rnec6UEuBDt64sOr4aKfhwwtaEw2mv6fHyOeqA"
-                            alt="Packaged food products">
+                <div class="hero-buttons">
 
-                    </div>
+                    <a href="{{ url_for('scan') }}"
+                       class="btn-primary">
+
+                        <span class="material-symbols-outlined">
+                            qr_code_scanner
+                        </span>
+
+                        Scan a Product
+
+                        <span class="material-symbols-outlined">
+                            arrow_forward
+                        </span>
+
+                    </a>
+
+
+                    <button class="btn-secondary"
+                            type="button">
+
+                        <span class="material-symbols-outlined">
+                            campaign
+                        </span>
+
+                        Report an Issue
+
+                    </button>
 
                 </div>
 
-            </section>
+            </div>
 
 
             <!-- =================================================
-                 QUICK ACTIONS
+                 PRODUCT COLLAGE
             ================================================== -->
 
-            <section class="space-y-8">
+            <div class="product-collage">
 
-                <div class="flex justify-between items-end pb-4">
 
-                    <h2
-                        class="font-headline-md text-headline-md text-on-surface">
+                <!-- Soft background circles -->
 
+                <div class="collage-glow glow-one"></div>
+                <div class="collage-glow glow-two"></div>
+
+
+                <!-- Safety doodles -->
+
+                <div class="doodle shield-doodle">
+
+                    <span class="material-symbols-outlined">
+                        verified_user
+                    </span>
+
+                </div>
+
+
+                <div class="doodle warning-doodle">
+
+                    <span class="material-symbols-outlined">
+                        warning
+                    </span>
+
+                </div>
+
+
+                <div class="doodle search-doodle">
+
+                    <span class="material-symbols-outlined">
+                        search
+                    </span>
+
+                </div>
+
+
+                <div class="doodle fraud-doodle">
+
+                    <span class="material-symbols-outlined">
+                        report
+                    </span>
+
+                </div>
+
+
+                <div class="check-doodle">
+                    ✓
+                </div>
+
+
+                <div class="barcode-doodle">
+
+                    <span class="material-symbols-outlined">
+                        barcode
+                    </span>
+
+                </div>
+
+
+                <!-- PRODUCTS -->
+
+                <img
+                    src="{{ url_for('static', filename='images/maggi.png') }}"
+                    class="product product-maggi"
+                    alt="Maggi noodles">
+
+
+                <img
+                    src="{{ url_for('static', filename='images/lays.png') }}"
+                    class="product product-lays"
+                    alt="Lay's potato chips">
+
+
+                <img
+                    src="{{ url_for('static', filename='images/real.png') }}"
+                    class="product product-real"
+                    alt="Real fruit juice">
+
+
+                <img
+                    src="{{ url_for('static', filename='images/cheetos.png') }}"
+                    class="product product-cheetos"
+                    alt="Cheetos">
+
+
+                <img
+                    src="{{ url_for('static', filename='images/biscuit.png') }}"
+                    class="product product-biscuit"
+                    alt="Biscuits">
+
+
+                <img
+                    src="{{ url_for('static', filename='images/kurkure.png') }}"
+                    class="product product-kurkure"
+                    alt="Kurkure">
+
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================================
+             QUICK ACTIONS
+        ================================================== -->
+
+        <section class="quick-actions">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        QUICK CHECKS
+                    </span>
+
+                    <h2>
                         What do you want to check?
-
                     </h2>
 
                 </div>
 
-
-                <div
-                    class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            </div>
 
 
-                    <!-- Scan Product -->
-
-                    <a href="#"
-                        data-action="scan"
-                        class="action-card group block bg-surface-container-lowest rounded-2xl p-8 hover:bg-surface-container-low hover:-translate-y-1 shadow-sm hover:shadow-md">
-
-                        <div
-                            class="w-14 h-14 rounded-xl bg-primary-fixed flex items-center justify-center text-on-primary-fixed mb-6 group-hover:scale-110">
-
-                            <span class="material-symbols-outlined text-3xl icon-fill">
-                                qr_code_scanner
-                            </span>
-
-                        </div>
+            <div class="action-grid">
 
 
-                        <h3
-                            class="font-headline-md text-[22px] text-on-surface mb-3 flex items-center justify-between">
+                <a href="{{ url_for('scan') }}"
+                   class="action-card">
 
+                    <div class="action-icon blue">
+
+                        <span class="material-symbols-outlined">
+                            qr_code_scanner
+                        </span>
+
+                    </div>
+
+                    <div>
+
+                        <h3>
                             Scan Product
-
-                            <span
-                                class="material-symbols-outlined opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 text-primary">
-                                arrow_forward
-                            </span>
-
                         </h3>
 
-
-                        <p
-                            class="font-body-md text-on-surface-variant leading-relaxed">
-
-                            Check authenticity and verify safety standards globally.
-
+                        <p>
+                            Check packaging, dates and
+                            product safety.
                         </p>
 
-                    </a>
+                    </div>
+
+                    <span class="material-symbols-outlined action-arrow">
+                        arrow_forward
+                    </span>
+
+                </a>
 
 
-                    <!-- Ingredient -->
+                <a href="#" class="action-card">
 
-                    <a href="#"
-                        data-action="ingredients"
-                        class="action-card group block bg-surface-container-lowest rounded-2xl p-8 hover:bg-surface-container-low hover:-translate-y-1 shadow-sm hover:shadow-md">
+                    <div class="action-icon purple">
 
-                        <div
-                            class="w-14 h-14 rounded-xl bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed mb-6 group-hover:scale-110">
+                        <span class="material-symbols-outlined">
+                            biotech
+                        </span>
 
-                            <span class="material-symbols-outlined text-3xl icon-fill">
-                                biotech
-                            </span>
+                    </div>
 
-                        </div>
+                    <div>
 
-
-                        <h3
-                            class="font-headline-md text-[22px] text-on-surface mb-3 flex items-center justify-between">
-
+                        <h3>
                             Check Ingredients
-
-                            <span
-                                class="material-symbols-outlined opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 text-primary">
-                                arrow_forward
-                            </span>
-
                         </h3>
 
-
-                        <p
-                            class="font-body-md text-on-surface-variant leading-relaxed">
-
-                            Analyze ingredient lists against global safety databases.
-
+                        <p>
+                            Analyze ingredients against
+                            food-safety databases.
                         </p>
 
-                    </a>
+                    </div>
+
+                    <span class="material-symbols-outlined action-arrow">
+                        arrow_forward
+                    </span>
+
+                </a>
 
 
-                    <!-- Food -->
+                <a href="#" class="action-card">
 
-                    <a href="#"
-                        data-action="food"
-                        class="action-card group block bg-surface-container-lowest rounded-2xl p-8 hover:bg-surface-container-low hover:-translate-y-1 shadow-sm hover:shadow-md">
+                    <div class="action-icon orange">
 
-                        <div
-                            class="w-14 h-14 rounded-xl bg-[#FFE0B2] text-[#E65100] flex items-center justify-center mb-6 group-hover:scale-110">
+                        <span class="material-symbols-outlined">
+                            restaurant_menu
+                        </span>
 
-                            <span class="material-symbols-outlined text-3xl icon-fill">
-                                restaurant_menu
-                            </span>
+                    </div>
 
-                        </div>
+                    <div>
 
-
-                        <h3
-                            class="font-headline-md text-[22px] text-on-surface mb-3 flex items-center justify-between">
-
+                        <h3>
                             Check Food
-
-                            <span
-                                class="material-symbols-outlined opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 text-primary">
-                                arrow_forward
-                            </span>
-
                         </h3>
 
-
-                        <p
-                            class="font-body-md text-on-surface-variant leading-relaxed">
-
-                            Determine if a specific food product is safe for consumption.
-
+                        <p>
+                            Determine whether food is safe
+                            for consumption.
                         </p>
 
-                    </a>
+                    </div>
 
-                </div>
+                    <span class="material-symbols-outlined action-arrow">
+                        arrow_forward
+                    </span>
 
-            </section>
+                </a>
 
+            </div>
 
-            <!-- =================================================
-                 LOWER DASHBOARD
-            ================================================== -->
-
-            <div
-                class="grid grid-cols-1 xl:grid-cols-3 gap-16">
+        </section>
 
 
-                <!-- LEFT -->
+        <!-- =================================================
+             DASHBOARD
+        ================================================== -->
 
-                <div class="xl:col-span-2 space-y-16">
-
-
-                    <!-- Statistics -->
-
-                    <section>
-
-                        <h2
-                            class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mb-6">
-
-                            Safety Snapshot
-
-                        </h2>
+        <section class="dashboard-grid">
 
 
-                        <div
-                            class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <!-- LEFT -->
+
+            <div class="dashboard-main">
 
 
-                            <div
-                                class="stat-card bg-surface-container-lowest rounded-2xl p-6 flex flex-col items-center text-center shadow-sm">
+                <!-- SAFETY SNAPSHOT -->
 
-                                <span
-                                    class="font-display text-[32px] font-bold text-primary mb-1">
-                                    128
-                                </span>
+                <section class="snapshot-section">
 
-                                <span
-                                    class="font-body-sm text-[13px] text-on-surface-variant">
-                                    Products Checked
-                                </span>
+                    <div class="section-heading">
 
-                            </div>
+                        <div>
 
+                            <span class="section-label">
+                                YOUR ACTIVITY
+                            </span>
 
-                            <div
-                                class="stat-card bg-surface-container-lowest rounded-2xl p-6 flex flex-col items-center text-center shadow-sm">
-
-                                <span
-                                    class="font-display text-[32px] font-bold text-secondary mb-1">
-                                    342
-                                </span>
-
-                                <span
-                                    class="font-body-sm text-[13px] text-on-surface-variant">
-                                    Ingredients Reviewed
-                                </span>
-
-                            </div>
-
-
-                            <div
-                                class="stat-card bg-surface-container-lowest rounded-2xl p-6 flex flex-col items-center text-center shadow-sm">
-
-                                <span
-                                    class="font-display text-[32px] font-bold text-on-surface mb-1">
-                                    12
-                                </span>
-
-                                <span
-                                    class="font-body-sm text-[13px] text-on-surface-variant">
-                                    Reports Submitted
-                                </span>
-
-                            </div>
-
-
-                            <div
-                                class="stat-card bg-surface-container-lowest rounded-2xl p-6 flex flex-col items-center text-center shadow-sm">
-
-                                <span
-                                    class="font-display text-[32px] font-bold text-error mb-1">
-                                    7
-                                </span>
-
-                                <span
-                                    class="font-body-sm text-[13px] text-on-surface-variant">
-                                    Safety Alerts
-                                </span>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-
-                    <!-- Recent Scans -->
-
-                    <section class="space-y-6">
-
-                        <div
-                            class="flex justify-between items-end pb-2">
-
-                            <h2
-                                class="font-headline-md text-[24px] text-on-surface">
-
-                                Recent Scans
-
+                            <h2>
+                                Safety Snapshot
                             </h2>
 
-                            <a
-                                href="#"
-                                id="viewAllScans"
-                                class="font-label-md text-label-md text-primary hover:underline">
+                        </div>
 
-                                View all
+                    </div>
+
+
+                    <div class="stats-grid">
+
+
+                        <div class="stat-card">
+
+                            <span class="material-symbols-outlined stat-icon">
+                                inventory_2
+                            </span>
+
+                            <strong>128</strong>
+
+                            <span>
+                                Products Checked
+                            </span>
+
+                        </div>
+
+
+                        <div class="stat-card">
+
+                            <span class="material-symbols-outlined stat-icon">
+                                science
+                            </span>
+
+                            <strong>342</strong>
+
+                            <span>
+                                Ingredients Reviewed
+                            </span>
+
+                        </div>
+
+
+                        <div class="stat-card">
+
+                            <span class="material-symbols-outlined stat-icon">
+                                report
+                            </span>
+
+                            <strong>12</strong>
+
+                            <span>
+                                Reports Submitted
+                            </span>
+
+                        </div>
+
+
+                        <div class="stat-card danger">
+
+                            <span class="material-symbols-outlined stat-icon">
+                                warning
+                            </span>
+
+                            <strong>7</strong>
+
+                            <span>
+                                Safety Alerts
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- RECENT SCANS -->
+
+                <section class="recent-scans">
+
+                    <div class="section-heading section-heading-row">
+
+                        <div>
+
+                            <span class="section-label">
+                                RECENT ACTIVITY
+                            </span>
+
+                            <h2>
+                                Recent Scans
+                            </h2>
+
+                        </div>
+
+                        <a href="#">
+                            View all
+                        </a>
+
+                    </div>
+
+
+                    <div class="scan-list">
+
+
+                        <div class="scan-item"
+                             data-search="maggi instant noodles">
+
+                            <div class="scan-product">
+
+                                <div class="scan-image">
+
+                                    <img
+                                        src="{{ url_for('static', filename='images/maggi.png') }}"
+                                        alt="Maggi">
+
+                                </div>
+
+                                <div>
+
+                                    <h3>
+                                        Instant Noodles
+                                    </h3>
+
+                                    <p>
+                                        Scanned 10 mins ago
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="scan-result safe">
+
+                                <span class="material-symbols-outlined">
+                                    check_circle
+                                </span>
+
+                                Safe
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="scan-item"
+                             data-search="real fruit juice">
+
+                            <div class="scan-product">
+
+                                <div class="scan-image">
+
+                                    <img
+                                        src="{{ url_for('static', filename='images/real.png') }}"
+                                        alt="Real Juice">
+
+                                </div>
+
+                                <div>
+
+                                    <h3>
+                                        Real Fruit Juice
+                                    </h3>
+
+                                    <p>
+                                        Scanned 1 hour ago
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="scan-result moderate">
+
+                                <span class="material-symbols-outlined">
+                                    warning
+                                </span>
+
+                                Moderate Risk
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="scan-item"
+                             data-search="lays potato chips">
+
+                            <div class="scan-product">
+
+                                <div class="scan-image">
+
+                                    <img
+                                        src="{{ url_for('static', filename='images/lays.png') }}"
+                                        alt="Lay's">
+
+                                </div>
+
+                                <div>
+
+                                    <h3>
+                                        Potato Chips
+                                    </h3>
+
+                                    <p>
+                                        Scanned 3 hours ago
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="scan-result unsafe">
+
+                                <span class="material-symbols-outlined">
+                                    cancel
+                                </span>
+
+                                Unsafe
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="scan-item"
+                             data-search="kurkure snack">
+
+                            <div class="scan-product">
+
+                                <div class="scan-image">
+
+                                    <img
+                                        src="{{ url_for('static', filename='images/kurkure.png') }}"
+                                        alt="Kurkure">
+
+                                </div>
+
+                                <div>
+
+                                    <h3>
+                                        Kurkure Snack
+                                    </h3>
+
+                                    <p>
+                                        Yesterday
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="scan-result safe">
+
+                                <span class="material-symbols-outlined">
+                                    check_circle
+                                </span>
+
+                                Safe
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+
+            <!-- RIGHT -->
+
+            <aside class="dashboard-sidebar">
+
+
+                <!-- UPLOAD -->
+
+                <section class="upload-widget">
+
+                    <div class="upload-icon">
+
+                        <span class="material-symbols-outlined">
+                            add_a_photo
+                        </span>
+
+                    </div>
+
+
+                    <h2>
+                        Upload or Scan
+                    </h2>
+
+
+                    <p>
+                        Upload packaging, a label,
+                        or barcode image to verify it.
+                    </p>
+
+
+                    <a href="{{ url_for('scan') }}"
+                       class="upload-button">
+
+                        <span class="material-symbols-outlined">
+                            upload
+                        </span>
+
+                        Select Image
+
+                    </a>
+
+
+                    <div class="upload-divider">
+
+                        <span></span>
+
+                        <small>OR</small>
+
+                        <span></span>
+
+                    </div>
+
+
+                    <a href="{{ url_for('scan') }}"
+                       class="manual-button">
+
+                        <span class="material-symbols-outlined">
+                            edit
+                        </span>
+
+                        Enter Details Manually
+
+                    </a>
+
+                </section>
+
+
+                <!-- FOOD ALERTS -->
+
+                <section class="food-alerts">
+
+                    <div class="alerts-heading">
+
+                        <span class="material-symbols-outlined">
+                            campaign
+                        </span>
+
+                        <h2>
+                            Food Alerts
+                        </h2>
+
+                    </div>
+
+
+                    <div class="alert-card">
+
+                        <span class="material-symbols-outlined alert-symbol">
+                            warning
+                        </span>
+
+                        <div>
+
+                            <h3>
+                                Product Safety Alerts
+                            </h3>
+
+                            <p>
+                                Stay updated about potentially
+                                unsafe products and ingredients.
+                            </p>
+
+                            <a href="#">
+                                View alerts
+                                <span class="material-symbols-outlined">
+                                    arrow_forward
+                                </span>
+                            </a>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="alert-card">
+
+                        <span class="material-symbols-outlined alert-symbol">
+                            policy
+                        </span>
+
+                        <div>
+
+                            <h3>
+                                FSSAI Updates
+                            </h3>
+
+                            <p>
+                                Check the latest food-safety
+                                notices and regulatory updates.
+                            </p>
+
+                            <a href="#">
+                                View updates
+                                <span class="material-symbols-outlined">
+                                    arrow_forward
+                                </span>
 
                             </a>
 
                         </div>
 
+                    </div>
 
-                        <div
-                            id="recentScans"
-                            class="bg-surface-container-lowest rounded-2xl overflow-hidden divide-y divide-outline-variant/30 shadow-sm">
+                </section>
 
 
-                            <!-- Scan 1 -->
+                <!-- TRUST -->
 
-                            <div
-                                class="scan-item flex items-center justify-between p-6 hover:bg-surface-container-low group cursor-pointer"
-                                data-product="Instant Noodles (Spicy)"
-                                data-status="Safe">
+                <section class="trust-card">
 
-                                <div
-                                    class="flex items-center gap-6">
+                    <div class="trust-icon">
 
-                                    <div
-                                        class="w-16 h-16 rounded-xl bg-surface-container-high flex items-center justify-center overflow-hidden">
+                        <span class="material-symbols-outlined">
+                            verified
+                        </span>
 
-                                        <img
-                                            class="w-full h-full object-cover"
-                                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0yzIiUMpHYFdOrpgDnK3OloQJu-lDw05tlf9o0cbTsiLzYIXShzd56aZH_Q-cPzThirYT4S8mIQWZFcWKNVtH7LLNq-PjaRNxz3hYJoZP9XAnTw-FmXWIX92Bz_LVY8HyIBFwYK0-EEwmmq11Q2Iv6BB0u_QbwC3WqQmWleFNllPHhkKvKb_JnIs9m6Ba7WRzLRec7L-AZrOHqlSBy-_IYszSiVyoBHVY4lDJglKnZkuG1IK-M7Yc"
-                                            alt="Instant noodles">
+                    </div>
 
-                                    </div>
+                    <div>
 
-
-                                    <div>
-
-                                        <div
-                                            class="font-headline-md text-[18px] text-on-surface group-hover:text-primary">
-
-                                            Instant Noodles (Spicy)
-
-                                        </div>
-
-                                        <div
-                                            class="font-body-sm text-[13px] text-on-surface-variant mt-1">
-
-                                            Scanned 10 mins ago
-
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-
-                                <div class="flex items-center gap-6">
-
-                                    <span
-                                        class="status-safe inline-flex items-center px-3 py-1.5 rounded-md font-label-md text-[12px] uppercase tracking-wider">
-
-                                        Safe
-
-                                    </span>
-
-                                    <span
-                                        class="material-symbols-outlined text-outline-variant group-hover:text-primary">
-
-                                        chevron_right
-
-                                    </span>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- Scan 2 -->
-
-                            <div
-                                class="scan-item flex items-center justify-between p-6 hover:bg-surface-container-low group cursor-pointer"
-                                data-product="Mango Fruit Juice (1L)"
-                                data-status="Moderate Risk">
-
-                                <div
-                                    class="flex items-center gap-6">
-
-                                    <div
-                                        class="w-16 h-16 rounded-xl bg-surface-container-high flex items-center justify-center overflow-hidden">
-
-                                        <img
-                                            class="w-full h-full object-cover"
-                                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgOMFsjKTCvLBc0ZCMP62sO9Yhyxf-Lmw7zUR610N0tbNFmaAT9hu96w2vkGMydH_YmXkUvgWWtFIPheKbPGkZqmhZeX9c-cqewT2ZM8A7aBdIfVXDU3nfZBf4vQgQgT62qIuLUeQd2LFZpW6_IVhLzJViwKX2qi1Fem26yGLibB1m5MHgzB_mVxos3eKPHdGTGi3EBBDPAgL0SZgFI_UbIKbwqNV3c8cRkLH4VpZML-68x9r2SxDX"
-                                            alt="Mango juice">
-
-                                    </div>
-
-
-                                    <div>
-
-                                        <div
-                                            class="font-headline-md text-[18px] text-on-surface group-hover:text-primary">
-
-                                            Mango Fruit Juice (1L)
-
-                                        </div>
-
-                                        <div
-                                            class="font-body-sm text-[13px] text-on-surface-variant mt-1">
-
-                                            Scanned 1 hour ago
-
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-
-                                <div class="flex items-center gap-6">
-
-                                    <span
-                                        class="status-moderate inline-flex items-center px-3 py-1.5 rounded-md font-label-md text-[12px] uppercase tracking-wider">
-
-                                        Moderate Risk
-
-                                    </span>
-
-                                    <span
-                                        class="material-symbols-outlined text-outline-variant group-hover:text-primary">
-
-                                        chevron_right
-
-                                    </span>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- Scan 3 -->
-
-                            <div
-                                class="scan-item flex items-center justify-between p-6 hover:bg-surface-container-low group cursor-pointer"
-                                data-product="Potato Chips (Salted)"
-                                data-status="Unsafe">
-
-                                <div
-                                    class="flex items-center gap-6">
-
-                                    <div
-                                        class="w-16 h-16 rounded-xl bg-surface-container-high flex items-center justify-center overflow-hidden">
-
-                                        <img
-                                            class="w-full h-full object-cover"
-                                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxDlWy0sSsoYl86br3X8clcE2SWasyC9m0zYB29OQpBv3tOAyglboFB731Qg3FrmxkhRVnBcmaEkWYB4gYfWbUUo_6Lwx97eX6zv_Gyh9n8wtmVn9iMRO9M60y_aZwxjjIlk-aDMTWSY9iCwM54afQEC7PnWhm8NOId-uiuLKGws5oku_Ap6lnVSd4_HlB-S7tlM079TW1XGtiPH975bcQXcsxJnXlqmL4ShnoYZgrv6drI0HvH9X6"
-                                            alt="Potato chips">
-
-                                    </div>
-
-
-                                    <div>
-
-                                        <div
-                                            class="font-headline-md text-[18px] text-on-surface group-hover:text-primary">
-
-                                            Potato Chips (Salted)
-
-                                        </div>
-
-                                        <div
-                                            class="font-body-sm text-[13px] text-on-surface-variant mt-1">
-
-                                            Scanned 3 hours ago
-
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-
-                                <div class="flex items-center gap-6">
-
-                                    <span
-                                        class="status-unsafe inline-flex items-center px-3 py-1.5 rounded-md font-label-md text-[12px] uppercase tracking-wider">
-
-                                        Unsafe
-
-                                    </span>
-
-                                    <span
-                                        class="material-symbols-outlined text-outline-variant group-hover:text-primary">
-
-                                        chevron_right
-
-                                    </span>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- Scan 4 -->
-
-                            <div
-                                class="scan-item flex items-center justify-between p-6 hover:bg-surface-container-low group cursor-pointer"
-                                data-product="Honey Nut Cereal"
-                                data-status="Safe">
-
-                                <div
-                                    class="flex items-center gap-6">
-
-                                    <div
-                                        class="w-16 h-16 rounded-xl bg-surface-container-high flex items-center justify-center overflow-hidden">
-
-                                        <img
-                                            class="w-full h-full object-cover"
-                                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBTII1sesKgoedNi04YNJXPQiWOKQulFKEh0inzZBx8n3lUz3tQ6jiI2fa0iy1l6JRRKf2-QH1BiAQjD64D4i3qleYnggZ2ievLaFV3RgyRrnNoFYDH1ub75Qd6UxjkxAYLmQRjdjkrXYt4d2LPOOZ4-H-S_FRffMjsu20iMLu-kEg-U7JvaLlpPHi870RxlISDFmNPx7YTvEjuf0_KZb4JG0C5QSIlIZu5u_cGJqo_ZXODdhnePmHJ"
-                                            alt="Honey nut cereal">
-
-                                    </div>
-
-
-                                    <div>
-
-                                        <div
-                                            class="font-headline-md text-[18px] text-on-surface group-hover:text-primary">
-
-                                            Honey Nut Cereal
-
-                                        </div>
-
-                                        <div
-                                            class="font-body-sm text-[13px] text-on-surface-variant mt-1">
-
-                                            Yesterday
-
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
-
-                                <div class="flex items-center gap-6">
-
-                                    <span
-                                        class="status-safe inline-flex items-center px-3 py-1.5 rounded-md font-label-md text-[12px] uppercase tracking-wider">
-
-                                        Safe
-
-                                    </span>
-
-                                    <span
-                                        class="material-symbols-outlined text-outline-variant group-hover:text-primary">
-
-                                        chevron_right
-
-                                    </span>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-                </div>
-
-
-                <!-- =================================================
-                     RIGHT COLUMN
-                ================================================== -->
-
-                <div class="space-y-10">
-
-
-                    <!-- Upload -->
-
-                    <div
-                        id="uploadCard"
-                        class="bg-surface-container-lowest rounded-3xl p-10 text-center shadow-sm upload-card">
-
-                        <div
-                            class="w-20 h-20 bg-surface-variant/50 rounded-full flex items-center justify-center mx-auto mb-6 border border-outline-variant/50 border-dashed">
-
-                            <span
-                                class="material-symbols-outlined text-on-surface-variant text-4xl">
-
-                                add_a_photo
-
-                            </span>
-
-                        </div>
-
-
-                        <h3
-                            class="font-headline-md text-[22px] text-on-surface mb-3">
-
-                            Upload or Scan
-
+                        <h3>
+                            Verified Standards
                         </h3>
 
-
-                        <p
-                            class="font-body-sm text-body-lg text-on-surface-variant mb-8">
-
-                            Drag and drop packaging, label or barcode image here.
-
+                        <p>
+                            VerifyIN cross-references information
+                            with authoritative food-safety standards
+                            and FSSAI guidelines.
                         </p>
 
-
-                        <input
-                            id="fileInput"
-                            type="file"
-                            accept="image/*"
-                            class="hidden">
-
-
-                        <button
-                            id="selectImageBtn"
-                            class="w-full bg-primary text-on-primary font-button text-button py-4 rounded-xl flex items-center justify-center gap-2 hover:bg-primary-container transition-colors mb-6">
-
-                            <span class="material-symbols-outlined text-[20px]">
-                                upload
-                            </span>
-
-                            Select Image
-
-                        </button>
-
-
-                        <div
-                            class="flex items-center gap-4 mb-6">
-
-                            <div
-                                class="flex-1 h-px bg-outline-variant/30">
-                            </div>
-
-                            <span
-                                class="font-label-md text-[13px] text-on-surface-variant uppercase tracking-widest">
-                                or
-                            </span>
-
-                            <div
-                                class="flex-1 h-px bg-outline-variant/30">
-                            </div>
-
-                        </div>
-
-
-                        <button
-                            id="manualEntryBtn"
-                            class="w-full bg-transparent text-on-surface font-button text-button py-4 rounded-xl flex items-center justify-center gap-2 hover:bg-surface-container">
-
-                            <span class="material-symbols-outlined text-[20px]">
-                                edit
-                            </span>
-
-                            Enter Details Manually
-
-                        </button>
-
                     </div>
 
+                </section>
 
-                    <!-- Food Alerts -->
+            </aside>
 
-                    <div
-                        class="bg-[#FFF8E1]/80 rounded-3xl p-8 relative overflow-hidden">
+        </section>
 
-                        <span
-                            class="material-symbols-outlined absolute -right-6 -bottom-6 text-[160px] text-[#FFECB3] opacity-40 pointer-events-none select-none">
 
-                            warning
+        <!-- FOOTER -->
 
-                        </span>
+        <footer class="footer">
 
+            <div>
+                © 2026 VerifyIN. All rights reserved.
+            </div>
 
-                        <div class="relative z-10">
 
-                            <div
-                                class="flex items-center gap-3 mb-6">
+            <div class="footer-links">
 
-                                <span
-                                    class="material-symbols-outlined text-[#F57F17] icon-fill text-2xl">
+                <a href="#">Privacy Policy</a>
 
-                                    campaign
+                <a href="#">Terms of Use</a>
 
-                                </span>
-
-                                <h3
-                                    class="font-label-md text-[16px] text-[#F57F17] uppercase tracking-wider">
-
-                                    Food Alerts
-
-                                </h3>
-
-                            </div>
-
-
-                            <div class="space-y-4">
-
-
-                                <div
-                                    class="alert-item bg-surface-container-lowest/90 backdrop-blur-md p-5 rounded-xl hover:bg-surface-container-lowest cursor-pointer group shadow-sm">
-
-                                    <h4
-                                        class="font-headline-md text-[16px] text-on-surface mb-2 group-hover:text-[#F57F17]">
-
-                                        High levels of Lead detected in spice mix
-
-                                    </h4>
-
-                                    <p
-                                        class="font-body-sm text-[13px] text-on-surface-variant flex justify-between items-center">
-
-                                        Certain brands under review.
-
-                                        <span
-                                            class="text-[#F57F17] flex items-center text-[12px] uppercase tracking-wider font-bold">
-
-                                            View
-
-                                            <span
-                                                class="material-symbols-outlined text-[16px] ml-1">
-
-                                                arrow_forward
-
-                                            </span>
-
-                                        </span>
-
-                                    </p>
-
-                                </div>
-
-
-                                <div
-                                    class="alert-item bg-surface-container-lowest/90 backdrop-blur-md p-5 rounded-xl hover:bg-surface-container-lowest cursor-pointer group shadow-sm">
-
-                                    <h4
-                                        class="font-headline-md text-[16px] text-on-surface mb-2 group-hover:text-[#F57F17]">
-
-                                        Unapproved color additives in snacks
-
-                                    </h4>
-
-                                    <p
-                                        class="font-body-sm text-[13px] text-on-surface-variant flex justify-between items-center">
-
-                                        Review latest FSSAI circular.
-
-                                        <span
-                                            class="text-[#F57F17] flex items-center text-[12px] uppercase tracking-wider font-bold">
-
-                                            View
-
-                                            <span
-                                                class="material-symbols-outlined text-[16px] ml-1">
-
-                                                arrow_forward
-
-                                            </span>
-
-                                        </span>
-
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- Trust -->
-
-                    <div
-                        class="flex items-start gap-4 p-6 rounded-3xl bg-surface-container-low shadow-sm">
-
-                        <span
-                            class="material-symbols-outlined text-primary text-[24px]">
-
-                            verified
-
-                        </span>
-
-                        <div>
-
-                            <h4
-                                class="font-headline-md text-[16px] text-on-surface">
-
-                                Verified against authoritative standards
-
-                            </h4>
-
-                            <p
-                                class="font-body-sm text-[14px] text-on-surface-variant mt-2 leading-relaxed">
-
-                                Data cross-referenced with global food safety databases and FSSAI guidelines to ensure accuracy.
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                </div>
+                <a href="#">Contact Us</a>
 
             </div>
 
 
-            <!-- =================================================
-                 FOOTER
-            ================================================== -->
+            <div class="footer-made">
 
-            <footer
-                class="border-t border-outline-variant/30 pt-8 pb-12 flex flex-col md:flex-row justify-between items-center gap-6 text-on-surface-variant font-body-sm text-[14px]">
+                Made for a safer India
 
-                <div>
-                    © 2026 VerifyIN. All rights reserved.
-                </div>
+                <span class="material-symbols-outlined">
+                    favorite
+                </span>
 
+            </div>
 
-                <div class="flex items-center gap-8">
-
-                    <a href="#">
-                        Privacy Policy
-                    </a>
-
-                    <a href="#">
-                        Terms of Use
-                    </a>
-
-                    <a href="#">
-                        Contact Us
-                    </a>
-
-                </div>
-
-
-                <div class="flex items-center gap-1.5">
-
-                    Made with
-
-                    <span
-                        class="material-symbols-outlined text-error text-[18px] icon-fill">
-
-                        favorite
-
-                    </span>
-
-                    for a safer India
-
-                </div>
-
-            </footer>
-
-        </div>
-
-    </main>
-
-
-    <!-- =====================================================
-         TOAST
-    ====================================================== -->
-
-    <div
-        id="toast"
-        class="fixed bottom-6 right-6 z-[100] translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
-
-        <div
-            class="bg-primary text-white px-5 py-4 rounded-xl shadow-xl flex items-center gap-3">
-
-            <span
-                id="toastIcon"
-                class="material-symbols-outlined">
-
-                check_circle
-
-            </span>
-
-            <span id="toastMessage">
-                Done
-            </span>
-
-        </div>
+        </footer>
 
     </div>
 
-
-    <!-- =====================================================
-         MODAL
-    ====================================================== -->
-
-    <div
-        id="modal"
-        class="fixed inset-0 bg-black/50 z-[90] hidden items-center justify-center p-6">
-
-        <div
-            class="bg-surface rounded-3xl max-w-lg w-full p-8 shadow-2xl">
-
-            <div class="flex justify-between items-center mb-6">
-
-                <h2
-                    id="modalTitle"
-                    class="font-headline-md text-[24px]">
-
-                    VerifyIN
-
-                </h2>
-
-                <button id="closeModal">
-
-                    <span class="material-symbols-outlined">
-                        close
-                    </span>
-
-                </button>
-
-            </div>
+</main>
 
 
-            <div id="modalContent"
-                class="text-on-surface-variant">
-
-            </div>
-
-
-            <button
-                id="modalAction"
-                class="mt-8 w-full bg-primary text-white py-4 rounded-xl font-button">
-
-                Continue
-
-            </button>
-
-        </div>
-
-    </div>
+<!-- JavaScript -->
+<script src="{{ url_for('static', filename='js/home.js') }}"></script>
 
 </body>
 </html>

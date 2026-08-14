@@ -1,382 +1,171 @@
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", function () {
 
-    /* =========================
+    /* =====================================================
        MOBILE SIDEBAR
-    ========================= */
+    ===================================================== */
 
-    const menuButton = document.querySelector(".mobile-menu-button");
-    const sidebar = document.querySelector(".sidebar");
+    const menuButton =
+        document.querySelector(".mobile-menu-button");
+
+    const sidebar =
+        document.querySelector(".sidebar");
+
 
     if (menuButton && sidebar) {
-        menuButton.addEventListener("click", () => {
+
+        menuButton.addEventListener("click", function () {
+
             sidebar.classList.toggle("open");
+
         });
+
     }
 
 
-    /* =========================
-       FILE UPLOAD PREVIEW
-    ========================= */
+    /* =====================================================
+       CLOSE SIDEBAR WHEN CLICKING OUTSIDE
+    ===================================================== */
 
-    const fileInputs = document.querySelectorAll(
-        'input[type="file"]'
-    );
+    document.addEventListener("click", function (event) {
 
-    fileInputs.forEach((input) => {
-
-        input.addEventListener("change", () => {
-
-            const file = input.files[0];
-
-            if (!file) {
-                return;
-            }
-
-            const uploadArea =
-                input.closest(
-                    ".upload-area, .large-upload, .evidence-upload"
-                );
-
-            if (!uploadArea) {
-                return;
-            }
-
-            const fileName = uploadArea.querySelector(
-                ".selected-file"
-            );
-
-            if (fileName) {
-                fileName.textContent = file.name;
-            }
-
-            uploadArea.classList.add("has-file");
-
-        });
-
-    });
-
-
-    /* =========================
-       DRAG & DROP
-    ========================= */
-
-    const uploadAreas = document.querySelectorAll(
-        ".upload-area, .large-upload, .evidence-upload"
-    );
-
-    uploadAreas.forEach((area) => {
-
-        area.addEventListener("dragover", (event) => {
-
-            event.preventDefault();
-
-            area.classList.add("dragging");
-
-        });
-
-
-        area.addEventListener("dragleave", () => {
-
-            area.classList.remove("dragging");
-
-        });
-
-
-        area.addEventListener("drop", (event) => {
-
-            event.preventDefault();
-
-            area.classList.remove("dragging");
-
-            const input =
-                area.querySelector('input[type="file"]');
-
-            if (!input) {
-                return;
-            }
-
-            const files = event.dataTransfer.files;
-
-            if (files.length > 0) {
-
-                input.files = files;
-
-                input.dispatchEvent(
-                    new Event("change")
-                );
-
-            }
-
-        });
-
-    });
-
-
-    /* =========================
-       IMAGE PREVIEW
-    ========================= */
-
-    fileInputs.forEach((input) => {
-
-        input.addEventListener("change", () => {
-
-            const file = input.files[0];
-
-            if (!file || !file.type.startsWith("image/")) {
-                return;
-            }
-
-            const uploadArea =
-                input.closest(
-                    ".upload-area, .large-upload, .evidence-upload"
-                );
-
-            if (!uploadArea) {
-                return;
-            }
-
-            let preview =
-                uploadArea.querySelector(".image-preview");
-
-            if (!preview) {
-
-                preview =
-                    document.createElement("img");
-
-                preview.className =
-                    "image-preview";
-
-                uploadArea.appendChild(preview);
-
-            }
-
-            preview.src =
-                URL.createObjectURL(file);
-
-        });
-
-    });
-
-
-    /* =========================
-       ISSUE OPTION SELECTION
-    ========================= */
-
-    const issueOptions =
-        document.querySelectorAll(".issue-option");
-
-    issueOptions.forEach((option) => {
-
-        const radio =
-            option.querySelector('input[type="radio"]');
-
-        if (!radio) {
+        if (!sidebar || !menuButton) {
             return;
         }
 
-        radio.addEventListener("change", () => {
+        if (
+            sidebar.classList.contains("open") &&
+            !sidebar.contains(event.target) &&
+            !menuButton.contains(event.target)
+        ) {
 
-            issueOptions.forEach((item) => {
-                item.classList.remove("selected");
-            });
+            sidebar.classList.remove("open");
 
-            option.classList.add("selected");
-
-        });
-
-    });
-
-
-    /* =========================
-       FORM SUBMIT LOADING
-    ========================= */
-
-    const forms =
-        document.querySelectorAll("form");
-
-    forms.forEach((form) => {
-
-        form.addEventListener("submit", (event) => {
-
-            const button =
-                form.querySelector(
-                    'button[type="submit"]'
-                );
-
-            if (!button) {
-                return;
-            }
-
-            button.classList.add("loading");
-
-            button.dataset.originalText =
-                button.innerHTML;
-
-            button.innerHTML =
-                `<span class="button-spinner"></span>
-                 Processing...`;
-
-            button.disabled = true;
-
-        });
+        }
 
     });
 
 
-    /* =========================
-       TEXTAREA CHARACTER COUNT
-    ========================= */
-
-    const textareas =
-        document.querySelectorAll(
-            "textarea[maxlength]"
-        );
-
-    textareas.forEach((textarea) => {
-
-        const maxLength =
-            textarea.getAttribute("maxlength");
-
-        const counter =
-            document.createElement("div");
-
-        counter.className =
-            "character-counter";
-
-        counter.textContent =
-            `0 / ${maxLength}`;
-
-        textarea.parentElement.appendChild(counter);
-
-
-        textarea.addEventListener("input", () => {
-
-            counter.textContent =
-                `${textarea.value.length} / ${maxLength}`;
-
-        });
-
-    });
-
-
-    /* =========================
-       FILTER DROPDOWN
-    ========================= */
-
-    const filter =
-        document.querySelector(
-            ".filter select"
-        );
-
-    const complaintRows =
-        document.querySelectorAll(
-            ".complaint-row"
-        );
-
-    if (filter && complaintRows.length) {
-
-        filter.addEventListener("change", () => {
-
-            const selected =
-                filter.value.toLowerCase();
-
-            complaintRows.forEach((row) => {
-
-                const status =
-                    row.querySelector(
-                        ".complaint-status"
-                    );
-
-                if (!status) {
-                    return;
-                }
-
-                const statusText =
-                    status.textContent
-                    .trim()
-                    .toLowerCase();
-
-                if (
-                    selected === "all status" ||
-                    statusText.includes(selected)
-                ) {
-
-                    row.style.display = "";
-
-                } else {
-
-                    row.style.display = "none";
-
-                }
-
-            });
-
-        });
-
-    }
-
-
-    /* =========================
-       SIMPLE SEARCH
-    ========================= */
+    /* =====================================================
+       SEARCH
+    ===================================================== */
 
     const searchInput =
-        document.querySelector(
-            ".global-search input"
-        );
+        document.querySelector(".global-search input");
+
+    const scanItems =
+        document.querySelectorAll(".scan-item");
+
 
     if (searchInput) {
 
-        searchInput.addEventListener(
-            "input",
-            () => {
+        searchInput.addEventListener("input", function () {
 
-                const query =
-                    searchInput.value
+            const query =
+                searchInput.value
                     .trim()
                     .toLowerCase();
 
-                const searchableItems =
-                    document.querySelectorAll(
-                        "[data-search]"
-                    );
 
-                searchableItems.forEach((item) => {
+            scanItems.forEach(function (item) {
 
-                    const text =
-                        item.dataset.search
-                        .toLowerCase();
+                const searchText =
+                    item.dataset.search || "";
 
-                    item.style.display =
-                        text.includes(query)
-                            ? ""
-                            : "none";
 
-                });
+                if (
+                    searchText
+                        .toLowerCase()
+                        .includes(query)
+                ) {
 
-            }
-        );
+                    item.style.display = "";
+
+                } else {
+
+                    item.style.display = "none";
+
+                }
+
+            });
+
+        });
 
     }
 
 
-    /* =========================
-       NOTIFICATION BUTTON
-    ========================= */
+    /* =====================================================
+       PRODUCT FLOATING ANIMATION
+    ===================================================== */
+
+    const products =
+        document.querySelectorAll(".product");
+
+
+    products.forEach(function (product, index) {
+
+        let direction = index % 2 === 0 ? 1 : -1;
+
+        let amount = 2 + (index % 3);
+
+
+        setInterval(function () {
+
+            if (
+                product.matches(":hover")
+            ) {
+                return;
+            }
+
+
+            product.animate(
+                [
+                    {
+                        translate: "0 0"
+                    },
+
+                    {
+                        translate:
+                            `0 ${amount * direction}px`
+                    },
+
+                    {
+                        translate: "0 0"
+                    }
+                ],
+                {
+                    duration: 3500 + index * 250,
+                    easing: "ease-in-out"
+                }
+            );
+
+        }, 3500 + index * 250);
+
+    });
+
+
+    /* =====================================================
+       NOTIFICATION
+    ===================================================== */
 
     const notificationButton =
-        document.querySelector(
-            ".notification-button"
-        );
+        document.querySelector(".notification-button");
+
 
     if (notificationButton) {
 
         notificationButton.addEventListener(
             "click",
-            () => {
+            function () {
 
-                notificationButton
-                    .classList.toggle("active");
+                const dot =
+                    document.querySelector(".notification-dot");
+
+
+                if (dot) {
+
+                    dot.style.display = "none";
+
+                }
 
             }
         );
@@ -384,47 +173,124 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
-    /* =========================
-       SMOOTH SCROLL
-    ========================= */
+    /* =====================================================
+       ACTION CARD RIPPLE
+    ===================================================== */
 
-    document.querySelectorAll(
-        'a[href^="#"]'
-    ).forEach((link) => {
+    const actionCards =
+        document.querySelectorAll(".action-card");
 
-        link.addEventListener(
+
+    actionCards.forEach(function (card) {
+
+        card.addEventListener("click", function (event) {
+
+            const ripple =
+                document.createElement("span");
+
+
+            ripple.classList.add("click-ripple");
+
+
+            const rect =
+                card.getBoundingClientRect();
+
+
+            ripple.style.left =
+                `${event.clientX - rect.left}px`;
+
+
+            ripple.style.top =
+                `${event.clientY - rect.top}px`;
+
+
+            card.appendChild(ripple);
+
+
+            setTimeout(function () {
+
+                ripple.remove();
+
+            }, 600);
+
+        });
+
+    });
+
+
+    /* =====================================================
+       REPORT BUTTON
+    ===================================================== */
+
+    const reportButton =
+        document.querySelector(".report-button");
+
+
+    if (reportButton) {
+
+        reportButton.addEventListener(
             "click",
-            (event) => {
+            function () {
 
-                const targetId =
-                    link.getAttribute("href");
+                alert(
+                    "Report an Issue feature will be available here."
+                );
 
-                if (
-                    !targetId ||
-                    targetId === "#"
-                ) {
-                    return;
-                }
+            }
+        );
 
-                const target =
-                    document.querySelector(
-                        targetId
-                    );
+    }
 
-                if (!target) {
-                    return;
-                }
 
-                event.preventDefault();
+    /* =====================================================
+       SETTINGS BUTTON
+    ===================================================== */
 
-                target.scrollIntoView({
-                    behavior: "smooth",
-                    block: "start"
-                });
+    const settingsButton =
+        document.querySelector(".settings-button");
+
+
+    if (settingsButton) {
+
+        settingsButton.addEventListener(
+            "click",
+            function () {
+
+                alert(
+                    "Settings will be available here."
+                );
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       IMAGE ERROR HANDLING
+    ===================================================== */
+
+    const images =
+        document.querySelectorAll("img");
+
+
+    images.forEach(function (image) {
+
+        image.addEventListener(
+            "error",
+            function () {
+
+                console.warn(
+                    "Image could not be loaded:",
+                    image.src
+                );
+
+                image.style.opacity = "0.25";
 
             }
         );
 
     });
+
 
 });
