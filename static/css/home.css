@@ -1,0 +1,1185 @@
+/* =========================================================
+   VerifyIN Dashboard JavaScript
+========================================================= */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+
+    /* =====================================================
+       ELEMENTS
+    ====================================================== */
+
+    const sidebar = document.getElementById("sidebar");
+    const sidebarOverlay = document.getElementById("sidebarOverlay");
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+
+    const fileInput = document.getElementById("fileInput");
+    const selectImageBtn = document.getElementById("selectImageBtn");
+    const uploadCard = document.getElementById("uploadCard");
+
+    const manualEntryBtn =
+        document.getElementById("manualEntryBtn");
+
+    const heroScanBtn =
+        document.getElementById("heroScanBtn");
+
+    const heroReportBtn =
+        document.getElementById("heroReportBtn");
+
+    const reportIssueBtn =
+        document.getElementById("reportIssueBtn");
+
+    const searchInput =
+        document.getElementById("searchInput");
+
+    const recentScans =
+        document.querySelectorAll(".scan-item");
+
+    const notificationBtn =
+        document.getElementById("notificationBtn");
+
+    const settingsBtn =
+        document.getElementById("settingsBtn");
+
+    const profileBtn =
+        document.getElementById("profileBtn");
+
+    const viewAllScans =
+        document.getElementById("viewAllScans");
+
+    const toast =
+        document.getElementById("toast");
+
+    const toastMessage =
+        document.getElementById("toastMessage");
+
+    const toastIcon =
+        document.getElementById("toastIcon");
+
+    const modal =
+        document.getElementById("modal");
+
+    const modalTitle =
+        document.getElementById("modalTitle");
+
+    const modalContent =
+        document.getElementById("modalContent");
+
+    const modalAction =
+        document.getElementById("modalAction");
+
+    const closeModal =
+        document.getElementById("closeModal");
+
+
+    /* =====================================================
+       TOAST
+    ====================================================== */
+
+    let toastTimeout;
+
+    function showToast(
+        message,
+        icon = "check_circle"
+    ) {
+
+        toastMessage.textContent = message;
+
+        toastIcon.textContent = icon;
+
+        toast.classList.add("show");
+
+        clearTimeout(toastTimeout);
+
+        toastTimeout = setTimeout(() => {
+
+            toast.classList.remove("show");
+
+        }, 3000);
+    }
+
+
+    /* =====================================================
+       MODAL
+    ====================================================== */
+
+    function openModal(
+        title,
+        content,
+        buttonText = "Continue"
+    ) {
+
+        modalTitle.textContent = title;
+
+        modalContent.innerHTML = content;
+
+        modalAction.textContent = buttonText;
+
+        modal.classList.remove("hidden");
+
+        modal.classList.add("flex");
+
+        document.body.classList.add("overflow-hidden");
+    }
+
+
+    function closeModalFunction() {
+
+        modal.classList.add("hidden");
+
+        modal.classList.remove("flex");
+
+        document.body.classList.remove("overflow-hidden");
+    }
+
+
+    closeModal.addEventListener(
+        "click",
+        closeModalFunction
+    );
+
+
+    modal.addEventListener(
+        "click",
+        event => {
+
+            if (event.target === modal) {
+
+                closeModalFunction();
+
+            }
+
+        }
+    );
+
+
+    document.addEventListener(
+        "keydown",
+        event => {
+
+            if (event.key === "Escape") {
+
+                closeModalFunction();
+
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       MOBILE SIDEBAR
+    ====================================================== */
+
+    function openSidebar() {
+
+        sidebar.classList.remove(
+            "-translate-x-full"
+        );
+
+        sidebarOverlay.classList.remove(
+            "hidden"
+        );
+    }
+
+
+    function closeSidebar() {
+
+        sidebar.classList.add(
+            "-translate-x-full"
+        );
+
+        sidebarOverlay.classList.add(
+            "hidden"
+        );
+    }
+
+
+    mobileMenuBtn.addEventListener(
+        "click",
+        openSidebar
+    );
+
+
+    sidebarOverlay.addEventListener(
+        "click",
+        closeSidebar
+    );
+
+
+    /* =====================================================
+       SIDEBAR NAVIGATION
+    ====================================================== */
+
+    const navigationLinks =
+        document.querySelectorAll(".nav-link");
+
+
+    navigationLinks.forEach(link => {
+
+        link.addEventListener(
+            "click",
+            event => {
+
+                event.preventDefault();
+
+                const page =
+                    link.dataset.page;
+
+                navigationLinks.forEach(item => {
+
+                    item.classList.remove("active");
+
+                });
+
+                link.classList.add("active");
+
+                closeSidebar();
+
+                if (page === "Dashboard") {
+
+                    window.scrollTo({
+                        top: 0,
+                        behavior: "smooth"
+                    });
+
+                    return;
+                }
+
+
+                if (page === "Scan Product") {
+
+                    document
+                        .getElementById("uploadCard")
+                        .scrollIntoView({
+                            behavior: "smooth",
+                            block: "center"
+                        });
+
+                    showToast(
+                        "Ready to scan a product",
+                        "qr_code_scanner"
+                    );
+
+                    return;
+                }
+
+
+                showToast(
+                    `${page} selected`,
+                    "arrow_forward"
+                );
+
+            }
+        );
+
+    });
+
+
+    /* =====================================================
+       FILE UPLOAD
+    ====================================================== */
+
+    selectImageBtn.addEventListener(
+        "click",
+        () => {
+
+            fileInput.click();
+
+        }
+    );
+
+
+    fileInput.addEventListener(
+        "change",
+        event => {
+
+            const file =
+                event.target.files[0];
+
+            if (!file) return;
+
+
+            if (!file.type.startsWith("image/")) {
+
+                showToast(
+                    "Please select an image file",
+                    "error"
+                );
+
+                fileInput.value = "";
+
+                return;
+            }
+
+
+            handleSelectedImage(file);
+
+        }
+    );
+
+
+    function handleSelectedImage(file) {
+
+        showToast(
+            `${file.name} selected`,
+            "check_circle"
+        );
+
+
+        /*
+         * FRONTEND PREVIEW
+         */
+
+        const reader =
+            new FileReader();
+
+
+        reader.onload = event => {
+
+            const uploadIcon =
+                uploadCard.querySelector(
+                    ".material-symbols-outlined"
+                );
+
+            if (uploadIcon) {
+
+                uploadIcon.textContent =
+                    "check_circle";
+
+            }
+
+        };
+
+
+        reader.readAsDataURL(file);
+
+
+        /*
+         * IMPORTANT:
+         *
+         * This is where you can later connect
+         * the image to your Flask backend.
+         *
+         * Example:
+         *
+         * const formData = new FormData();
+         * formData.append("image", file);
+         *
+         * fetch("/scan", {
+         *     method: "POST",
+         *     body: formData
+         * });
+         *
+         */
+
+    }
+
+
+    /* =====================================================
+       DRAG & DROP
+    ====================================================== */
+
+    uploadCard.addEventListener(
+        "dragover",
+        event => {
+
+            event.preventDefault();
+
+            uploadCard.classList.add(
+                "dragging"
+            );
+
+        }
+    );
+
+
+    uploadCard.addEventListener(
+        "dragleave",
+        () => {
+
+            uploadCard.classList.remove(
+                "dragging"
+            );
+
+        }
+    );
+
+
+    uploadCard.addEventListener(
+        "drop",
+        event => {
+
+            event.preventDefault();
+
+            uploadCard.classList.remove(
+                "dragging"
+            );
+
+
+            const file =
+                event.dataTransfer.files[0];
+
+            if (!file) return;
+
+
+            if (!file.type.startsWith("image/")) {
+
+                showToast(
+                    "Only image files are allowed",
+                    "error"
+                );
+
+                return;
+            }
+
+
+            handleSelectedImage(file);
+
+        }
+    );
+
+
+    /* =====================================================
+       MANUAL ENTRY
+    ====================================================== */
+
+    manualEntryBtn.addEventListener(
+        "click",
+        () => {
+
+            openModal(
+                "Enter Product Details",
+                `
+                    <div class="space-y-5">
+
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">
+                                Product Name
+                            </label>
+
+                            <input
+                                id="manualProductName"
+                                type="text"
+                                placeholder="e.g. Maggi Noodles"
+                                class="w-full rounded-xl border border-outline-variant bg-surface-container-low px-4 py-3 focus:ring-2 focus:ring-primary/20">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">
+                                Batch Number
+                            </label>
+
+                            <input
+                                id="manualBatch"
+                                type="text"
+                                placeholder="Enter batch number"
+                                class="w-full rounded-xl border border-outline-variant bg-surface-container-low px-4 py-3 focus:ring-2 focus:ring-primary/20">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold mb-2">
+                                Expiry Date
+                            </label>
+
+                            <input
+                                id="manualExpiry"
+                                type="date"
+                                class="w-full rounded-xl border border-outline-variant bg-surface-container-low px-4 py-3">
+                        </div>
+
+                    </div>
+                `,
+                "Check Product"
+            );
+
+
+            modalAction.onclick = () => {
+
+                const name =
+                    document.getElementById(
+                        "manualProductName"
+                    ).value.trim();
+
+
+                if (!name) {
+
+                    showToast(
+                        "Enter a product name",
+                        "error"
+                    );
+
+                    return;
+                }
+
+
+                closeModalFunction();
+
+
+                showToast(
+                    `Checking ${name}...`,
+                    "hourglass_top"
+                );
+
+
+                /*
+                 * Later:
+                 *
+                 * fetch("/manual-check", ...)
+                 */
+
+            };
+
+        }
+    );
+
+
+    /* =====================================================
+       HERO SCAN
+    ====================================================== */
+
+    heroScanBtn.addEventListener(
+        "click",
+        () => {
+
+            uploadCard.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+
+
+            setTimeout(() => {
+
+                fileInput.click();
+
+            }, 600);
+
+        }
+    );
+
+
+    /* =====================================================
+       REPORT ISSUE
+    ====================================================== */
+
+    function openReportModal() {
+
+        openModal(
+            "Report a Food Safety Issue",
+            `
+                <div class="space-y-5">
+
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">
+                            Product Name
+                        </label>
+
+                        <input
+                            id="reportProduct"
+                            type="text"
+                            placeholder="Product involved"
+                            class="w-full rounded-xl border border-outline-variant bg-surface-container-low px-4 py-3">
+                    </div>
+
+
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">
+                            Issue
+                        </label>
+
+                        <select
+                            id="reportType"
+                            class="w-full rounded-xl border border-outline-variant bg-surface-container-low px-4 py-3">
+
+                            <option>
+                                Expired Product
+                            </option>
+
+                            <option>
+                                Suspected Contamination
+                            </option>
+
+                            <option>
+                                Incorrect Label
+                            </option>
+
+                            <option>
+                                Fake Product
+                            </option>
+
+                            <option>
+                                Other
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div>
+                        <label class="block text-sm font-semibold mb-2">
+                            Description
+                        </label>
+
+                        <textarea
+                            id="reportDescription"
+                            rows="4"
+                            placeholder="Describe the issue..."
+                            class="w-full rounded-xl border border-outline-variant bg-surface-container-low px-4 py-3"></textarea>
+                    </div>
+
+                </div>
+            `,
+            "Submit Report"
+        );
+
+
+        modalAction.onclick = () => {
+
+            const product =
+                document.getElementById(
+                    "reportProduct"
+                ).value.trim();
+
+
+            if (!product) {
+
+                showToast(
+                    "Enter the product name",
+                    "error"
+                );
+
+                return;
+            }
+
+
+            closeModalFunction();
+
+
+            showToast(
+                "Report submitted successfully",
+                "check_circle"
+            );
+
+        };
+
+    }
+
+
+    heroReportBtn.addEventListener(
+        "click",
+        openReportModal
+    );
+
+
+    reportIssueBtn.addEventListener(
+        "click",
+        openReportModal
+    );
+
+
+    /* =====================================================
+       QUICK ACTIONS
+    ====================================================== */
+
+    document
+        .querySelectorAll(".action-card")
+        .forEach(card => {
+
+            card.addEventListener(
+                "click",
+                event => {
+
+                    event.preventDefault();
+
+                    const action =
+                        card.dataset.action;
+
+
+                    if (action === "scan") {
+
+                        uploadCard.scrollIntoView({
+                            behavior: "smooth",
+                            block: "center"
+                        });
+
+                    }
+
+
+                    if (action === "ingredients") {
+
+                        showToast(
+                            "Ingredient checker selected",
+                            "biotech"
+                        );
+
+                    }
+
+
+                    if (action === "food") {
+
+                        showToast(
+                            "Food safety checker selected",
+                            "restaurant_menu"
+                        );
+
+                    }
+
+                }
+            );
+
+        });
+
+
+    /* =====================================================
+       RECENT SCANS
+    ====================================================== */
+
+    recentScans.forEach(scan => {
+
+        scan.addEventListener(
+            "click",
+            () => {
+
+                const product =
+                    scan.dataset.product;
+
+                const status =
+                    scan.dataset.status;
+
+
+                let statusDescription = "";
+
+                if (status === "Safe") {
+
+                    statusDescription =
+                        "This product passed the current safety checks.";
+
+                } else if (
+                    status === "Moderate Risk"
+                ) {
+
+                    statusDescription =
+                        "Some factors require additional review.";
+
+                } else {
+
+                    statusDescription =
+                        "This product has been flagged as potentially unsafe.";
+
+                }
+
+
+                openModal(
+                    product,
+                    `
+                        <div class="space-y-5">
+
+                            <div class="flex items-center justify-between">
+
+                                <span class="font-semibold">
+                                    Verification Status
+                                </span>
+
+                                <strong>
+                                    ${status}
+                                </strong>
+
+                            </div>
+
+                            <div class="h-px bg-outline-variant/30"></div>
+
+                            <p>
+                                ${statusDescription}
+                            </p>
+
+                            <div class="bg-surface-container-low rounded-xl p-4">
+
+                                <div class="text-sm text-on-surface-variant">
+                                    Verification sources
+                                </div>
+
+                                <div class="font-semibold mt-1">
+                                    FSSAI + Global Safety Databases
+                                </div>
+
+                            </div>
+
+                        </div>
+                    `,
+                    "View Full Result"
+                );
+
+
+                modalAction.onclick = () => {
+
+                    showToast(
+                        `Opening full result for ${product}`,
+                        "open_in_new"
+                    );
+
+                    closeModalFunction();
+
+                };
+
+            }
+        );
+
+    });
+
+
+    /* =====================================================
+       SEARCH
+    ====================================================== */
+
+    searchInput.addEventListener(
+        "input",
+        () => {
+
+            const query =
+                searchInput.value
+                    .toLowerCase()
+                    .trim();
+
+
+            let visibleCount = 0;
+
+
+            recentScans.forEach(scan => {
+
+                const product =
+                    scan.dataset.product
+                        .toLowerCase();
+
+
+                if (
+                    !query ||
+                    product.includes(query)
+                ) {
+
+                    scan.classList.remove(
+                        "search-hidden"
+                    );
+
+                    visibleCount++;
+
+                } else {
+
+                    scan.classList.add(
+                        "search-hidden"
+                    );
+
+                }
+
+            });
+
+
+            if (
+                query &&
+                visibleCount === 0
+            ) {
+
+                showToast(
+                    "No matching products found",
+                    "search_off"
+                );
+
+            }
+
+        }
+    );
+
+
+    /* =====================================================
+       VIEW ALL
+    ====================================================== */
+
+    viewAllScans.addEventListener(
+        "click",
+        event => {
+
+            event.preventDefault();
+
+            recentScans.forEach(scan => {
+
+                scan.classList.remove(
+                    "search-hidden"
+                );
+
+            });
+
+
+            searchInput.value = "";
+
+            document
+                .getElementById("recentScans")
+                .scrollIntoView({
+                    behavior: "smooth"
+                });
+
+        }
+    );
+
+
+    /* =====================================================
+       NOTIFICATIONS
+    ====================================================== */
+
+    notificationBtn.addEventListener(
+        "click",
+        () => {
+
+            openModal(
+                "Notifications",
+                `
+                    <div class="space-y-3">
+
+                        <div class="bg-surface-container-low rounded-xl p-4">
+
+                            <strong>
+                                Food safety alert
+                            </strong>
+
+                            <p class="text-sm mt-1">
+                                High levels of lead detected in certain spice mixes.
+                            </p>
+
+                        </div>
+
+
+                        <div class="bg-surface-container-low rounded-xl p-4">
+
+                            <strong>
+                                Scan completed
+                            </strong>
+
+                            <p class="text-sm mt-1">
+                                Your latest product verification is ready.
+                            </p>
+
+                        </div>
+
+                    </div>
+                `,
+                "Mark as Read"
+            );
+
+
+            modalAction.onclick = () => {
+
+                closeModalFunction();
+
+                showToast(
+                    "Notifications marked as read",
+                    "done_all"
+                );
+
+            };
+
+        }
+    );
+
+
+    /* =====================================================
+       SETTINGS
+    ====================================================== */
+
+    settingsBtn.addEventListener(
+        "click",
+        () => {
+
+            openModal(
+                "Settings",
+                `
+                    <div class="space-y-5">
+
+                        <label class="flex items-center justify-between">
+
+                            <span>
+                                Safety alerts
+                            </span>
+
+                            <input
+                                type="checkbox"
+                                checked
+                                class="w-5 h-5">
+
+                        </label>
+
+
+                        <label class="flex items-center justify-between">
+
+                            <span>
+                                Scan notifications
+                            </span>
+
+                            <input
+                                type="checkbox"
+                                checked
+                                class="w-5 h-5">
+
+                        </label>
+
+
+                        <label class="flex items-center justify-between">
+
+                            <span>
+                                Email notifications
+                            </span>
+
+                            <input
+                                type="checkbox"
+                                class="w-5 h-5">
+
+                        </label>
+
+                    </div>
+                `,
+                "Save Settings"
+            );
+
+
+            modalAction.onclick = () => {
+
+                closeModalFunction();
+
+                showToast(
+                    "Settings saved",
+                    "settings"
+                );
+
+            };
+
+        }
+    );
+
+
+    /* =====================================================
+       PROFILE
+    ====================================================== */
+
+    profileBtn.addEventListener(
+        "click",
+        () => {
+
+            openModal(
+                "Zara Ansari",
+                `
+                    <div class="text-center">
+
+                        <div
+                            class="w-20 h-20 mx-auto rounded-full bg-secondary text-white flex items-center justify-center text-2xl font-bold mb-4">
+
+                            ZA
+
+                        </div>
+
+
+                        <h3 class="font-bold text-lg">
+                            Zara Ansari
+                        </h3>
+
+
+                        <p class="text-sm text-on-surface-variant mt-1">
+                            VerifyIN Consumer Account
+                        </p>
+
+                    </div>
+                `,
+                "Close"
+            );
+
+
+            modalAction.onclick =
+                closeModalFunction;
+
+        }
+    );
+
+
+    /* =====================================================
+       ALERT ITEMS
+    ====================================================== */
+
+    document
+        .querySelectorAll(".alert-item")
+        .forEach(alert => {
+
+            alert.addEventListener(
+                "click",
+                () => {
+
+                    const title =
+                        alert.querySelector(
+                            "h4"
+                        ).textContent;
+
+
+                    openModal(
+                        title,
+                        `
+                            <p>
+                                This safety alert requires review.
+                                Verify the affected product against
+                                current regulatory guidance before
+                                making a purchase or consuming it.
+                            </p>
+
+                            <div class="mt-5 bg-surface-container-low rounded-xl p-4">
+
+                                <strong>
+                                    Source
+                                </strong>
+
+                                <p class="text-sm mt-1">
+                                    FSSAI / Food Safety Regulatory Information
+                                </p>
+
+                            </div>
+                        `,
+                        "Close"
+                    );
+
+
+                    modalAction.onclick =
+                        closeModalFunction;
+
+                }
+            );
+
+        });
+
+
+    /* =====================================================
+       WINDOW RESIZE
+    ====================================================== */
+
+    window.addEventListener(
+        "resize",
+        () => {
+
+            if (
+                window.innerWidth >= 768
+            ) {
+
+                sidebar.classList.remove(
+                    "-translate-x-full"
+                );
+
+                sidebarOverlay.classList.add(
+                    "hidden"
+                );
+
+            } else {
+
+                sidebar.classList.add(
+                    "-translate-x-full"
+                );
+
+            }
+
+        }
+    );
+
+
+});

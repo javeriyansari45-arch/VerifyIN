@@ -1,24 +1,1027 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Report Fraud</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Report an Issue | VerifyIN</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/complaint.css') }}">
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap"
+          rel="stylesheet">
+
 </head>
+
+
 <body>
-<div class="container mt-5">
-    <h2>Report a Fraudulent Product</h2>
-    <form method="POST" enctype="multipart/form-data">
-        <input type="text" name="shop_name" 
-        placeholder="Shop Name" class="form-control mb-3">
-        <input type="text" name="location" 
-        placeholder="Location" class="form-control mb-3">
-        <input type="text" name="product_name" 
-        placeholder="Product Name" class="form-control mb-3">
-        <input type="file" name="photo" 
-        class="form-control mb-3">
-        <button type="submit" class="btn btn-danger">
-        Submit Complaint</button>
-    </form>
+
+<div class="app-shell">
+
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-mark">
+                ✓
+            </div>
+
+            <div>
+
+                <div class="brand-name">
+                    Verify<span>IN</span>
+                </div>
+
+                <div class="brand-tagline">
+                    Food Safety. People First.
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('home') }}"
+               class="nav-item">
+
+                <span>⌂</span>
+                Dashboard
+
+            </a>
+
+
+            <a href="{{ url_for('scan') }}"
+               class="nav-item">
+
+                <span>⌗</span>
+                Scan Product
+
+            </a>
+
+
+            <a href="#ingredient"
+               class="nav-item">
+
+                <span>◈</span>
+                Ingredient Check
+
+            </a>
+
+
+            <a href="#food-check"
+               class="nav-item">
+
+                <span>◉</span>
+                Food Check
+
+            </a>
+
+
+            <a href="{{ url_for('complaint') }}"
+               class="nav-item active">
+
+                <span>▤</span>
+                My Complaints
+
+            </a>
+
+
+            <a href="#alerts"
+               class="nav-item">
+
+                <span>♧</span>
+                Food Alerts
+
+            </a>
+
+
+            <a href="#reports"
+               class="nav-item">
+
+                <span>▥</span>
+                Reports
+
+            </a>
+
+
+            <a href="#fssai"
+               class="nav-item">
+
+                <span>◌</span>
+                FSSAI Resources
+
+            </a>
+
+
+            <a href="#community"
+               class="nav-item">
+
+                <span>♧</span>
+                Community
+
+            </a>
+
+        </nav>
+
+
+        <div class="sidebar-cta">
+
+            <div class="cta-icon">
+                !
+            </div>
+
+            <h4>
+                Your report matters
+            </h4>
+
+            <p>
+                A clear report can help identify
+                unsafe products faster.
+            </p>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- ================= MAIN ================= -->
+
+    <main class="main-content">
+
+
+        <!-- HEADER -->
+
+        <header class="top-header">
+
+            <div class="breadcrumb">
+
+                Dashboard
+
+                <span>/</span>
+
+                <strong>
+                    Report an Issue
+                </strong>
+
+            </div>
+
+
+            <div class="header-actions">
+
+                <button class="notification-button">
+                    ♧
+                    <span>3</span>
+                </button>
+
+
+                <div class="profile">
+
+                    <div class="profile-avatar">
+                        ZA
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            Zara Ansari
+                        </strong>
+
+                        <small>
+                            Consumer
+                        </small>
+
+                    </div>
+
+                    <span>
+                        ⌄
+                    </span>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- PAGE INTRO -->
+
+        <section class="page-intro">
+
+            <span class="section-label">
+                COMMUNITY REPORTING
+            </span>
+
+            <h1>
+                Report a food-safety issue.
+            </h1>
+
+            <p>
+                Found a suspicious, expired or potentially
+                unsafe packaged food product? Tell us what
+                happened and provide whatever evidence you have.
+            </p>
+
+        </section>
+
+
+
+        <!-- PROGRESS -->
+
+        <div class="progress-bar">
+
+            <div class="progress-step active">
+
+                <span>1</span>
+
+                <div>
+                    <strong>Product</strong>
+                    <small>Basic information</small>
+                </div>
+
+            </div>
+
+
+            <div class="progress-line"></div>
+
+
+            <div class="progress-step">
+
+                <span>2</span>
+
+                <div>
+                    <strong>Issue</strong>
+                    <small>What happened?</small>
+                </div>
+
+            </div>
+
+
+            <div class="progress-line"></div>
+
+
+            <div class="progress-step">
+
+                <span>3</span>
+
+                <div>
+                    <strong>Evidence</strong>
+                    <small>Add details</small>
+                </div>
+
+            </div>
+
+
+            <div class="progress-line"></div>
+
+
+            <div class="progress-step">
+
+                <span>4</span>
+
+                <div>
+                    <strong>Submit</strong>
+                    <small>Review report</small>
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- FORM LAYOUT -->
+
+        <section class="complaint-layout">
+
+
+            <!-- FORM -->
+
+            <div class="form-card">
+
+                <form
+                    action="{{ url_for('complaint') }}"
+                    method="POST"
+                    enctype="multipart/form-data"
+                >
+
+
+                    <!-- PRODUCT INFORMATION -->
+
+                    <div class="form-section">
+
+                        <div class="form-heading">
+
+                            <div class="heading-icon">
+                                01
+                            </div>
+
+                            <div>
+
+                                <h2>
+                                    Product information
+                                </h2>
+
+                                <p>
+                                    Tell us about the food product.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-grid">
+
+
+                            <div class="form-group full">
+
+                                <label for="product_name">
+                                    Product name
+                                    <span>*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="product_name"
+                                    name="product_name"
+                                    placeholder="e.g. Packaged noodles"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="brand">
+                                    Brand
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="brand"
+                                    name="brand"
+                                    placeholder="Enter brand name"
+                                >
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="category">
+                                    Product category
+                                    <span>*</span>
+                                </label>
+
+                                <select
+                                    id="category"
+                                    name="category"
+                                    required
+                                >
+
+                                    <option value="">
+                                        Select category
+                                    </option>
+
+                                    <option value="snacks">
+                                        Snacks
+                                    </option>
+
+                                    <option value="beverages">
+                                        Beverages
+                                    </option>
+
+                                    <option value="dairy">
+                                        Dairy
+                                    </option>
+
+                                    <option value="instant_food">
+                                        Instant Food
+                                    </option>
+
+                                    <option value="bakery">
+                                        Bakery
+                                    </option>
+
+                                    <option value="spices">
+                                        Spices
+                                    </option>
+
+                                    <option value="canned">
+                                        Canned Food
+                                    </option>
+
+                                    <option value="other">
+                                        Other
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="manufacturing_date">
+                                    Manufacturing date
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="manufacturing_date"
+                                    name="manufacturing_date"
+                                >
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="expiry_date">
+                                    Expiry date
+                                </label>
+
+                                <input
+                                    type="date"
+                                    id="expiry_date"
+                                    name="expiry_date"
+                                >
+
+                            </div>
+
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- ISSUE -->
+
+                    <div class="form-section">
+
+                        <div class="form-heading">
+
+                            <div class="heading-icon amber">
+                                02
+                            </div>
+
+                            <div>
+
+                                <h2>
+                                    What is the issue?
+                                </h2>
+
+                                <p>
+                                    Select the concern that best
+                                    describes your report.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="issue-options">
+
+
+                            <label class="issue-option">
+
+                                <input
+                                    type="radio"
+                                    name="issue_type"
+                                    value="expired"
+                                    required
+                                >
+
+                                <div>
+                                    <strong>
+                                        Expired product
+                                    </strong>
+
+                                    <span>
+                                        The product appears to be past
+                                        its expiry date.
+                                    </span>
+                                </div>
+
+                            </label>
+
+
+                            <label class="issue-option">
+
+                                <input
+                                    type="radio"
+                                    name="issue_type"
+                                    value="unsafe_ingredients"
+                                >
+
+                                <div>
+                                    <strong>
+                                        Potentially unsafe ingredients
+                                    </strong>
+
+                                    <span>
+                                        The product contains a
+                                        concerning ingredient.
+                                    </span>
+                                </div>
+
+                            </label>
+
+
+                            <label class="issue-option">
+
+                                <input
+                                    type="radio"
+                                    name="issue_type"
+                                    value="packaging"
+                                >
+
+                                <div>
+                                    <strong>
+                                        Packaging problem
+                                    </strong>
+
+                                    <span>
+                                        Damaged, leaking or suspicious
+                                        packaging.
+                                    </span>
+                                </div>
+
+                            </label>
+
+
+                            <label class="issue-option">
+
+                                <input
+                                    type="radio"
+                                    name="issue_type"
+                                    value="labeling"
+                                >
+
+                                <div>
+                                    <strong>
+                                        Incorrect or missing information
+                                    </strong>
+
+                                    <span>
+                                        Missing dates, ingredients,
+                                        license or other details.
+                                    </span>
+                                </div>
+
+                            </label>
+
+
+                            <label class="issue-option">
+
+                                <input
+                                    type="radio"
+                                    name="issue_type"
+                                    value="other"
+                                >
+
+                                <div>
+                                    <strong>
+                                        Other safety concern
+                                    </strong>
+
+                                    <span>
+                                        Something else appears unusual
+                                        or unsafe.
+                                    </span>
+                                </div>
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- DESCRIPTION -->
+
+                    <div class="form-section">
+
+                        <div class="form-heading">
+
+                            <div class="heading-icon violet">
+                                03
+                            </div>
+
+                            <div>
+
+                                <h2>
+                                    Describe the problem
+                                </h2>
+
+                                <p>
+                                    Give us enough information to
+                                    understand what you noticed.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="description">
+                                Your description
+                                <span>*</span>
+                            </label>
+
+                            <textarea
+                                id="description"
+                                name="description"
+                                rows="6"
+                                maxlength="2000"
+                                placeholder="Describe what you noticed about the product..."
+                                required
+                            ></textarea>
+
+                            <div class="field-help">
+                                Please avoid including unnecessary
+                                personal information.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- IMAGE -->
+
+                    <div class="form-section">
+
+                        <div class="form-heading">
+
+                            <div class="heading-icon">
+                                04
+                            </div>
+
+                            <div>
+
+                                <h2>
+                                    Add evidence
+                                </h2>
+
+                                <p>
+                                    A clear product photo can help
+                                    verify your report.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <label class="evidence-upload">
+
+                            <input
+                                type="file"
+                                name="photo"
+                                accept="image/png,image/jpeg,image/jpg"
+                            >
+
+                            <div class="upload-symbol">
+                                ↑
+                            </div>
+
+                            <strong>
+                                Upload a product photo
+                            </strong>
+
+                            <span>
+                                JPG, JPEG or PNG · Maximum 10MB
+                            </span>
+
+                        </label>
+
+                    </div>
+
+
+
+                    <!-- CONTACT -->
+
+                    <div class="form-section">
+
+                        <div class="form-heading">
+
+                            <div class="heading-icon blue">
+                                05
+                            </div>
+
+                            <div>
+
+                                <h2>
+                                    Contact information
+                                    <small>Optional</small>
+                                </h2>
+
+                                <p>
+                                    Provide contact details only if
+                                    you want to be contacted about
+                                    your report.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+
+                                <label for="email">
+                                    Email address
+                                </label>
+
+                                <input
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    placeholder="you@example.com"
+                                >
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="phone">
+                                    Phone number
+                                </label>
+
+                                <input
+                                    type="tel"
+                                    id="phone"
+                                    name="phone"
+                                    placeholder="Optional"
+                                >
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- PRIVACY -->
+
+                    <div class="privacy-note">
+
+                        <span>✓</span>
+
+                        <p>
+                            Your information will only be used
+                            for handling this report and related
+                            safety verification. Do not submit
+                            passwords, financial information or
+                            other sensitive information.
+                        </p>
+
+                    </div>
+
+
+
+                    <!-- SUBMIT -->
+
+                    <div class="form-actions">
+
+                        <a href="{{ url_for('home') }}"
+                           class="secondary-button">
+                            Cancel
+                        </a>
+
+                        <button
+                            type="submit"
+                            class="primary-button"
+                        >
+                            Submit Complaint
+                            <span>→</span>
+                        </button>
+
+                    </div>
+
+
+                </form>
+
+            </div>
+
+
+
+            <!-- RIGHT INFORMATION PANEL -->
+
+            <aside class="complaint-sidebar">
+
+
+                <div class="why-card">
+
+                    <span class="section-label">
+                        WHY REPORT?
+                    </span>
+
+                    <h2>
+                        One report can help identify a bigger problem.
+                    </h2>
+
+                    <p>
+                        VerifyIN can combine reports to identify
+                        patterns and help surface products that
+                        may require further attention.
+                    </p>
+
+
+                    <div class="why-item">
+
+                        <span>01</span>
+
+                        <div>
+                            <strong>
+                                Your report
+                            </strong>
+
+                            <p>
+                                Submit what you observed.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="why-item">
+
+                        <span>02</span>
+
+                        <div>
+                            <strong>
+                                Verification
+                            </strong>
+
+                            <p>
+                                Information can be reviewed.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="why-item">
+
+                        <span>03</span>
+
+                        <div>
+                            <strong>
+                                Community insight
+                            </strong>
+
+                            <p>
+                                Multiple reports can reveal patterns.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="safety-card">
+
+                    <div class="safety-icon">
+                        !
+                    </div>
+
+                    <h3>
+                        Report facts, not assumptions.
+                    </h3>
+
+                    <p>
+                        Describe exactly what you observed.
+                        Avoid making claims you cannot verify.
+                    </p>
+
+                </div>
+
+
+
+                <div class="help-card">
+
+                    <strong>
+                        Need immediate help?
+                    </strong>
+
+                    <p>
+                        For serious food-safety incidents,
+                        consult the appropriate official
+                        regulatory authority.
+                    </p>
+
+                    <a href="#fssai">
+                        View FSSAI Resources →
+                    </a>
+
+                </div>
+
+            </aside>
+
+        </section>
+
+
+
+        <!-- FOOTER -->
+
+        <footer class="footer">
+
+            <div>
+
+                <strong>
+                    VerifyIN
+                </strong>
+
+                <span>
+                    Food Safety. People First.
+                </span>
+
+            </div>
+
+
+            <div>
+
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+                <a href="#">Contact</a>
+
+            </div>
+
+
+            <span>
+                © 2026 VerifyIN
+            </span>
+
+        </footer>
+
+    </main>
+
 </div>
+
+
+
+<!-- MOBILE NAV -->
+
+<nav class="mobile-nav">
+
+    <a href="{{ url_for('home') }}">
+        <span>⌂</span>
+        Home
+    </a>
+
+    <a href="{{ url_for('scan') }}">
+        <span>⌗</span>
+        Scan
+    </a>
+
+    <a href="{{ url_for('complaint') }}"
+       class="scan-action">
+        !
+    </a>
+
+    <a href="#alerts">
+        <span>♧</span>
+        Alerts
+    </a>
+
+    <a href="#profile">
+        <span>○</span>
+        Profile
+    </a>
+
+</nav>
+
+
 </body>
 </html>
