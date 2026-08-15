@@ -32,7 +32,9 @@ cloudinary.config(
     api_secret=os.environ.get("CLOUDINARY_API_SECRET")
 )
 
-UPLOAD_DIR = 'static'
+# Uploaded scan photos are kept here (not deleted) so they can be
+# displayed back to the user on the result page.
+UPLOAD_DIR = os.path.join('static', 'uploads')
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 ALLOWED_EXTENSIONS = {'jpg', 'jpeg', 'png', 'webp'}
 
@@ -40,6 +42,97 @@ MONTHS = {
     'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6,
     'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12
 }
+
+# ---------------------------------------------------------
+# Reference table for risky/regulated ingredients (India-relevant).
+# This is intentionally small and hand-curated for a capstone demo -
+# it is NOT a substitute for a licensed FSSAI database. Extend this
+# dict as you validate more entries.
+# ---------------------------------------------------------
+RISKY_INGREDIENTS = {
+    "sodium benzoate": {
+        "code": "INS 211", "risk": "High",
+        "note": "May trigger allergic reactions in sensitive individuals; "
+                "restricted combination with ascorbic acid."
+    },
+    "tartrazine": {
+        "code": "INS 102", "risk": "Moderate",
+        "note": "Synthetic yellow dye linked to hypersensitivity reactions "
+                "in some individuals, especially children."
+    },
+    "monosodium glutamate": {
+        "code": "INS 621", "risk": "Moderate",
+        "note": "Flavor enhancer; some individuals report sensitivity "
+                "reactions (headache, flushing)."
+    },
+    "potassium bromate": {
+        "code": "INS 924", "risk": "High",
+        "note": "Banned as a food additive in several countries; "
+                "linked to carcinogenic potential in animal studies."
+    },
+    "aspartame": {
+        "code": "INS 951", "risk": "Moderate",
+        "note": "Artificial sweetener; not recommended for individuals "
+                "with phenylketonuria."
+    },
+    "sunset yellow": {
+        "code": "INS 110", "risk": "Moderate",
+        "note": "Synthetic dye associated with hyperactivity concerns "
+                "in children in some studies."
+    },
+    "sodium nitrite": {
+        "code": "INS 250", "risk": "High",
+        "note": "Preservative in processed meats; linked to nitrosamine "
+                "formation with prolonged high intake."
+    },
+    "trans fat": {
+        "code": "TFA", "risk": "High",
+        "note": "Raises LDL cholesterol; linked to cardiovascular risk "
+                "with regular consumption."
+    },
+}
+
+
+def check_ingredient_risks(ingredient_text):
+    """
+    Matches extracted label ingredient text against the risky-ingredient
+    reference table. Returns a list of dicts (empty list if none found
+    or if no ingredient text was extracted).
+    """
+    if not ingredient_text or ingredient_text.strip().lower() in (
+        'not found', 'not visible', 'not clearly visible', ''
+    ):
+        return []
+
+    text_lower = ingredient_text.lower()
+    matches = []
+    for key, info in RISKY_INGREDIENTS.items():
+        if key in text_lower:
+            matches.append({
+                "name": key.title(),
+                "code": info["code"],
+                "risk": info["risk"],
+                "note": info["note"],
+            })
+    return matches
+
+
+def compute_safety_score(status, risky_matches):
+    """
+    Simple transparent scoring - not a black box, easy to defend at viva.
+    Starts at 100, deducts for expiry and for each risky ingredient found.
+    """
+    score = 100
+
+    if status == 'EXPIRED':
+        score -= 50
+    elif status == 'UNKNOWN':
+        score -= 15
+
+    for m in risky_matches:
+        score -= 20 if m["risk"] == "High" else 10
+
+    return max(0, min(100, score))
 
 
 # ---------------------------------------------------------
@@ -76,8 +169,9 @@ def parse_indian_date(raw, is_expiry=False, mfg_date=None):
     s = re.sub(r'\(\d{1,2}:\d{2}\)', '', s)
     s = s.replace(' ', '')
 
-    # DD/MM/YYYY or DD/MM/YY - allow trailing junk
-    m = re.match(r'^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})(?=\D|$)', s)
+    # DD/MM/YYYY or DD/MM/YY - allow trailing junk, and allow leading junk
+    # too (e.g. a stray batch-code digit run together with the date)
+    m = re.search(r'(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})(?=\D|$)', s)
     if m:
         d, mo, y = int(m.group(1)), int(m.group(2)), m.group(3)
         y = int(y) if len(y) == 4 else 2000 + int(y)
@@ -89,7 +183,7 @@ def parse_indian_date(raw, is_expiry=False, mfg_date=None):
             return None, None
 
     # DD/MMM or DD/MMM/YY, e.g. 26/JAN, 27/DEC/26
-    m = re.match(r'^(\d{1,2})[/\-]([A-Z]{3,4})(?:[/\-](\d{2,4}))?(?=\D|$)', s)
+    m = re.search(r'(\d{1,2})[/\-]([A-Z]{3,4})(?:[/\-](\d{2,4}))?(?=\D|$)', s)
     if m and m.group(2).lower()[:3] in MONTHS:
         d = int(m.group(1))
         mo = MONTHS[m.group(2).lower()[:3]]
@@ -106,8 +200,11 @@ def parse_indian_date(raw, is_expiry=False, mfg_date=None):
             return None, None
 
     # DD MMM YY / DDMMMYY - spaces already stripped above, so this
-    # matches both "07 MAR 26" and "06DEC26" as "07MAR26" / "06DEC26"
-    m = re.match(r'^(\d{1,2})([A-Z]{3,4})(\d{2,4})(?=\D|$)', s)
+    # matches both "07 MAR 26" and "06DEC26" as "07MAR26" / "06DEC26".
+    # Uses search (not anchored to start) so a stray leading digit from
+    # an adjacent batch code doesn't break the whole match - e.g. it
+    # will correctly pull "07MAR26" out of "2607MAR26".
+    m = re.search(r'(\d{1,2})([A-Z]{3,4})(\d{2,4})(?=\D|$)', s)
     if m and m.group(2).lower()[:3] in MONTHS:
         d = int(m.group(1))
         mo = MONTHS[m.group(2).lower()[:3]]
@@ -121,7 +218,7 @@ def parse_indian_date(raw, is_expiry=False, mfg_date=None):
             return None, None
 
     # MMM:YY / MMM-YY / MMM.YY - allow trailing junk (e.g. "JAN:26/P:01A")
-    m = re.match(r'^([A-Z]{3,4})[:\-.]?(\d{2,4})(?=\D|$)', s)
+    m = re.search(r'([A-Z]{3,4})[:\-.]?(\d{2,4})(?=\D|$)', s)
     if m and m.group(1).lower()[:3] in MONTHS:
         mo = MONTHS[m.group(1).lower()[:3]]
         y = m.group(2)
@@ -132,7 +229,7 @@ def parse_indian_date(raw, is_expiry=False, mfg_date=None):
         return date(y, mo, d), 'month'
 
     # MMMYYYY jammed together
-    m = re.match(r'^([A-Z]{3})(\d{4})(?=\D|$)', s)
+    m = re.search(r'([A-Z]{3})(\d{4})(?=\D|$)', s)
     if m and m.group(1).lower() in MONTHS:
         mo = MONTHS[m.group(1).lower()]
         y = int(m.group(2))
@@ -193,6 +290,10 @@ Batch Date, DATE OF PKG, Date of Packaging.
 Find the expiry date. It may be labeled any of:
 USE BY, Expiry Date, Best Before, Exp, BB, Best Before End, EXPIRY DATE.
 
+Find the full ingredients list exactly as printed (usually starts after the
+word "Ingredients:" on the label). List them separated by commas, in the
+order printed. If no ingredients list is visible, write "Not found".
+
 CRITICAL: Many Indian labels only print month and year, like "JAN:26" - with NO
 day digit anywhere. If you do not see a specific day number printed next to the
 month, do NOT invent one and do NOT invent a different year.
@@ -208,6 +309,15 @@ two dates backwards. Re-check before answering.
 Some labels print a batch code right next to the date, e.g. "JAN:26/P:01A".
 Report only the date part, not the batch code.
 
+Many Indian labels print MRP, Net Weight, Batch Number, Date of Packaging,
+and Expiry Date all in a single row with column headers above them (e.g.
+"MRP | Net wt. | BATCH NO. | DATE OF PKG. | EXPIRY DATE" as headers, with
+a row like "20.00 80g J7C2642 07 MAR 26 06DEC26" underneath). In this case,
+carefully separate each value under its own header - the batch number is
+alphanumeric (letters and digits mixed) while the two dates that follow it
+are each in DD MMM YY format. Do NOT include any digits from the batch
+number, MRP, or net weight in your reported date strings.
+
 If instead of a fixed expiry date the label says something like
 "Best Before 6 Months from Date of Packaging", report that exact phrase.
 
@@ -217,13 +327,14 @@ Manufacturing Date Precision: <day if a specific day number is visible, month if
 Expiry Date: <exact date characters only, no batch code>
 Expiry Date Precision: <day, month, or relative>
 Product Name: <the specific item name>
-Brand: <the formal manufacturer/company name only, or "Not clearly visible">"""
+Brand: <the formal manufacturer/company name only, or "Not clearly visible">
+Ingredients: <comma separated ingredients list, or "Not found">"""
 
     response = client.chat.completions.create(
         model="qwen/qwen3.6-27b",
         reasoning_effort="none",
         reasoning_format="hidden",
-        max_completion_tokens=500,
+        max_completion_tokens=700,
         messages=[{
             "role": "user",
             "content": [
@@ -245,8 +356,6 @@ Brand: <the formal manufacturer/company name only, or "Not clearly visible">"""
 def home():
     return render_template('home.html')
 
-    
-
 
 @app.route('/complaint', methods=['GET', 'POST'])
 def complaint():
@@ -262,14 +371,20 @@ def complaint():
                 upload_result = cloudinary.uploader.upload(photo)
                 photo_url = upload_result['secure_url']
 
+        # Anonymous complaint ID - the only way the consumer can check
+        # status later, since there is no login for consumers.
+        complaint_id = "VRF-" + uuid.uuid4().hex[:6].upper()
+
         cur = mysql.connection.cursor()
         cur.execute(
-            "INSERT INTO complaints (shop_name, location, product_name, photo_url) VALUES (%s, %s, %s, %s)",
-            (shop_name, location, product_name, photo_url)
+            "INSERT INTO complaints (complaint_id, shop_name, location, product_name, photo_url) "
+            "VALUES (%s, %s, %s, %s, %s)",
+            (complaint_id, shop_name, location, product_name, photo_url)
         )
         mysql.connection.commit()
         cur.close()
-        return "Complaint Submitted"
+
+        return render_template('complaint_submitted.html', complaint_id=complaint_id)
 
     return render_template('complaint.html')
 
@@ -277,24 +392,33 @@ def complaint():
 @app.route('/scan', methods=['GET', 'POST'])
 def scan():
     if request.method != 'POST':
+        # No scan performed yet - render the page with no result data,
+        # so the template's "no image uploaded" branch is used.
         return render_template('scan.html')
 
     photo = request.files.get('photo')
     if not photo or photo.filename == '':
-        return "<p style='color:red;'>No photo uploaded.</p>", 400
+        return render_template('scan.html', error="No photo uploaded.")
 
     if not allowed_file(photo.filename):
-        return "<p style='color:red;'>Unsupported file type. Use jpg, png, or webp.</p>", 400
+        return render_template(
+            'scan.html', error="Unsupported file type. Use jpg, png, or webp."
+        )
 
     ext = photo.filename.rsplit('.', 1)[-1].lower()
     unique_name = f"{uuid.uuid4().hex}.{ext}"
     photo_path = os.path.join(UPLOAD_DIR, unique_name)
     photo.save(photo_path)
+    # Flask's static URLs always need forward slashes, regardless of OS.
+    # os.path.join() on Windows would produce a backslash here, which
+    # silently breaks the <img> src in the browser.
+    scan_image_rel = f"uploads/{unique_name}"
 
     mfg = 'Not found'
     exp = 'Not found'
     name = 'Not visible'
     brand = 'Not visible'
+    ingredients_raw = 'Not found'
     mfg_precision_hint = None
     exp_precision_hint = None
 
@@ -308,14 +432,12 @@ def scan():
 
         if result.strip() == "NO_PRODUCT_LABEL_DETECTED":
             os.remove(photo_path)
-            return """
-            <div style='font-family:Arial; padding:20px; color:#b8860b;'>
-                <h3>No Product Label Detected</h3>
-                <p>This photo doesn't appear to show a product label with visible
-                text. Please photograph the back or side panel showing the
-                product name, ingredients, and manufacturing/expiry dates.</p>
-            </div>
-            """, 200
+            return render_template(
+                'scan.html',
+                error="No product label detected. Please photograph the back "
+                      "or side panel showing the product name, ingredients, "
+                      "and manufacturing/expiry dates."
+            )
 
         for line in result.split('\n'):
             line = line.replace('*', '').replace('`', '').strip()
@@ -331,6 +453,8 @@ def scan():
                 name = line.split(':', 1)[1].strip()
             elif line.startswith('Brand:'):
                 brand = line.split(':', 1)[1].strip()
+            elif line.startswith('Ingredients:'):
+                ingredients_raw = line.split(':', 1)[1].strip()
 
     except Exception as e:
         print("=== SCAN ERROR ===")
@@ -340,18 +464,10 @@ def scan():
             os.remove(photo_path)
         except OSError:
             pass
-        return """
-        <div style='font-family:Arial; padding:20px; color:red;'>
-            <h3>Scan Failed</h3>
-            <p>Could not process the image. Please try again with a clearer photo.</p>
-        </div>
-        """, 500
-
-    finally:
-        try:
-            os.remove(photo_path)
-        except OSError:
-            pass
+        return render_template(
+            'scan.html',
+            error="Could not process the image. Please try again with a clearer photo."
+        )
 
     mfg_date, mfg_precision = parse_indian_date(mfg, is_expiry=False)
     exp_date, exp_precision = parse_indian_date(exp, is_expiry=True, mfg_date=mfg_date)
@@ -377,43 +493,50 @@ def scan():
 
     if exp_date is None:
         status = 'UNKNOWN'
-        status_color = 'orange'
     else:
         status = 'VALID' if exp_date >= today else 'EXPIRED'
-        status_color = 'green' if status == 'VALID' else 'red'
 
-    precision_note = ''
+    precision_note = None
     if exp_precision == 'month':
-        precision_note = (
-            "<p style='font-size:12px;color:#888;'>"
-            "Note: only month/year printed on label, day assumed as "
-            "month-end for expiry check.</p>"
-        )
+        precision_note = ("Note: only month/year printed on label, day "
+                           "assumed as month-end for expiry check.")
     elif exp_precision == 'relative':
-        precision_note = (
-            "<p style='font-size:12px;color:#888;'>"
-            "Note: expiry calculated from manufacturing date + printed duration.</p>"
-        )
+        precision_note = ("Note: expiry calculated from manufacturing date "
+                           "+ printed duration.")
 
-    return f"""
-    <div style='font-family:Arial; padding:20px;'>
-        <h3>Scan Result</h3>
-        <p><b>Brand:</b> {brand}</p>
-        <p><b>Product Name:</b> {name}</p>
-        <p><b>Manufacturing Date:</b> {mfg}</p>
-        <p><b>Expiry Date:</b> {exp}</p>
-        <p><b>Status:</b> 
-            <span style='color:{status_color}; font-weight:bold;'>
-                {status}
-            </span>
-        </p>
-        {precision_note}
-        <a href='/complaint?product={name}&expiry={exp}' 
-        class='btn btn-danger mt-3'>
-        Report This Product</a>
-    </div>
-    """
+    risky_ingredients = check_ingredient_risks(ingredients_raw)
+    safety_score = compute_safety_score(status, risky_ingredients)
+
+    # Circular score gauge: circumference of the arc path is 141 (from the
+    # existing SVG path in scan.css). Offset controls how much is "filled".
+    score_dash_offset = round(141 - (safety_score / 100 * 141), 1)
+
+    # Prefer showing the cleanly parsed date over the raw OCR string -
+    # the raw string can carry stray digits from adjacent batch codes
+    # even when the parser successfully recovered the real date.
+    mfg_display = mfg_date.strftime('%d %b %Y') if mfg_date else mfg
+    if mfg_precision == 'month' and mfg_date:
+        mfg_display = mfg_date.strftime('%b %Y')
+
+    exp_display = exp_date.strftime('%d %b %Y') if exp_date else exp
+    if exp_precision == 'month' and exp_date:
+        exp_display = exp_date.strftime('%b %Y')
+
+    return render_template(
+        'scan.html',
+        scan_image=scan_image_rel,
+        product_name=name,
+        product_brand=brand,
+        manufacturing_date=mfg_display,
+        expiry_date=exp_display,
+        status=status,
+        precision_note=precision_note,
+        ingredients_raw=ingredients_raw,
+        risky_ingredients=risky_ingredients,
+        safety_score=safety_score,
+        score_dash_offset=score_dash_offset,
+    )
 
 
 if __name__ == "__main__":
-    app.run(debug=False, use_reloader=False, host="127.0.0.1", port=8000)
+    app.run(debug=True, use_reloader=False, host="0.0.0.0", port=8000)

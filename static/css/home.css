@@ -656,34 +656,42 @@ img {
 
 .product-collage {
     position: relative;
-
     height: 510px;
-
     overflow: hidden;
 }
 
 
-/* background glow */
+/* =========================================
+   BACKGROUND GLOW
+========================================= */
 
 .collage-glow {
     position: absolute;
-
     border-radius: 50%;
-
     pointer-events: none;
-
     filter: blur(45px);
+    z-index: 0;
 }
 
+
+/* Purple glow */
+
+/* =========================================
+   CENTER BLUR GLOW
+========================================= */
 
 .glow-one {
     width: 300px;
     height: 300px;
 
-    left: 25%;
-    top: 15%;
+    left: 50%;
+    top: 45%;
 
-    background: rgba(232,222,255,0.55);
+    transform: translate(-50%, -50%);
+
+    background: rgba(225, 216, 245, 0.55);
+
+    z-index: 0;
 }
 
 
@@ -691,13 +699,15 @@ img {
     width: 250px;
     height: 250px;
 
-    right: 4%;
-    bottom: 5%;
+    left: 50%;
+    top: 55%;
 
-    background: rgba(255,221,179,0.55);
+    transform: translate(-50%, -50%);
+
+    background: rgba(132, 99, 59, 0.4);
+
+    z-index: 0;
 }
-
-
 
 /* products */
 
@@ -1891,4 +1901,380 @@ img {
 
         justify-content: center;
     }
+}
+/* =========================================================
+   EXTRA VERIFYIN DOODLES
+   Only decorative doodles — NO IMAGES
+========================================================= */
+
+/* Small leaf */
+.product-collage::after {
+    content: "⌁";
+    position: absolute;
+    left: 18%;
+    top: 8%;
+    font-size: 70px;
+    color: #7c9b70;
+    opacity: 0.28;
+    transform: rotate(-25deg);
+    z-index: 1;
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   LEAF DOODLES
+========================================================= */
+
+.extra-leaf {
+    position: absolute;
+    width: 55px;
+    height: 28px;
+    border: 3px solid #7c9b70;
+    border-radius: 100% 0 100% 0;
+    opacity: 0.30;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.extra-leaf::before {
+    content: "";
+    position: absolute;
+    width: 45px;
+    height: 2px;
+    background: #7c9b70;
+    left: 4px;
+    top: 12px;
+    transform: rotate(-25deg);
+}
+
+
+/* Leaf positions */
+
+.leaf-four {
+    left: 28%;
+    top: 4%;
+    transform: rotate(-20deg);
+}
+
+.leaf-five {
+    right: 12%;
+    top: 35%;
+    transform: rotate(145deg);
+}
+
+.leaf-six {
+    left: 45%;
+    bottom: 5%;
+    transform: rotate(30deg) scale(.75);
+}
+
+
+/* =========================================================
+   DOTTED PATTERNS
+========================================================= */
+
+.extra-dots {
+    position: absolute;
+    width: 75px;
+    height: 75px;
+
+    background-image:
+        radial-gradient(
+            circle,
+            #7560b5 2px,
+            transparent 2.5px
+        );
+
+    background-size: 13px 13px;
+
+    opacity: 0.25;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.dots-three {
+    left: 5%;
+    top: 30%;
+    transform: rotate(12deg);
+}
+
+.dots-four {
+    right: 4%;
+    top: 8%;
+    transform: rotate(-8deg);
+}
+
+.dots-five {
+    left: 42%;
+    bottom: 10%;
+    transform: rotate(15deg);
+}
+
+
+/* =========================================================
+   HAND-DRAWN CIRCLES
+========================================================= */
+
+.extra-circle {
+    position: absolute;
+
+    width: 55px;
+    height: 55px;
+
+    border: 3px solid #806bc0;
+    border-radius: 50%;
+
+    opacity: 0.25;
+
+    z-index: 1;
+    pointer-events: none;
+}
+
+.circle-one {
+    left: 4%;
+    top: 10%;
+    transform: rotate(-15deg);
+}
+
+.circle-two {
+    right: 7%;
+    bottom: 22%;
+    transform: rotate(12deg);
+}
+
+.circle-three {
+    left: 32%;
+    bottom: 2%;
+    width: 35px;
+    height: 35px;
+}
+
+
+/* =========================================================
+   SAFETY CHECK MARK
+========================================================= */
+
+.extra-check {
+    position: absolute;
+
+    width: 48px;
+    height: 48px;
+
+    border: 3px solid #6d58bb;
+    border-radius: 50%;
+
+    color: #6d58bb;
+
+    font-size: 28px;
+    font-weight: 800;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    opacity: 0.30;
+
+    z-index: 2;
+    pointer-events: none;
+
+    transform: rotate(-12deg);
+}
+
+.check-one {
+    right: 30%;
+    top: 4%;
+}
+
+.check-two {
+    left: 8%;
+    bottom: 15%;
+
+    transform: rotate(10deg) scale(.8);
+}
+
+
+/* =========================================================
+   WARNING SYMBOL
+========================================================= */
+
+.extra-warning {
+    position: absolute;
+
+    color: #d89c28;
+
+    font-size: 38px;
+    font-weight: 800;
+
+    opacity: 0.30;
+
+    z-index: 2;
+    pointer-events: none;
+
+    transform: rotate(8deg);
+}
+
+.warning-one {
+    right: 2%;
+    top: 50%;
+}
+
+.warning-two {
+    left: 30%;
+    bottom: 12%;
+
+    font-size: 28px;
+}
+
+
+/* =========================================================
+   SCANNER CORNERS
+========================================================= */
+
+.scanner-doodle {
+    position: absolute;
+
+    width: 55px;
+    height: 55px;
+
+    border: 3px solid #735bc4;
+
+    opacity: 0.25;
+
+    z-index: 1;
+    pointer-events: none;
+}
+
+.scanner-one {
+    left: 18%;
+    top: 45%;
+
+    border-right-color: transparent;
+    border-bottom-color: transparent;
+
+    transform: rotate(-10deg);
+}
+
+.scanner-two {
+    right: 20%;
+    bottom: 20%;
+
+    border-left-color: transparent;
+    border-top-color: transparent;
+
+    transform: rotate(8deg);
+}
+
+
+/* =========================================================
+   CURVED HAND-DRAWN LINES
+========================================================= */
+
+.curved-doodle {
+    position: absolute;
+
+    width: 100px;
+    height: 50px;
+
+    border-top: 3px solid #806bc0;
+
+    border-radius: 50%;
+
+    opacity: 0.25;
+
+    z-index: 1;
+    pointer-events: none;
+}
+
+.curve-one {
+    left: 5%;
+    top: 48%;
+
+    transform: rotate(-25deg);
+}
+
+.curve-two {
+    right: 8%;
+    top: 65%;
+
+    transform: rotate(25deg);
+}
+
+.curve-three {
+    left: 35%;
+    top: 18%;
+
+    transform: rotate(15deg);
+}
+
+
+/* =========================================================
+   SMALL STARS / SPARKS
+========================================================= */
+
+.spark-doodle {
+    position: absolute;
+
+    color: #d7a33c;
+
+    font-size: 34px;
+
+    opacity: 0.32;
+
+    z-index: 2;
+    pointer-events: none;
+}
+
+.spark-one {
+    left: 7%;
+    top: 5%;
+}
+
+.spark-two {
+    right: 25%;
+    top: 40%;
+    transform: rotate(20deg);
+}
+
+.spark-three {
+    left: 55%;
+    bottom: 8%;
+    font-size: 25px;
+}
+
+.spark-four {
+    right: 5%;
+    bottom: 8%;
+    font-size: 28px;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .extra-leaf,
+    .extra-dots,
+    .extra-circle,
+    .extra-check,
+    .extra-warning,
+    .scanner-doodle,
+    .curved-doodle,
+    .spark-doodle {
+        transform: scale(.7);
+    }
+}
+/* =========================================================
+   PAGE TRANSITION
+========================================================= */
+
+body {
+    opacity: 1;
+    transition: opacity 0.35s ease;
+}
+
+body.page-exit {
+    opacity: 0;
 }

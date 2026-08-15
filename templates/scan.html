@@ -6,930 +6,399 @@
 
     <title>VerifyIN - Product Scan Result</title>
 
-    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
 
-    <!-- Material Symbols -->
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1"
           rel="stylesheet">
 
-    <!-- Scan CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/scan.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/scan.css') }}">
 </head>
 
 <body>
 
 <div class="app">
 
-    <!-- =====================================================
-         DESKTOP SIDEBAR
-    ====================================================== -->
-
+    <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
 
-        <!-- Logo -->
         <div class="brand">
-
             <div class="brand-logo">
-                <span class="material-symbols-outlined">
-                    verified_user
-                </span>
+                <span class="material-symbols-outlined">verified_user</span>
             </div>
-
             <div class="brand-text">
-                <div class="brand-name">
-                    Verify<span>IN</span>
-                </div>
-
-                <div class="brand-tagline">
-                    Food Safety, Everyone's Right
-                </div>
+                <div class="brand-name">Verify<span>IN</span></div>
+                <div class="brand-tagline">Food Safety, Everyone's Right</div>
             </div>
-
         </div>
 
-
-        <!-- Navigation -->
-
         <nav class="sidebar-nav">
-
             <a href="{{ url_for('home') }}" class="nav-item">
-                <span class="material-symbols-outlined">
-                    home
-                </span>
+                <span class="material-symbols-outlined">home</span>
                 <span>Home</span>
             </a>
-
             <a href="{{ url_for('scan') }}" class="nav-item active">
-                <span class="material-symbols-outlined">
-                    qr_code_scanner
-                </span>
+                <span class="material-symbols-outlined">qr_code_scanner</span>
                 <span>Scan Product</span>
             </a>
-
             <a href="#" class="nav-item">
-                <span class="material-symbols-outlined">
-                    report_problem
-                </span>
+                <span class="material-symbols-outlined">report_problem</span>
                 <span>My Complaints</span>
             </a>
-
             <a href="#" class="nav-item">
-                <span class="material-symbols-outlined">
-                    biotech
-                </span>
+                <span class="material-symbols-outlined">biotech</span>
                 <span>Ingredient Check</span>
             </a>
-
             <a href="#" class="nav-item">
-                <span class="material-symbols-outlined">
-                    notifications
-                </span>
-                <span>Food Alerts</span>
-            </a>
-
-            <a href="#" class="nav-item">
-                <span class="material-symbols-outlined">
-                    analytics
-                </span>
+                <span class="material-symbols-outlined">analytics</span>
                 <span>Reports</span>
             </a>
-
-            <a href="#" class="nav-item">
-                <span class="material-symbols-outlined">
-                    groups
-                </span>
-                <span>Community</span>
-            </a>
-
-            <a href="#" class="nav-item">
-                <span class="material-symbols-outlined">
-                    settings
-                </span>
-                <span>Settings</span>
-            </a>
-
         </nav>
 
-
-        <!-- Sidebar information -->
-
         <div class="sidebar-info">
-
-            <h3>Did you know?</h3>
-
-            <p>
-                Over 2,000 unsafe products were flagged
-                last month with the help of users like you.
-            </p>
-
-            <a href="#">
-                See Reports
-                <span class="material-symbols-outlined">
-                    arrow_forward
-                </span>
-            </a>
-
-            <div class="sidebar-decoration">
-                <span class="material-symbols-outlined">
-                    verified
-                </span>
-            </div>
-
+            <h3>How this works</h3>
+            <p>Scan a product label to check its expiry status and cross-check
+               ingredients against known risk data.</p>
         </div>
 
     </aside>
 
 
-    <!-- =====================================================
-         MAIN AREA
-    ====================================================== -->
-
+    <!-- MAIN -->
     <main class="main">
 
-        <!-- =================================================
-             TOP NAVBAR
-        ================================================== -->
-
         <header class="topbar">
-
-            <!-- Mobile menu -->
-
             <button class="mobile-menu" id="mobileMenuBtn">
-                <span class="material-symbols-outlined">
-                    menu
-                </span>
+                <span class="material-symbols-outlined">menu</span>
             </button>
 
-
-            <!-- Search -->
-
             <div class="search-box">
-
-                <span class="material-symbols-outlined">
-                    search
-                </span>
-
-                <input
-                    type="text"
-                    placeholder="Search for products, ingredients, reports..."
-                    id="globalSearch"
-                >
-
+                <span class="material-symbols-outlined">search</span>
+                <input type="text" placeholder="Search for products, ingredients, reports..." id="globalSearch">
             </div>
-
-
-            <!-- Top right -->
 
             <div class="top-actions">
-
                 <button class="icon-button notification-button">
-
-                    <span class="material-symbols-outlined">
-                        notifications
-                    </span>
-
-                    <span class="notification-dot"></span>
-
+                    <span class="material-symbols-outlined">notifications</span>
                 </button>
-
-
-                <div class="profile">
-
-                    <img
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuBO9ybKU7KixFg_Lji2AEmn6E2y9X47t4TWskWj6tuK_trY-FsriYzSi27Kw0CG8Pv89PMgsNvSvJlKId2UTPbmCpEnH0VXz_EBh6sxZ2ukjHqHhQ9aYKcCDbTTfXTDn8epa3pqcXHjQItrjN-oNpe3Pwg9v00cIiWLbw5OctjkMrle1itQmfOK7U56a2Syn1cZteKuIEgnGBpNXjoui_POOIMaYPbl6BgvN7QJeYbnHulLdppfsstT"
-                        alt="Profile"
-                    >
-
-                    <span>Zara Ansari</span>
-
-                    <span class="material-symbols-outlined">
-                        expand_more
-                    </span>
-
-                </div>
-
             </div>
-
         </header>
 
 
-        <!-- =================================================
-             PAGE CONTENT
-        ================================================== -->
-
         <div class="content">
 
-            <!-- Breadcrumb -->
-
             <div class="breadcrumb">
-
-                <span>Home</span>
-
-                <span class="material-symbols-outlined">
-                    chevron_right
-                </span>
-
+                <a href="{{ url_for('home') }}">Home</a>
+                <span class="material-symbols-outlined">chevron_right</span>
                 <span>Scan Product</span>
-
-                <span class="material-symbols-outlined">
-                    chevron_right
-                </span>
-
+                <span class="material-symbols-outlined">chevron_right</span>
                 <strong>Result</strong>
-
             </div>
-
-
-            <!-- Page heading -->
 
             <div class="page-heading">
-
-                <h1>Product Scan Result</h1>
-
-                <p>
-                    Scanned on
-                    <span id="scanDate">
-                        14 May 2025, 10:24 AM
-                    </span>
-                </p>
-
+                <div>
+                    <h1>Product Scan Result</h1>
+                    <p>Upload a product label photo to check expiry status and ingredient risk</p>
+                </div>
+                {% if scan_image %}
+                <div class="scan-date">
+                    <span class="material-symbols-outlined">schedule</span>
+                    <span>Just now</span>
+                </div>
+                {% endif %}
             </div>
 
+            {% if error %}
+            <div class="card" style="padding:18px 20px; margin-bottom:20px; border-left:4px solid var(--red); color:var(--red);">
+                {{ error }}
+            </div>
+            {% endif %}
 
-            <!-- =================================================
-                 RESULT GRID
-            ================================================== -->
+            <!-- UPLOAD FORM - only relevant when no scan result yet -->
+            {% if not scan_image %}
+            <div class="card" style="padding:24px; margin-bottom:20px;">
+                <form action="{{ url_for('scan') }}" method="POST" enctype="multipart/form-data">
+                    <label for="photo" style="display:block; margin-bottom:10px; font-weight:700; font-size:12px;">
+                        Upload product label photo
+                    </label>
+                    <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp" required>
+                    <button type="submit" class="submit-report" style="margin-top:14px; width:auto; padding:12px 22px;">
+                        Scan Product
+                    </button>
+                </form>
+            </div>
+            {% endif %}
 
             <section class="result-grid">
 
-
-                <!-- =================================================
-                     LEFT COLUMN
-                ================================================== -->
-
+                <!-- LEFT COLUMN -->
                 <div class="left-column">
 
-
-                    <!-- Product image -->
-
-                    <div class="product-image-section">
+                    <div class="product-image-section card">
+                        <div class="product-image-header">
+                            <div>
+                                <span class="section-eyebrow">SCANNED PRODUCT</span>
+                                <h3>Product Image</h3>
+                            </div>
+                            {% if scan_image %}
+                            <span class="image-status">
+                                <span class="material-symbols-outlined">check_circle</span>
+                                Uploaded
+                            </span>
+                            {% endif %}
+                        </div>
 
                         <div class="product-main-image">
-
-                            <img
-                                id="productImage"
-                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0yzIiUMpHYFdOrpgDnK3OloQJu-lDw05tlf9o0cbTsiLzYIXShzd56aZH_Q-cPzThirYT4S8mIQWZFcWKNVtH7LLNq-PjaRNxz3hYJoZP9XAnTw-FmXWIX92Bz_LVY8HyIBFwYK0-EEwmmq11Q2Iv6BB0u_QbwC3WqQmWleFNllPHhkKvKb_JnIs9m6Ba7WRzLRec7L-AZrOHqlSBy-_IYszSiVyoBHVY4lDJglKnZkuG1IK-M7Yc"
-                                alt="Scanned food product"
-                            >
-
-                            <button class="retake-button" id="retakeBtn">
-
-                                <span class="material-symbols-outlined">
-                                    refresh
-                                </span>
-
-                                Retake
-
-                            </button>
-
-                        </div>
-
-
-                        <!-- Image thumbnails -->
-
-                        <div class="image-thumbnails">
-
-                            <button class="thumbnail active">
-                                <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0yzIiUMpHYFdOrpgDnK3OloQJu-lDw05tlf9o0cbTsiLzYIXShzd56aZH_Q-cPzThirYT4S8mIQWZFcWKNVtH7LLNq-PjaRNxz3hYJoZP9XAnTw-FmXWIX92Bz_LVY8HyIBFwYK0-EEwmmq11Q2Iv6BB0u_QbwC3WqQmWleFNllPHhkKvKb_JnIs9m6Ba7WRzLRec7L-AZrOHqlSBy-_IYszSiVyoBHVY4lDJglKnZkuG1IK-M7Yc"
-                                     alt="">
-                            </button>
-
-                            <button class="thumbnail">
-
-                                <img
-                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCgOMFsjKTCvLBc0ZCMP62sO9Yhyxf-Lmw7zUR610N0tbNFmaAT9hu96w2vkGMydH_YmXkUvgWWtFIPheKbPGkZqmhZeX9c-cqewT2ZM8A7aBdIfVXDU3nfZBf4vQgQgT62qIuLUeQd2LFZpW6_IVhLzJViwKX2qi1Fem26yGLibB1m5MHgzB_mVxos3eKPHdGTGi3EBBDPAgL0SZgFI_UbIKbwqNV3c8cRkLH4VpZML-68x9r2SxDX"
-                                    alt=""
-                                >
-
-                            </button>
-
-                            <button class="thumbnail">
-
-                                <img
-                                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxDlWy0sSsoYl86br3X8clcE2SWasyC9m0zYB29OQpBv3tOAyglboFB731Qg3FrmxkhRVnBcmaEkWYB4gYfWbUUo_6Lwx97eX6zv_Gyh9n8wtmVn9iMRO9M60y_aZwxjjIlk-aDMTWSY9iCwM54afQEC7PnWhm8NOId-uiuLKGws5oku_Ap6lnVSd4_HlB-S7tlM079TW1XGtiPH975bcQXcsxJnXlqmL4ShnoYZgrv6drI0HvH9X6"
-                                    alt=""
-                                >
-
-                            </button>
-
-                            <div class="thumbnail-more">
-                                +2
+                            {% if scan_image %}
+                            <img id="productImage"
+                                 src="{{ url_for('static', filename=scan_image) }}"
+                                 alt="Scanned food product">
+                            {% else %}
+                            <div class="no-image">
+                                <span class="material-symbols-outlined">image</span>
+                                <p>No product image uploaded yet</p>
                             </div>
-
+                            {% endif %}
                         </div>
 
+                        {% if scan_image %}
+                        <div class="image-thumbnails">
+                            <button class="thumbnail active" type="button">
+                                <img src="{{ url_for('static', filename=scan_image) }}" alt="Uploaded product">
+                            </button>
+                        </div>
+                        {% endif %}
                     </div>
 
-
-                    <!-- =================================================
-                         PRODUCT DETAILS
-                    ================================================== -->
-
+                    {% if scan_image %}
                     <div class="product-details card">
+                        <div class="card-heading">
+                            <div class="heading-icon purple">
+                                <span class="material-symbols-outlined">inventory_2</span>
+                            </div>
+                            <div>
+                                <h3>Product Details</h3>
+                                <p>Information detected from the label</p>
+                            </div>
+                        </div>
 
                         <div class="detail-row">
                             <span>Product Name</span>
-                            <strong id="productName">Penne Pasta</strong>
+                            <strong>{{ product_name if product_name else "Not visible" }}</strong>
                         </div>
 
                         <div class="detail-row">
                             <span>Brand</span>
-                            <strong id="productBrand">—</strong>
-                        </div>
-
-                        <div class="detail-row">
-                            <span>Batch / Lot No.</span>
-                            <strong id="batchNumber">L7X 23 09</strong>
+                            <strong>{{ product_brand if product_brand else "Not visible" }}</strong>
                         </div>
 
                         <div class="detail-row">
                             <span>Manufacturing Date</span>
-                            <strong id="manufacturingDate">01 Jan 2025</strong>
+                            <strong>{{ manufacturing_date if manufacturing_date else "Not found" }}</strong>
                         </div>
 
                         <div class="detail-row">
                             <span>Expiry Date</span>
-
                             <div class="detail-value-with-status">
-
-                                <strong id="expiryDate">
-                                    01 Oct 2025
-                                </strong>
-
-                                <span class="expired-badge">
-                                    Expired
-                                </span>
-
+                                <strong>{{ expiry_date if expiry_date else "Not found" }}</strong>
+                                {% if status == "EXPIRED" %}
+                                <span class="expired-badge">Expired</span>
+                                {% elif status == "VALID" %}
+                                <span class="valid-badge">Valid</span>
+                                {% else %}
+                                <span class="unknown-badge">Unknown</span>
+                                {% endif %}
                             </div>
-
                         </div>
 
-                        <div class="detail-row">
-                            <span>Country of Origin</span>
-                            <strong id="countryOrigin">—</strong>
-                        </div>
-
+                        {% if precision_note %}
+                        <p style="font-size:10px; color:#999; margin-top:10px;">{{ precision_note }}</p>
+                        {% endif %}
                     </div>
+                    {% endif %}
 
                 </div>
 
 
-                <!-- =================================================
-                     MIDDLE COLUMN
-                ================================================== -->
-
+                <!-- MIDDLE COLUMN -->
+                {% if scan_image %}
                 <div class="middle-column">
 
-
-                    <!-- Safety status -->
-
+                    {% if status == "EXPIRED" %}
                     <div class="status-card unsafe">
-
-                        <div class="status-icon">
-
-                            <span class="material-symbols-outlined">
-                                cancel
-                            </span>
-
-                        </div>
-
+                        <div class="status-icon"><span class="material-symbols-outlined">cancel</span></div>
                         <div class="status-content">
-
-                            <span class="status-label">
-                                Safety Status
-                            </span>
-
-                            <h2 id="safetyStatus">
-                                Unsafe
-                            </h2>
-
-                            <p>
-                                This product may pose a health risk.
-                                Please avoid consuming.
-                            </p>
-
-                            <button class="report-button" id="reportProductBtn">
-
-                                <span class="material-symbols-outlined">
-                                    warning
-                                </span>
-
+                            <span class="status-label">Safety Status</span>
+                            <h2>Unsafe</h2>
+                            <p>This product has passed its expiry date. Please avoid consuming it.</p>
+                            <a href="{{ url_for('complaint', product=product_name, expiry=expiry_date) }}" class="report-button">
+                                <span class="material-symbols-outlined">warning</span>
                                 Report This Product
-
-                            </button>
-
+                            </a>
                         </div>
-
                     </div>
-
-
-                    <!-- Safety score -->
+                    {% elif status == "VALID" %}
+                    <div class="status-card safe">
+                        <div class="status-icon"><span class="material-symbols-outlined">check_circle</span></div>
+                        <div class="status-content">
+                            <span class="status-label">Safety Status</span>
+                            <h2>Valid</h2>
+                            <p>The product is currently within its detected expiry period.</p>
+                            <a href="{{ url_for('complaint', product=product_name, expiry=expiry_date) }}" class="report-button safe-button">
+                                <span class="material-symbols-outlined">flag</span>
+                                Report This Product
+                            </a>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="status-card unknown">
+                        <div class="status-icon"><span class="material-symbols-outlined">help</span></div>
+                        <div class="status-content">
+                            <span class="status-label">Safety Status</span>
+                            <h2>Unknown</h2>
+                            <p>The expiry date could not be determined from the uploaded image.</p>
+                            <a href="{{ url_for('complaint', product=product_name, expiry=expiry_date) }}" class="report-button">
+                                <span class="material-symbols-outlined">flag</span>
+                                Report This Product
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
 
                     <div class="score-card card">
-
                         <div class="score-header">
-                            <h3>Safety Score</h3>
+                            <div>
+                                <span class="section-eyebrow">ANALYSIS</span>
+                                <h3>Safety Score</h3>
+                            </div>
+                            <span class="material-symbols-outlined">info</span>
                         </div>
 
                         <div class="score-wrapper">
-
                             <div class="score-circle">
-
                                 <svg viewBox="0 0 120 70">
-
-                                    <path
-                                        class="score-background"
-                                        d="M 15 60 A 45 45 0 0 1 105 60"
-                                    />
-
-                                    <path
-                                        id="scoreProgress"
-                                        class="score-progress"
-                                        d="M 15 60 A 45 45 0 0 1 105 60"
-                                    />
-
+                                    <path class="score-background" d="M 15 60 A 45 45 0 0 1 105 60" />
+                                    <path class="score-progress"
+                                          d="M 15 60 A 45 45 0 0 1 105 60"
+                                          style="stroke-dashoffset: {{ score_dash_offset }};" />
                                 </svg>
-
                                 <div class="score-number">
-                                    <strong id="safetyScore">
-                                        32
-                                    </strong>
+                                    <strong>{{ safety_score }}</strong>
                                     <span>/100</span>
                                 </div>
-
                             </div>
 
-                            <span class="risk-label">
-                                High Risk
-                            </span>
-
+                            {% if safety_score >= 70 %}
+                            <span class="risk-label low-risk">Lower Risk</span>
+                            {% elif safety_score >= 40 %}
+                            <span class="risk-label medium-risk">Needs Review</span>
+                            {% else %}
+                            <span class="risk-label high-risk">High Risk</span>
+                            {% endif %}
                         </div>
 
                         <p class="score-description">
-                            This score is based on ingredient safety,
-                            expiry, and compliance checks.
+                            Based on expiry status and {{ risky_ingredients|length }}
+                            flagged ingredient(s) found on the label.
                         </p>
-
-                    </div>
-
-
-                    <!-- What went wrong -->
-
-                    <div class="wrong-card card">
-
-                        <div class="card-title">
-                            <h3>What Went Wrong?</h3>
-                        </div>
-
-
-                        <div class="issue-list">
-
-                            <!-- Issue -->
-
-                            <button class="issue-item">
-
-                                <div class="issue-icon red">
-
-                                    <span class="material-symbols-outlined">
-                                        timer_off
-                                    </span>
-
-                                </div>
-
-                                <div class="issue-text">
-
-                                    <strong>
-                                        Expired Product
-                                    </strong>
-
-                                    <span>
-                                        This product is past its expiry date.
-                                    </span>
-
-                                </div>
-
-                                <span class="material-symbols-outlined issue-arrow">
-                                    chevron_right
-                                </span>
-
-                            </button>
-
-
-                            <!-- Issue -->
-
-                            <button class="issue-item">
-
-                                <div class="issue-icon purple">
-
-                                    <span class="material-symbols-outlined">
-                                        science
-                                    </span>
-
-                                </div>
-
-                                <div class="issue-text">
-
-                                    <strong>
-                                        Additives of Concern
-                                    </strong>
-
-                                    <span>
-                                        Contains additives that may not be safe.
-                                    </span>
-
-                                </div>
-
-                                <span class="material-symbols-outlined issue-arrow">
-                                    chevron_right
-                                </span>
-
-                            </button>
-
-
-                            <!-- Issue -->
-
-                            <button class="issue-item">
-
-                                <div class="issue-icon orange">
-
-                                    <span class="material-symbols-outlined">
-                                        warning
-                                    </span>
-
-                                </div>
-
-                                <div class="issue-text">
-
-                                    <strong>
-                                        Missing FSSAI License
-                                    </strong>
-
-                                    <span>
-                                        FSSAI license number not found or invalid.
-                                    </span>
-
-                                </div>
-
-                                <span class="material-symbols-outlined issue-arrow">
-                                    chevron_right
-                                </span>
-
-                            </button>
-
-                        </div>
-
-
-                        <button class="view-details" id="viewDetailsBtn">
-
-                            View Details
-
-                            <span class="material-symbols-outlined">
-                                arrow_forward
-                            </span>
-
-                        </button>
-
                     </div>
 
                 </div>
+                {% endif %}
 
 
-                <!-- =================================================
-                     RIGHT COLUMN
-                ================================================== -->
-
+                <!-- RIGHT COLUMN -->
+                {% if scan_image %}
                 <div class="right-column">
 
-
-                    <!-- Ingredient analysis -->
-
                     <div class="analysis-card card">
-
                         <div class="analysis-header">
-
                             <div class="analysis-icon">
-
-                                <span class="material-symbols-outlined">
-                                    biotech
-                                </span>
-
+                                <span class="material-symbols-outlined">biotech</span>
                             </div>
-
                             <div>
+                                <span class="section-eyebrow">FOOD SAFETY</span>
+                                <h3>Ingredient Analysis</h3>
+                                <p>{{ risky_ingredients|length }} concerning ingredient(s) found</p>
+                            </div>
+                        </div>
 
-                                <h3>
-                                    Ingredient Analysis
-                                </h3>
-
-                                <p>
-                                    <span id="concernCount">
-                                        2
+                        {% if risky_ingredients %}
+                            {% for ing in risky_ingredients %}
+                            <div class="ingredient">
+                                <div class="ingredient-top">
+                                    <strong>{{ ing.code }} ({{ ing.name }})</strong>
+                                    <span class="risk-badge {{ 'high' if ing.risk == 'High' else 'moderate' }}">
+                                        {{ ing.risk }} Risk
                                     </span>
-                                    concerning ingredients found
+                                </div>
+                                <p>{{ ing.note }}</p>
+                            </div>
+                            {% endfor %}
+                        {% elif ingredients_raw and ingredients_raw.lower() not in ['not found', 'not visible', ''] %}
+                            <div class="ingredient">
+                                <p style="color:var(--green); font-weight:700;">
+                                    No known high-risk ingredients detected in the extracted list.
                                 </p>
-
                             </div>
-
-                        </div>
-
-
-                        <!-- Ingredient -->
-
-                        <div class="ingredient">
-
-                            <div class="ingredient-top">
-
-                                <strong>
-                                    INS 211 (Sodium Benzoate)
-                                </strong>
-
-                                <span class="risk-badge high">
-                                    High Risk
-                                </span>
-
+                        {% else %}
+                            <div class="ingredient">
+                                <p>Ingredients list could not be read from this label.</p>
                             </div>
-
-                            <p>
-                                May cause allergic reactions and
-                                hyperactivity in children.
-                            </p>
-
-                        </div>
-
-
-                        <!-- Ingredient -->
-
-                        <div class="ingredient">
-
-                            <div class="ingredient-top">
-
-                                <strong>
-                                    INS 102 (Tartrazine)
-                                </strong>
-
-                                <span class="risk-badge moderate">
-                                    Moderate Risk
-                                </span>
-
-                            </div>
-
-                            <p>
-                                Artificial color. May cause allergic
-                                reactions in sensitive individuals.
-                            </p>
-
-                        </div>
-
-
-                        <button class="full-report">
-
-                            View Full Ingredient Report
-
-                            <span class="material-symbols-outlined">
-                                arrow_forward
-                            </span>
-
-                        </button>
-
+                        {% endif %}
                     </div>
 
-
-                    <!-- What you can do -->
-
                     <div class="actions-card card">
+                        <div class="card-heading">
+                            <div class="heading-icon beige">
+                                <span class="material-symbols-outlined">tips_and_updates</span>
+                            </div>
+                            <div>
+                                <h3>What You Can Do</h3>
+                                <p>Recommended next steps</p>
+                            </div>
+                        </div>
 
-                        <h3>
-                            What You Can Do
-                        </h3>
-
-
+                        {% if status == "EXPIRED" %}
                         <div class="action-item">
-
                             <div class="action-icon red">
-                                <span class="material-symbols-outlined">
-                                    block
-                                </span>
+                                <span class="material-symbols-outlined">block</span>
                             </div>
-
-                            <span>
-                                Avoid consuming this product.
-                            </span>
-
+                            <span>Do not consume this product - it is past its expiry date.</span>
                         </div>
+                        {% endif %}
 
-
+                        {% if risky_ingredients %}
                         <div class="action-item">
-
-                            <div class="action-icon blue">
-                                <span class="material-symbols-outlined">
-                                    description
-                                </span>
-                            </div>
-
-                            <span>
-                                Report to FSSAI to take action.
-                            </span>
-
-                        </div>
-
-
-                        <div class="action-item">
-
                             <div class="action-icon purple">
-                                <span class="material-symbols-outlined">
-                                    share
-                                </span>
+                                <span class="material-symbols-outlined">science</span>
                             </div>
-
-                            <span>
-                                Share with others to keep
-                                our community safe.
-                            </span>
-
+                            <span>Check flagged ingredients against your own dietary restrictions.</span>
                         </div>
+                        {% endif %}
 
+                        <div class="action-item">
+                            <div class="action-icon blue">
+                                <span class="material-symbols-outlined">description</span>
+                            </div>
+                            <span>Report suspicious products so others in your area are warned.</span>
+                        </div>
                     </div>
 
                 </div>
+                {% endif %}
 
             </section>
-
-
-            <!-- =================================================
-                 MOBILE BOTTOM NAV
-            ================================================== -->
-
-            <nav class="mobile-bottom-nav">
-
-                <a href="{{ url_for('home') }}">
-
-                    <span class="material-symbols-outlined">
-                        home
-                    </span>
-
-                    <small>Home</small>
-
-                </a>
-
-
-                <a class="active" href="{{ url_for('scan') }}">
-
-                    <span class="material-symbols-outlined">
-                        qr_code_scanner
-                    </span>
-
-                    <small>Scan</small>
-
-                </a>
-
-
-                <button class="mobile-scan-button" id="mobileScanButton">
-
-                    <span class="material-symbols-outlined">
-                        add
-                    </span>
-
-                </button>
-
-
-                <a href="#">
-
-                    <span class="material-symbols-outlined">
-                        notifications
-                    </span>
-
-                    <small>Alerts</small>
-
-                </a>
-
-
-                <a href="#">
-
-                    <span class="material-symbols-outlined">
-                        person
-                    </span>
-
-                    <small>Profile</small>
-
-                </a>
-
-            </nav>
-
 
         </div>
 
     </main>
 
 </div>
-
-
-<!-- =====================================================
-     REPORT MODAL
-====================================================== -->
-
-<div class="modal" id="reportModal">
-
-    <div class="modal-overlay" id="modalOverlay"></div>
-
-    <div class="modal-content">
-
-        <button class="modal-close" id="modalClose">
-
-            <span class="material-symbols-outlined">
-                close
-            </span>
-
-        </button>
-
-        <div class="modal-icon">
-
-            <span class="material-symbols-outlined">
-                report_problem
-            </span>
-
-        </div>
-
-        <h2>Report This Product</h2>
-
-        <p>
-            Help keep other consumers safe by reporting
-            this product to VerifyIN.
-        </p>
-
-
-        <label>
-            Reason for reporting
-        </label>
-
-        <select id="reportReason">
-
-            <option value="">
-                Select a reason
-            </option>
-
-            <option>
-                Expired product
-            </option>
-
-            <option>
-                Unsafe ingredients
-            </option>
-
-            <option>
-                Fake / counterfeit product
-            </option>
-
-            <option>
-                Incorrect product information
-            </option>
-
-            <option>
-                Other
-            </option>
-
-        </select>
-
-
-        <label>
-            Additional details
-        </label>
-
-        <textarea
-            id="reportDetails"
-            rows="4"
-            placeholder="Describe the issue..."
-        ></textarea>
-
-
-        <button class="submit-report" id="submitReport">
-
-            Submit Report
-
-        </button>
-
-    </div>
-
-</div>
-
-
-<!-- =====================================================
-     JAVASCRIPT
-====================================================== -->
 
 <script src="{{ url_for('static', filename='js/scan.js') }}"></script>
 
