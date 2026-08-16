@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>VerifyIN - Ingredient Check</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Material Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1"
+          rel="stylesheet">
+
+    <!-- Ingredient Check CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/ingredient_check.css') }}">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- ================= SIDEBAR ================= -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+
+            <div class="brand-logo">
+                <span class="material-symbols-outlined">
+                    verified_user
+                </span>
+            </div>
+
+            <div class="brand-text">
+                <div class="brand-name">
+                    Verify<span>IN</span>
+                </div>
+
+                <div class="brand-tagline">
+                    Food Safety, Everyone's Right
+                </div>
+            </div>
+
+        </div>
+
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('home') }}" class="nav-item">
+                <span class="material-symbols-outlined">
+                    home
+                </span>
+                <span>Home</span>
+            </a>
+
+
+            <a href="{{ url_for('scan') }}" class="nav-item">
+                <span class="material-symbols-outlined">
+                    qr_code_scanner
+                </span>
+                <span>Scan Product</span>
+            </a>
+
+
+            <a href="{{ url_for('complaint') }}" class="nav-item">
+                <span class="material-symbols-outlined">
+                    report_problem
+                </span>
+                <span>My Complaints</span>
+            </a>
+
+
+            <a href="{{ url_for('ingredient_check') }}"
+               class="nav-item active">
+
+                <span class="material-symbols-outlined">
+                    biotech
+                </span>
+
+                <span>Ingredient Check</span>
+
+            </a>
+
+        </nav>
+
+
+        <div class="sidebar-info">
+
+            <h3>How this works</h3>
+
+            <p>
+                Paste an ingredient list from any food label
+                and check it against known risky or regulated
+                ingredients.
+            </p>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ================= MAIN ================= -->
+
+    <main class="main">
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <button class="mobile-menu" id="mobileMenuBtn">
+
+                <span class="material-symbols-outlined">
+                    menu
+                </span>
+
+            </button>
+
+
+            <div class="search-box">
+
+                <span class="material-symbols-outlined">
+                    search
+                </span>
+
+                <input
+                    type="text"
+                    placeholder="Search for products, ingredients, reports..."
+                    id="globalSearch"
+                >
+
+            </div>
+
+        </header>
+
+
+        <!-- ================= CONTENT ================= -->
+
+        <div class="content">
+
+
+            <!-- Breadcrumb -->
+
+            <div class="breadcrumb">
+
+                <a href="{{ url_for('home') }}">
+                    Home
+                </a>
+
+                <span class="material-symbols-outlined">
+                    chevron_right
+                </span>
+
+                <strong>
+                    Ingredient Check
+                </strong>
+
+            </div>
+
+
+            <!-- PAGE HEADING -->
+
+            <div class="page-heading">
+
+                <div>
+
+                    <span class="section-eyebrow">
+                        FOOD SAFETY
+                    </span>
+
+                    <h1>
+                        Ingredient Check
+                    </h1>
+
+                    <p>
+                        Check a food product's ingredients for
+                        known risky or regulated substances.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- Decorative doodles -->
+
+            <div class="doodle doodle-leaf">
+                <span class="material-symbols-outlined">
+                    eco
+                </span>
+            </div>
+
+            <div class="doodle doodle-spark">
+                <span class="material-symbols-outlined">
+                    auto_awesome
+                </span>
+            </div>
+
+
+            <!-- ERROR -->
+
+            {% if error %}
+
+            <div class="error-banner">
+
+                <span class="material-symbols-outlined">
+                    error
+                </span>
+
+                <span>
+                    {{ error }}
+                </span>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- ================= INPUT CARD ================= -->
+
+            <section class="ingredient-card">
+
+                <div class="card-top">
+
+                    <div class="card-icon">
+
+                        <span class="material-symbols-outlined">
+                            biotech
+                        </span>
+
+                    </div>
+
+                    <div>
+
+                        <span class="card-label">
+                            INGREDIENT ANALYZER
+                        </span>
+
+                        <h2>
+                            Check your ingredients
+                        </h2>
+
+                        <p>
+                            Copy the ingredient list from the
+                            product package and paste it below.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <form
+                    class="upload-form"
+                    action="{{ url_for('ingredient_check') }}"
+                    method="POST"
+                >
+
+                    <label for="ingredients">
+                        Ingredient list
+                    </label>
+
+
+                    <div class="textarea-wrapper">
+
+                        <textarea
+                            id="ingredients"
+                            name="ingredients"
+                            rows="7"
+                            placeholder="Example: Water, Sugar, Wheat Flour, Sodium Benzoate (INS 211), Tartrazine (INS 102)..."
+                            required
+                        >{{ prefill }}</textarea>
+
+
+                        <span class="textarea-hint">
+                            Paste ingredients exactly as printed on the package
+                        </span>
+
+                    </div>
+
+
+                    <div class="form-bottom">
+
+                        <div class="privacy-note">
+
+                            <span class="material-symbols-outlined">
+                                lock
+                            </span>
+
+                            <span>
+                                No photo required
+                            </span>
+
+                        </div>
+
+
+                        <button
+                            type="submit"
+                            class="scan-submit-btn"
+                        >
+
+                            <span class="material-symbols-outlined">
+                                search_check
+                            </span>
+
+                            Check Ingredients
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+
+            <!-- ================= RESULT ================= -->
+
+            {% if risky_ingredients is not none %}
+
+            <section class="analysis-card">
+
+                <div class="analysis-header">
+
+                    <div class="analysis-icon">
+
+                        <span class="material-symbols-outlined">
+                            fact_check
+                        </span>
+
+                    </div>
+
+
+                    <div class="analysis-title">
+
+                        <span class="section-eyebrow">
+                            ANALYSIS COMPLETE
+                        </span>
+
+                        <h2>
+                            Ingredient Analysis
+                        </h2>
+
+                        {% if risky_ingredients %}
+
+                        <p>
+                            {{ risky_ingredients|length }}
+                            concerning ingredient(s) found
+                        </p>
+
+                        {% else %}
+
+                        <p>
+                            No concerning ingredients detected
+                        </p>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- Risky ingredients -->
+
+                {% if risky_ingredients %}
+
+                    <div class="results-list">
+
+                    {% for ing in risky_ingredients %}
+
+                        <div class="ingredient">
+
+                            <div class="ingredient-top">
+
+                                <div class="ingredient-name">
+
+                                    <span class="material-symbols-outlined">
+                                        warning
+                                    </span>
+
+                                    <strong>
+                                        {{ ing.name }}
+                                    </strong>
+
+                                </div>
+
+
+                                <span class="ingredient-code">
+                                    {{ ing.code }}
+                                </span>
+
+
+                                <span class="risk-badge
+                                    {{ 'high' if ing.risk == 'High' else 'moderate' }}">
+
+                                    {{ ing.risk }} Risk
+
+                                </span>
+
+                            </div>
+
+
+                            <p>
+                                {{ ing.note }}
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <!-- SAFE RESULT -->
+
+                    <div class="safe-result">
+
+                        <div class="safe-icon">
+
+                            <span class="material-symbols-outlined">
+                                verified
+                            </span>
+
+                        </div>
+
+                        <div>
+
+                            <h3>
+                                No known high-risk ingredients found
+                            </h3>
+
+                            <p>
+                                The ingredients you entered did not
+                                match any substances in VerifyIN's
+                                current reference list.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                {% endif %}
+
+
+                <div class="result-disclaimer">
+
+                    <span class="material-symbols-outlined">
+                        info
+                    </span>
+
+                    <p>
+                        Checked against a small hand-curated
+                        reference list. This is not a complete
+                        FSSAI database and should not be treated
+                        as a regulatory certification.
+                    </p>
+
+                </div>
+
+            </section>
+
+            {% endif %}
+
+
+            <!-- ================= INFO CARDS ================= -->
+
+            <div class="info-grid">
+
+                <div class="info-card">
+
+                    <span class="material-symbols-outlined">
+                        content_paste
+                    </span>
+
+                    <div>
+                        <h3>Copy the label</h3>
+                        <p>
+                            Find the Ingredients section on
+                            the product package.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="info-card">
+
+                    <span class="material-symbols-outlined">
+                        manage_search
+                    </span>
+
+                    <div>
+                        <h3>We compare it</h3>
+                        <p>
+                            VerifyIN checks the text against
+                            its current risk reference list.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="info-card">
+
+                    <span class="material-symbols-outlined">
+                        shield
+                    </span>
+
+                    <div>
+                        <h3>Understand the result</h3>
+                        <p>
+                            Review any detected ingredient
+                            and its associated risk level.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- JavaScript -->
+
+<script src="{{ url_for('static', filename='js/scan.js') }}"></script>
+
+</body>
+</html>

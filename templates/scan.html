@@ -19,7 +19,19 @@
           href="{{ url_for('static', filename='css/scan.css') }}">
 </head>
 
-<body>
+<body class="scan-page">
+
+<!-- Decorative doodles -->
+<div class="doodle-layer" aria-hidden="true">
+    <span class="doodle doodle-1">✦</span>
+    <span class="doodle doodle-2">⌁</span>
+    <span class="doodle doodle-3">✿</span>
+    <span class="doodle doodle-4">◌</span>
+    <span class="doodle doodle-5">♡</span>
+    <span class="doodle doodle-6">✧</span>
+    <span class="doodle doodle-7">⌁</span>
+    <span class="doodle doodle-8">✦</span>
+</div>
 
 <div class="app">
 
@@ -45,14 +57,15 @@
                 <span class="material-symbols-outlined">qr_code_scanner</span>
                 <span>Scan Product</span>
             </a>
-            <a href="#" class="nav-item">
-                <span class="material-symbols-outlined">report_problem</span>
-                <span>My Complaints</span>
-            </a>
-            <a href="#" class="nav-item">
+            
+            <a href="{{ url_for('ingredient_check') }}" class="nav-item">
                 <span class="material-symbols-outlined">biotech</span>
                 <span>Ingredient Check</span>
             </a>
+            <a href="{{ url_for('complaint') }}" class="nav-item">
+                <span class="material-symbols-outlined">report_problem</span>
+                <span>Complaints</span>
+            </a>    
             <a href="#" class="nav-item">
                 <span class="material-symbols-outlined">analytics</span>
                 <span>Reports</span>
@@ -120,15 +133,51 @@
 
             <!-- UPLOAD FORM - only relevant when no scan result yet -->
             {% if not scan_image %}
-            <div class="card" style="padding:24px; margin-bottom:20px;">
-                <form action="{{ url_for('scan') }}" method="POST" enctype="multipart/form-data">
-                    <label for="photo" style="display:block; margin-bottom:10px; font-weight:700; font-size:12px;">
-                        Upload product label photo
+            <div class="upload-card card">
+                <div class="upload-card-top">
+                    <div>
+                        <span class="section-eyebrow">PRODUCT CHECK</span>
+                        <h2>Upload product label photo</h2>
+                        <p>Choose a clear photo of the front or back label. VerifyIN will read the dates and ingredients.</p>
+                    </div>
+                    <span class="upload-doodle" aria-hidden="true">✦</span>
+                </div>
+
+                <form class="upload-form"
+                      action="{{ url_for('scan') }}"
+                      method="POST"
+                      enctype="multipart/form-data">
+
+                    <input type="file"
+                           id="photo"
+                           name="photo"
+                           accept=".jpg,.jpeg,.png,.webp"
+                           required>
+
+                    <label for="photo" class="upload-dropzone" id="uploadDropzone">
+                        <span class="upload-icon">
+                            <span class="material-symbols-outlined">cloud_upload</span>
+                        </span>
+
+                        <span class="upload-copy">
+                            <strong id="fileName">Choose a product image</strong>
+                            <span id="fileHint">JPG, JPEG, PNG or WEBP · up to your server's allowed size</span>
+                        </span>
+
+                        <span class="browse-button">Browse files</span>
                     </label>
-                    <input type="file" id="photo" name="photo" accept=".jpg,.jpeg,.png,.webp" required>
-                    <button type="submit" class="submit-report" style="margin-top:14px; width:auto; padding:12px 22px;">
-                        Scan Product
-                    </button>
+
+                    <div class="upload-footer">
+                        <span class="upload-tip">
+                            <span class="material-symbols-outlined">photo_camera</span>
+                            Use a bright, readable label photo
+                        </span>
+
+                        <button type="submit" class="scan-submit">
+                            <span class="material-symbols-outlined">qr_code_scanner</span>
+                            Scan Product
+                        </button>
+                    </div>
                 </form>
             </div>
             {% endif %}
@@ -138,7 +187,9 @@
                 <!-- LEFT COLUMN -->
                 <div class="left-column">
 
-                    <div class="product-image-section card">
+                    <div class="product-image-section card doodle-card">
+                        <span class="card-doodle card-doodle-a" aria-hidden="true">✿</span>
+                        <span class="card-doodle card-doodle-b" aria-hidden="true">⌁</span>
                         <div class="product-image-header">
                             <div>
                                 <span class="section-eyebrow">SCANNED PRODUCT</span>
@@ -399,6 +450,81 @@
     </main>
 
 </div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const fileInput = document.getElementById("photo");
+    const fileName = document.getElementById("fileName");
+    const fileHint = document.getElementById("fileHint");
+    const dropzone = document.getElementById("uploadDropzone");
+
+    if (fileInput && fileName && fileHint && dropzone) {
+        const updateFileUI = () => {
+            const file = fileInput.files && fileInput.files[0];
+
+            if (!file) {
+                fileName.textContent = "Choose a product image";
+                fileHint.textContent = "JPG, JPEG, PNG or WEBP · select a clear label photo";
+                dropzone.classList.remove("has-file");
+                return;
+            }
+
+            fileName.textContent = file.name;
+            fileHint.textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB · ready to scan`;
+            dropzone.classList.add("has-file");
+        };
+
+        fileInput.addEventListener("change", updateFileUI);
+
+        ["dragenter", "dragover"].forEach(eventName => {
+            dropzone.addEventListener(eventName, event => {
+                event.preventDefault();
+                dropzone.classList.add("dragging");
+            });
+        });
+
+        ["dragleave", "drop"].forEach(eventName => {
+            dropzone.addEventListener(eventName, event => {
+                event.preventDefault();
+                dropzone.classList.remove("dragging");
+            });
+        });
+
+        dropzone.addEventListener("drop", event => {
+            const files = event.dataTransfer.files;
+            if (files.length) {
+                fileInput.files = files;
+                updateFileUI();
+            }
+        });
+    }
+
+    // Incoming page animation.
+    document.body.classList.add("page-ready");
+
+    // Smooth navigation from links on this page.
+    document.querySelectorAll('a[href]').forEach(link => {
+        const url = new URL(link.href, window.location.href);
+
+        if (url.origin !== window.location.origin ||
+            link.target === "_blank" ||
+            link.hasAttribute("download") ||
+            link.getAttribute("href") === "#") {
+            return;
+        }
+
+        link.addEventListener("click", event => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            document.body.classList.add("page-exit");
+            setTimeout(() => {
+                window.location.href = link.href;
+            }, 280);
+        });
+    });
+});
+</script>
 
 <script src="{{ url_for('static', filename='js/scan.js') }}"></script>
 

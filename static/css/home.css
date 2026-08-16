@@ -7,7 +7,6 @@
     --primary: #111d48;
     --primary-light: #28335f;
     --secondary: #64529e;
-
     --background: #faf7ef;
     --surface: #fffdf8;
     --surface-soft: #f4f0e7;
@@ -741,27 +740,27 @@ img {
 /* individual positions */
 
 .product-maggi {
-    width: 190px;
+    width: 800px;
 
-    left: 8%;
-    top: 15%;
+    left: 20%;
+    bottom: 40%;
 
     transform: rotate(-8deg);
 }
 
 
 .product-lays {
-    width: 190px;
+    width: 925px;
 
-    right: 4%;
-    top: 8%;
+    right: 32%;
+    bottom: 41%;
 
-    transform: rotate(10deg);
+    transform: rotate(9deg);
 }
 
 
 .product-real {
-    width: 300px;
+    width: 11x;
 
     right: 25%;
     top: 8%;
@@ -771,7 +770,7 @@ img {
 
 
 .product-cheetos {
-    width: 165px;
+    width: 700px;
 
     left: 17%;
     bottom: 8%;
@@ -781,22 +780,22 @@ img {
 
 
 .product-biscuit {
-    width: 200px;
+    width: 425px;
 
-    right: 25%;
-    bottom: 8%;
+    right: 45%;
+    bottom: 15%;
 
     transform: rotate(-20deg);
 }
 
 
 .product-kurkure {
-    width: 180px;
+    width: 500px;
 
-    right: 2%;
-    bottom: 19%;
+    right: 15%;
+    bottom: 10%;
 
-    transform: rotate(8deg);
+    transform: rotate(10deg);
 }
 
 
@@ -1705,27 +1704,27 @@ img {
     }
 
     .product-maggi {
-        width: 145px;
+        width: 725px;
     }
 
     .product-lays {
-        width: 145px;
+        width: 725px;
     }
 
     .product-real {
-        width: 140px;
+        width: 700px;
     }
 
     .product-cheetos {
-        width: 135px;
+        width: 675px;
     }
 
     .product-biscuit {
-        width: 140px;
+        width: 700px;
     }
 
     .product-kurkure {
-        width: 135px;
+        width: 675px;
     }
 }
 
@@ -1835,33 +1834,33 @@ img {
     }
 
     .product-maggi {
-        width: 125px;
+        width: 625px;
         left: 2%;
     }
 
     .product-lays {
-        width: 120px;
+        width: 600px;
         right: 0;
     }
 
     .product-real {
-        width: 120px;
+        width: 600px;
         left: 35%;
     }
 
     .product-cheetos {
-        width: 110px;
+        width: 550px;
         left: 10%;
         bottom: 4%;
     }
 
     .product-biscuit {
-        width: 115px;
+        width: 575px;
         right: 24%;
     }
 
     .product-kurkure {
-        width: 110px;
+        width: 550px;
         right: 0;
         bottom: 16%;
     }

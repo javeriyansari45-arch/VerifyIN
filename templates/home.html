@@ -53,8 +53,8 @@
     <nav class="sidebar-menu">
 
         <a href="{{ url_for('home') }}" class="nav-item active">
-            <span class="material-symbols-outlined">dashboard</span>
-            <span>Dashboard</span>
+            <span class="material-symbols-outlined">Home</span>
+            <span>Home</span>
         </a>
 
         <a href="{{ url_for('scan') }}" class="nav-item">
@@ -68,18 +68,8 @@
         </a>
 
         <a href="#" class="nav-item">
-            <span class="material-symbols-outlined">fact_check</span>
-            <span>Food Check</span>
-        </a>
-
-        <a href="#" class="nav-item">
             <span class="material-symbols-outlined">report_problem</span>
             <span>My Complaints</span>
-        </a>
-
-        <a href="#" class="nav-item">
-            <span class="material-symbols-outlined">warning</span>
-            <span>Food Alerts</span>
         </a>
 
         <a href="#" class="nav-item">
@@ -87,17 +77,12 @@
             <span>Reports</span>
         </a>
 
-        <a href="#" class="nav-item">
-            <span class="material-symbols-outlined">library_books</span>
-            <span>FSSAI Resources</span>
-        </a>
-
     </nav>
 
 
     <div class="sidebar-bottom">
 
-        <button class="report-button">
+        <button class="report-button" type="button">
             <span class="material-symbols-outlined">campaign</span>
             Report an Issue
         </button>
@@ -124,7 +109,11 @@
 
         <div class="breadcrumb">
             <span>Dashboard</span>
-            <span class="material-symbols-outlined">chevron_right</span>
+
+            <span class="material-symbols-outlined">
+                chevron_right
+            </span>
+
             <strong>Home</strong>
         </div>
 
@@ -197,7 +186,6 @@
 
         <section class="hero-section">
 
-
             <div class="hero-content">
 
                 <div class="hero-badge">
@@ -269,132 +257,115 @@
             <!-- =================================================
                  PRODUCT COLLAGE
             ================================================== -->
-            <!-- EXTRA DECORATIVE DOODLES -->
-            
+
             <div class="product-collage">
-                 <div class="extra-leaf leaf-four"></div>
+
+                <!-- Soft background glow -->
+                <div class="collage-glow glow-one"></div>
+                <div class="collage-glow glow-two"></div>
+
+
+                <!-- Leaves -->
+                <div class="extra-leaf leaf-one"></div>
+                <div class="extra-leaf leaf-two"></div>
+                <div class="extra-leaf leaf-three"></div>
+                <div class="extra-leaf leaf-four"></div>
                 <div class="extra-leaf leaf-five"></div>
                 <div class="extra-leaf leaf-six"></div>
+
+
+                <!-- Dotted patterns -->
+                <div class="extra-dots dots-one"></div>
+                <div class="extra-dots dots-two"></div>
                 <div class="extra-dots dots-three"></div>
                 <div class="extra-dots dots-four"></div>
                 <div class="extra-dots dots-five"></div>
+
+
+                <!-- Dotted connector lines -->
+                <div class="dotted-line line-one"></div>
+                <div class="dotted-line line-two"></div>
+                <div class="dotted-line line-three"></div>
+
+
+                <!-- Hand-drawn circles -->
                 <div class="extra-circle circle-one"></div>
                 <div class="extra-circle circle-two"></div>
                 <div class="extra-circle circle-three"></div>
+                <div class="extra-circle circle-four"></div>
+                <div class="extra-circle circle-five"></div>
+
+
+                <!-- Safe / verified checks -->
                 <div class="extra-check check-one">✓</div>
                 <div class="extra-check check-two">✓</div>
+                <div class="extra-check check-three">✓</div>
+                <div class="extra-check check-four">✓</div>
+
+
+                <!-- Danger / warning marks -->
                 <div class="extra-warning warning-one">!</div>
                 <div class="extra-warning warning-two">!</div>
+                <div class="extra-warning warning-three">!</div>
+                <div class="extra-warning warning-four">!</div>
 
+
+                <!-- Scanner corners -->
                 <div class="scanner-doodle scanner-one"></div>
                 <div class="scanner-doodle scanner-two"></div>
+
+
+                <!-- Curved hand-drawn lines -->
                 <div class="curved-doodle curve-one"></div>
                 <div class="curved-doodle curve-two"></div>
                 <div class="curved-doodle curve-three"></div>
+
+
+                <!-- Sparks -->
                 <div class="spark-doodle spark-one">✦</div>
                 <div class="spark-doodle spark-two">✧</div>
                 <div class="spark-doodle spark-three">✦</div>
                 <div class="spark-doodle spark-four">✧</div>
 
 
-
-                <!-- Soft background circles -->
-
-                <div class="collage-glow glow-one"></div>
-                <div class="collage-glow glow-two"></div>
-
-
-                <!-- Safety doodles -->
-
-                <div class="doodle shield-doodle">
-
-                    <span class="material-symbols-outlined">
-                        verified_user
-                    </span>
-
-                </div>
-
-
-                <div class="doodle warning-doodle">
-
-                    <span class="material-symbols-outlined">
-                        warning
-                    </span>
-
-                </div>
-
-
-                <div class="doodle search-doodle">
-
-                    <span class="material-symbols-outlined">
-                        search
-                    </span>
-
-                </div>
-
-
-                <div class="doodle fraud-doodle">
-
-                    <span class="material-symbols-outlined">
-                        report
-                    </span>
-
-                </div>
-
-
-                <div class="check-doodle">
-                    ✓
-                </div>
-
-
-                <div class="barcode-doodle">
-
-                    <span class="material-symbols-outlined">
-                        barcode
-                    </span>
-
-                </div>
-
-
                 <!-- PRODUCTS -->
 
                 <img
-                    src="{{ url_for('static', filename='images/maggi.png') }}"
+                    src="{{ url_for('static', filename='images/noodles.png') }}"
                     class="product product-maggi"
-                    alt="Maggi noodles">
+                    alt="Noodliva Spicy Masala Noodles">
 
 
                 <img
-                    src="{{ url_for('static', filename='images/lays.png') }}"
+                    src="{{ url_for('static', filename='images/crunch.png') }}"
                     class="product product-lays"
-                    alt="Lay's potato chips">
+                    alt="Morvia Choco Berry Crunch Cereal">
 
 
                 <img
-                    src="{{ url_for('static', filename='images/real.png') }}"
+                    src="{{ url_for('static', filename='images/juice.png') }}"
                     class="product product-real"
-                    alt="Real fruit juice">
+                    alt="Golden Harvest Orange Juice">
 
 
                 <img
-                    src="{{ url_for('static', filename='images/cheetos.png') }}"
+                    src="{{ url_for('static', filename='images/munch.png') }}"
                     class="product product-cheetos"
-                    alt="Cheetos">
+                    alt="Crunzo Cheesy Crunch Bites">
 
 
                 <img
-                    src="{{ url_for('static', filename='images/biscuit.png') }}"
+                    src="{{ url_for('static', filename='images/biscuit1.png') }}"
                     class="product product-biscuit"
-                    alt="Biscuits">
+                    alt="Biteora Honey Crunch Biscuits">
 
 
                 <img
-                    src="{{ url_for('static', filename='images/kurkure.png') }}"
+                    src="{{ url_for('static', filename='images/milk2.png') }}"
                     class="product product-kurkure"
-                    alt="Kurkure">
-                
-                
-                </div>
+                    alt="Biteora Fresh Cattle Milk">
+
+            </div>
 
         </section>
 
@@ -648,23 +619,25 @@
                     <div class="scan-list">
 
 
+                        <!-- NOODLES -->
+
                         <div class="scan-item"
-                             data-search="maggi instant noodles">
+                             data-search="noodliva spicy masala noodles">
 
                             <div class="scan-product">
 
                                 <div class="scan-image">
 
                                     <img
-                                        src="{{ url_for('static', filename='images/maggi.png') }}"
-                                        alt="Maggi">
+                                        src="{{ url_for('static', filename='images/noodles.png') }}"
+                                        alt="Noodliva">
 
                                 </div>
 
                                 <div>
 
                                     <h3>
-                                        Instant Noodles
+                                        Spicy Masala Noodles
                                     </h3>
 
                                     <p>
@@ -689,23 +662,25 @@
                         </div>
 
 
+                        <!-- JUICE -->
+
                         <div class="scan-item"
-                             data-search="real fruit juice">
+                             data-search="golden harvest orange juice">
 
                             <div class="scan-product">
 
                                 <div class="scan-image">
 
                                     <img
-                                        src="{{ url_for('static', filename='images/real.png') }}"
-                                        alt="Real Juice">
+                                        src="{{ url_for('static', filename='images/juice.png') }}"
+                                        alt="Golden Harvest Juice">
 
                                 </div>
 
                                 <div>
 
                                     <h3>
-                                        Real Fruit Juice
+                                        Golden Harvest Orange Juice
                                     </h3>
 
                                     <p>
@@ -730,16 +705,18 @@
                         </div>
 
 
+                        <!-- POTATO CHIPS -->
+
                         <div class="scan-item"
-                             data-search="lays potato chips">
+                             data-search="crunchy cove potato chips">
 
                             <div class="scan-product">
 
                                 <div class="scan-image">
 
                                     <img
-                                        src="{{ url_for('static', filename='images/lays.png') }}"
-                                        alt="Lay's">
+                                        src="{{ url_for('static', filename='images/chips.png') }}"
+                                        alt="Crunchy Cove Chips">
 
                                 </div>
 
@@ -771,23 +748,25 @@
                         </div>
 
 
+                        <!-- CRUNZO -->
+
                         <div class="scan-item"
-                             data-search="kurkure snack">
+                             data-search="crunzo cheesy crunch bites">
 
                             <div class="scan-product">
 
                                 <div class="scan-image">
 
                                     <img
-                                        src="{{ url_for('static', filename='images/kurkure.png') }}"
-                                        alt="Kurkure">
+                                        src="{{ url_for('static', filename='images/munch.png') }}"
+                                        alt="Crunzo Snack">
 
                                 </div>
 
                                 <div>
 
                                     <h3>
-                                        Kurkure Snack
+                                        Crunzo Cheesy Crunch Bites
                                     </h3>
 
                                     <p>
@@ -920,9 +899,11 @@
 
                             <a href="#">
                                 View alerts
+
                                 <span class="material-symbols-outlined">
                                     arrow_forward
                                 </span>
+
                             </a>
 
                         </div>
@@ -949,6 +930,7 @@
 
                             <a href="#">
                                 View updates
+
                                 <span class="material-symbols-outlined">
                                     arrow_forward
                                 </span>
