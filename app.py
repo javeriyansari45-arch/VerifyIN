@@ -1,25 +1,49 @@
-from flask import Flask, render_template, request
+from urllib import response
+
+from flask import Flask, render_template, request, redirect, session
 from flask_mysqldb import MySQL
+
 import cloudinary
 import cloudinary.uploader
+
 import re
 import calendar
 from datetime import date
 import ssl
-ssl._create_default_https_context = ssl._create_unverified_context
 import os
-from groq import Groq
 import base64
 import uuid
+import hashlib
+
+from groq import Groq
 from dotenv import load_dotenv
 
+
+# =========================================================
+# SSL
+# =========================================================
+
+ssl._create_default_https_context = ssl._create_unverified_context
+
+
+# =========================================================
+# LOAD ENVIRONMENT VARIABLES
+# =========================================================
+
 load_dotenv()
+
 
 # =========================================================
 # FLASK APP
 # =========================================================
 
 app = Flask(__name__)
+
+app.secret_key = os.environ.get(
+    "VERIFYIN_SECRET_KEY",
+    "change-this-secret-key"
+)
+
 
 # =========================================================
 # GROQ
@@ -29,59 +53,79 @@ client = Groq(
     api_key=os.environ.get("GROQ_API_KEY")
 )
 
+
 # =========================================================
 # MYSQL
 # =========================================================
 
-app.config['MYSQL_HOST'] = 'localhost'
-app.config['MYSQL_USER'] = 'root'
-app.config['MYSQL_PASSWORD'] = os.environ.get("MYSQL_PASSWORD")
-app.config['MYSQL_DB'] = 'verifyin'
+app.config["MYSQL_HOST"] = "localhost"
+app.config["MYSQL_USER"] = "root"
+app.config["MYSQL_PASSWORD"] = os.environ.get(
+    "MYSQL_PASSWORD"
+)
+app.config["MYSQL_DB"] = "verifyin"
 
 mysql = MySQL(app)
+
 
 # =========================================================
 # CLOUDINARY
 # =========================================================
 
 cloudinary.config(
-    cloud_name=os.environ.get("CLOUDINARY_CLOUD_NAME"),
-    api_key=os.environ.get("CLOUDINARY_API_KEY"),
-    api_secret=os.environ.get("CLOUDINARY_API_SECRET")
+    cloud_name=os.environ.get(
+        "CLOUDINARY_CLOUD_NAME"
+    ),
+    api_key=os.environ.get(
+        "CLOUDINARY_API_KEY"
+    ),
+    api_secret=os.environ.get(
+        "CLOUDINARY_API_SECRET"
+    )
 )
+
 
 # =========================================================
 # UPLOAD SETTINGS
 # =========================================================
 
-UPLOAD_DIR = os.path.join('static', 'uploads')
-os.makedirs(UPLOAD_DIR, exist_ok=True)
+UPLOAD_DIR = os.path.join(
+    "static",
+    "uploads"
+)
+
+os.makedirs(
+    UPLOAD_DIR,
+    exist_ok=True
+)
 
 ALLOWED_EXTENSIONS = {
-    'jpg',
-    'jpeg',
-    'png',
-    'webp'
+    "jpg",
+    "jpeg",
+    "png",
+    "webp"
 }
+
 
 # =========================================================
 # MONTHS
 # =========================================================
 
 MONTHS = {
-    'jan': 1,
-    'feb': 2,
-    'mar': 3,
-    'apr': 4,
-    'may': 5,
-    'jun': 6,
-    'jul': 7,
-    'aug': 8,
-    'sep': 9,
-    'oct': 10,
-    'nov': 11,
-    'dec': 12
+    "jan": 1,
+    "feb": 2,
+    "mar": 3,
+    "apr": 4,
+    "may": 5,
+    "jun": 6,
+    "jul": 7,
+    "aug": 8,
+    "sep": 9,
+    "oct": 10,
+    "nov": 11,
+    "dec": 12
 }
+
 
 # =========================================================
 # RISKY INGREDIENTS
@@ -92,24 +136,18 @@ RISKY_INGREDIENTS = {
     "sodium benzoate": {
         "code": "INS 211",
         "risk": "High",
+        "banned_in": [],
         "note": (
             "May trigger allergic reactions in sensitive individuals; "
             "restricted combination with ascorbic acid."
         )
     },
 
-    "tartrazine": {
-        "code": "INS 102",
-        "risk": "Moderate",
-        "note": (
-            "Synthetic yellow dye linked to hypersensitivity reactions "
-            "in some individuals, especially children."
-        )
-    },
-
     "monosodium glutamate": {
         "code": "INS 621",
         "risk": "Moderate",
+        "banned_in": [],
+        "aliases": ["msg"],
         "note": (
             "Flavor enhancer; some individuals report sensitivity "
             "reactions such as headache or flushing."
@@ -119,6 +157,13 @@ RISKY_INGREDIENTS = {
     "potassium bromate": {
         "code": "INS 924",
         "risk": "High",
+        "banned_in": [
+            "EU",
+            "UK",
+            "Canada",
+            "China",
+            "Brazil"
+        ],
         "note": (
             "Banned as a food additive in several countries; "
             "linked to carcinogenic potential in animal studies."
@@ -128,24 +173,19 @@ RISKY_INGREDIENTS = {
     "aspartame": {
         "code": "INS 951",
         "risk": "Moderate",
+        "banned_in": [],
+        "aliases": ["e951"],
         "note": (
             "Artificial sweetener; not recommended for individuals "
             "with phenylketonuria."
         )
     },
 
-    "sunset yellow": {
-        "code": "INS 110",
-        "risk": "Moderate",
-        "note": (
-            "Synthetic dye associated with hyperactivity concerns "
-            "in children in some studies."
-        )
-    },
-
     "sodium nitrite": {
         "code": "INS 250",
         "risk": "High",
+        "banned_in": [],
+        "aliases": ["e250"],
         "note": (
             "Preservative in processed meats; linked to nitrosamine "
             "formation with prolonged high intake."
@@ -155,9 +195,822 @@ RISKY_INGREDIENTS = {
     "trans fat": {
         "code": "TFA",
         "risk": "High",
+        "banned_in": [
+            "USA",
+            "EU",
+            "UK",
+            "Canada"
+        ],
+        "aliases": [
+            "trans-fat",
+            "trans fats"
+        ],
         "note": (
             "Raises LDL cholesterol; linked to cardiovascular risk "
             "with regular consumption."
+        )
+    },
+
+    "bha": {
+        "code": "INS 320",
+        "risk": "Moderate",
+        "banned_in": [
+            "EU (restricted)",
+            "Japan"
+        ],
+        "aliases": [
+            "butylated hydroxyanisole",
+            "e320"
+        ],
+        "note": (
+            "Butylated hydroxyanisole, a preservative classified as a "
+            "possible human carcinogen by some regulatory bodies."
+        )
+    },
+
+    "azodicarbonamide": {
+        "code": "INS 927a",
+        "risk": "High",
+        "banned_in": [
+            "EU",
+            "UK",
+            "Australia"
+        ],
+        "aliases": ["e927a"],
+        "note": (
+            "Dough conditioner/bleaching agent; breaks down into "
+            "compounds linked to respiratory issues."
+        )
+    },
+
+    "brominated vegetable oil": {
+        "code": "BVO",
+        "risk": "High",
+        "banned_in": [
+            "EU",
+            "UK",
+            "Japan",
+            "India"
+        ],
+        "aliases": ["bvo"],
+        "note": (
+            "Emulsifier once common in citrus-flavored drinks; bromine "
+            "can accumulate in body fat with regular consumption."
+        )
+    },
+
+    "titanium dioxide": {
+        "code": "INS 171",
+        "risk": "Moderate",
+        "banned_in": ["EU"],
+        "aliases": ["e171"],
+        "note": (
+            "Whitening agent banned as a food additive in the EU."
+        )
+    },
+
+    "ponceau 4r": {
+        "code": "INS 124",
+        "risk": "Moderate",
+        "banned_in": ["USA"],
+        "aliases": ["e124"],
+        "note": (
+            "Red azo dye restricted or banned in some countries."
+        )
+    },
+
+    "carmoisine": {
+        "code": "INS 122",
+        "risk": "Moderate",
+        "banned_in": [
+            "USA",
+            "Japan"
+        ],
+        "aliases": [
+            "azorubine",
+            "e122"
+        ],
+        "note": (
+            "Red azo dye associated with hyperactivity concerns "
+            "in some studies."
+        )
+    },
+
+    "amaranth": {
+        "code": "INS 123",
+        "risk": "High",
+        "banned_in": [
+            "USA",
+            "Russia"
+        ],
+        "aliases": ["e123"],
+        "note": (
+            "Red azo dye banned in some countries over safety concerns."
+        )
+    },
+
+    "allura red": {
+        "code": "INS 129",
+        "risk": "Moderate",
+        "banned_in": [],
+        "aliases": [
+            "red 40",
+            "red #40",
+            "fd&c red 40",
+            "e129"
+        ],
+        "note": (
+            "Synthetic red dye associated with hyperactivity concerns "
+            "in some studies."
+        )
+    },
+
+    "brilliant blue fcf": {
+        "code": "INS 133",
+        "risk": "Moderate",
+        "banned_in": [],
+        "aliases": [
+            "blue 1",
+            "fd&c blue 1",
+            "e133"
+        ],
+        "note": (
+            "Synthetic blue dye associated with allergic reactions "
+            "in sensitive individuals."
+        )
+    },
+
+    "quinoline yellow": {
+        "code": "INS 104",
+        "risk": "Moderate",
+        "banned_in": [
+            "USA",
+            "Australia",
+            "Japan"
+        ],
+        "aliases": ["e104"],
+        "note": (
+            "Synthetic yellow dye linked to hypersensitivity reactions."
+        )
+    },
+
+    "fast green fcf": {
+        "code": "INS 143",
+        "risk": "Moderate",
+        "banned_in": [
+            "EU",
+            "Canada",
+            "Japan"
+        ],
+        "aliases": [
+            "green 3",
+            "fd&c green 3",
+            "e143"
+        ],
+        "note": (
+            "Green synthetic dye restricted in several countries."
+        )
+    },
+
+    "indigo carmine": {
+        "code": "INS 132",
+        "risk": "Moderate",
+        "banned_in": ["Norway"],
+        "aliases": [
+            "indigotine",
+            "blue 2",
+            "fd&c blue 2",
+            "e132"
+        ],
+        "note": (
+            "Blue synthetic dye associated with allergic reactions "
+            "in sensitive individuals."
+        )
+    },
+
+    "tartrazine": {
+        "code": "INS 102",
+        "risk": "Moderate",
+        "banned_in": [
+            "Norway",
+            "Austria"
+        ],
+        "aliases": [
+            "yellow 5",
+            "fd&c yellow 5",
+            "e102"
+        ],
+        "note": (
+            "Synthetic yellow dye linked to hypersensitivity reactions."
+        )
+    },
+
+    "sunset yellow": {
+        "code": "INS 110",
+        "risk": "Moderate",
+        "banned_in": [
+            "Norway",
+            "Finland"
+        ],
+        "aliases": [
+            "yellow 6",
+            "fd&c yellow 6",
+            "e110"
+        ],
+        "note": (
+            "Synthetic dye associated with hyperactivity concerns."
+        )
+    },
+
+    "erythrosine": {
+        "code": "INS 127",
+        "risk": "Moderate",
+        "banned_in": [],
+        "aliases": [
+            "red 3",
+            "fd&c red 3",
+            "e127"
+        ],
+        "note": (
+            "Artificial red colour requiring regulatory attention."
+        )
+    },
+
+    "red 2g": {
+        "code": "INS 128",
+        "risk": "High",
+        "banned_in": [
+            "EU",
+            "Australia"
+        ],
+        "aliases": ["e128"],
+        "note": (
+            "Red azo dye banned in several countries."
+        )
+    },
+
+    "patent blue v": {
+        "code": "INS 131",
+        "risk": "Moderate",
+        "banned_in": [
+            "USA",
+            "Australia"
+        ],
+        "aliases": ["e131"],
+        "note": (
+            "Blue dye associated with allergic reactions "
+            "in sensitive individuals."
+        )
+    },
+
+    "green s": {
+        "code": "INS 142",
+        "risk": "Moderate",
+        "banned_in": [
+            "USA",
+            "Japan",
+            "Canada"
+        ],
+        "aliases": ["e142"],
+        "note": (
+            "Green synthetic dye restricted in several countries."
+        )
+    },
+
+    "brilliant black bn": {
+        "code": "INS 151",
+        "risk": "Moderate",
+        "banned_in": [
+            "USA",
+            "Canada",
+            "Norway"
+        ],
+        "aliases": ["e151"],
+        "note": (
+            "Black synthetic dye linked to hypersensitivity reactions."
+        )
+    },
+
+    "chocolate brown ht": {
+        "code": "INS 155",
+        "risk": "Moderate",
+        "banned_in": ["Australia"],
+        "aliases": [
+            "brown ht",
+            "e155"
+        ],
+        "note": (
+            "Brown synthetic dye restricted in some countries."
+        )
+    },
+
+    "carmine": {
+        "code": "INS 120",
+        "risk": "Moderate",
+        "banned_in": [],
+        "aliases": [
+            "cochineal",
+            "e120"
+        ],
+        "note": (
+            "Insect-derived red colorant and known allergen."
+        )
+    },
+
+    "sulphur dioxide": {
+        "code": "INS 220",
+        "risk": "High",
+        "banned_in": [],
+        "aliases": [
+            "sulfur dioxide",
+            "e220"
+        ],
+        "note": (
+            "Can trigger asthma attacks in sensitive individuals."
+        )
+    },
+
+    "sodium metabisulphite": {
+        "code": "INS 223",
+        "risk": "High",
+        "banned_in": [],
+        "aliases": [
+            "sodium metabisulfite",
+            "e223"
+        ],
+        "note": (
+            "Sulphite preservative that may trigger severe reactions "
+            "in sensitive individuals."
+        )
+    },
+
+    "potassium metabisulphite": {
+        "code": "INS 224",
+        "risk": "Moderate",
+        "banned_in": [],
+        "aliases": [
+            "potassium metabisulfite",
+            "e224"
+        ],
+        "note": (
+            "Sulphite preservative that may trigger asthma reactions."
+        )
+    },
+
+    "sodium nitrate": {
+        "code": "INS 251",
+        "risk": "Moderate",
+        "banned_in": [],
+        "aliases": ["e251"],
+        "note": (
+            "Curing agent with concerns about nitrosamine formation."
+        )
+    },
+
+    "potassium nitrite": {
+        "code": "INS 249",
+        "risk": "High",
+        "banned_in": [],
+        "aliases": ["e249"],
+        "note": (
+            "Curing agent associated with nitrosamine formation concerns."
+        )
+    },
+
+    "calcium propionate": {
+        "code": "INS 282",
+        "risk": "Moderate",
+        "banned_in": [],
+        "aliases": ["e282"],
+        "note": (
+            "Mold inhibitor; evidence of behavioral effects remains limited."
+        )
+    },
+
+    "bht": {
+        "code": "INS 321",
+        "risk": "Moderate",
+        "banned_in": ["Japan"],
+        "aliases": [
+            "butylated hydroxytoluene",
+            "e321"
+        ],
+        "note": (
+            "Antioxidant restricted in some countries."
+        )
+    },
+
+    "tbhq": {
+        "code": "INS 319",
+        "risk": "Moderate",
+        "banned_in": ["Japan"],
+        "aliases": [
+            "tertiary butylhydroquinone",
+            "e319"
+        ],
+        "note": (
+            "Antioxidant with potential effects at high doses."
+        )
+    },
+
+    "carrageenan": {
+        "code": "INS 407",
+        "risk": "Moderate",
+        "banned_in": [],
+        "aliases": ["e407"],
+        "note": (
+            "Food-grade carrageenan safety remains debated."
+        )
+    },
+
+    "polysorbate 80": {
+        "code": "INS 433",
+        "risk": "Moderate",
+        "banned_in": [],
+        "aliases": ["e433"],
+        "note": (
+            "Some research suggests possible effects on gut microbiome."
+        )
+    },
+
+    "sodium stearoyl lactylate": {
+        "code": "INS 481",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e481"],
+        "note": (
+            "Generally considered low risk."
+        )
+    },
+
+    "propylene glycol": {
+        "code": "INS 1520",
+        "risk": "Moderate",
+        "banned_in": [],
+        "aliases": [],
+        "note": (
+            "High intake may affect sensitive individuals."
+        )
+    },
+
+    "acesulfame potassium": {
+        "code": "INS 950",
+        "risk": "Moderate",
+        "banned_in": [],
+        "aliases": [
+            "acesulfame k",
+            "ace-k",
+            "e950"
+        ],
+        "note": (
+            "Artificial sweetener considered safe within regulatory limits."
+        )
+    },
+
+    "cyclamate": {
+        "code": "INS 952",
+        "risk": "High",
+        "banned_in": ["USA"],
+        "aliases": [
+            "sodium cyclamate",
+            "e952"
+        ],
+        "note": (
+            "Artificial sweetener banned in some countries."
+        )
+    },
+
+    "saccharin": {
+        "code": "INS 954",
+        "risk": "Moderate",
+        "banned_in": [],
+        "aliases": ["e954"],
+        "note": (
+            "Artificial sweetener with historical safety concerns."
+        )
+    },
+
+    "sucralose": {
+        "code": "INS 955",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e955"],
+        "note": (
+            "Generally considered safe within recommended limits."
+        )
+    },
+
+    "disodium guanylate": {
+        "code": "INS 627",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e627"],
+        "note": (
+            "Flavor enhancer that may be relevant for individuals with gout."
+        )
+    },
+
+    "disodium inosinate": {
+        "code": "INS 631",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e631"],
+        "note": (
+            "Flavor enhancer containing purines."
+        )
+    },
+
+    "silicon dioxide": {
+        "code": "INS 551",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e551"],
+        "note": (
+            "Anticaking agent generally considered low risk."
+        )
+    },
+
+    "calcium disodium edta": {
+        "code": "INS 385",
+        "risk": "Moderate",
+        "banned_in": [],
+        "aliases": [
+            "edta",
+            "e385"
+        ],
+        "note": (
+            "High intake may interfere with mineral absorption."
+        )
+    },
+
+    "sorbic acid": {
+        "code": "INS 200",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e200"],
+        "note": (
+            "Preservative generally considered safe within permitted limits."
+        )
+    },
+
+    "potassium sorbate": {
+        "code": "INS 202",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e202"],
+        "note": (
+            "Common preservative used to inhibit mould and yeast."
+        )
+    },
+
+    "calcium sorbate": {
+        "code": "INS 203",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e203"],
+        "note": (
+            "Preservative used to inhibit mould and microbial growth."
+        )
+    },
+
+    "propionic acid": {
+        "code": "INS 280",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e280"],
+        "note": (
+            "Common preservative used in bakery products."
+        )
+    },
+
+    "sodium propionate": {
+        "code": "INS 281",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e281"],
+        "note": (
+            "Preservative commonly used to prevent mould."
+        )
+    },
+
+    "methyl paraben": {
+        "code": "INS 218",
+        "risk": "Moderate",
+        "banned_in": [],
+        "aliases": [
+            "methylparaben",
+            "e218"
+        ],
+        "note": (
+            "Preservative that may require intake limits."
+        )
+    },
+
+    "disodium ribonucleotides": {
+        "code": "INS 635",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": [
+            "e635",
+            "flavour enhancer 635"
+        ],
+        "note": (
+            "Flavour enhancer often used with monosodium glutamate."
+        )
+    },
+
+    "monopotassium glutamate": {
+        "code": "INS 622",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e622"],
+        "note": (
+            "Glutamate-based flavour enhancer."
+        )
+    },
+
+    "calcium diglutamate": {
+        "code": "INS 623",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e623"],
+        "note": (
+            "Flavour enhancer derived from glutamic acid."
+        )
+    },
+
+    "magnesium diglutamate": {
+        "code": "INS 625",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e625"],
+        "note": (
+            "Glutamate-based flavour enhancer."
+        )
+    },
+
+    "sorbitol": {
+        "code": "INS 420",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e420"],
+        "note": (
+            "Sugar alcohol; excessive intake may cause digestive discomfort."
+        )
+    },
+
+    "xylitol": {
+        "code": "INS 967",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e967"],
+        "note": (
+            "Sugar alcohol; excessive intake may cause digestive discomfort."
+        )
+    },
+
+    "erythritol": {
+        "code": "INS 968",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e968"],
+        "note": (
+            "Sugar alcohol used as a low-calorie sweetener."
+        )
+    },
+
+    "maltitol": {
+        "code": "INS 965",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e965"],
+        "note": (
+            "Sugar alcohol that may cause digestive discomfort in high amounts."
+        )
+    },
+
+    "isomalt": {
+        "code": "INS 953",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e953"],
+        "note": (
+            "Sugar alcohol commonly used in sugar-free products."
+        )
+    },
+
+    "lecithin": {
+        "code": "INS 322",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": [
+            "e322",
+            "soya lecithin",
+            "soy lecithin"
+        ],
+        "note": (
+            "Common emulsifier generally considered low risk."
+        )
+    },
+
+    "mono and diglycerides": {
+        "code": "INS 471",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": [
+            "e471",
+            "mono- and diglycerides"
+        ],
+        "note": (
+            "Common food emulsifier."
+        )
+    },
+
+    "glycerol": {
+        "code": "INS 422",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": [
+            "glycerin",
+            "glycerine",
+            "e422"
+        ],
+        "note": (
+            "Humectant used to retain moisture."
+        )
+    },
+
+    "guar gum": {
+        "code": "INS 412",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e412"],
+        "note": (
+            "Thickening and stabilising agent."
+        )
+    },
+
+    "xanthan gum": {
+        "code": "INS 415",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e415"],
+        "note": (
+            "Common thickening and stabilising agent."
+        )
+    },
+
+    "carboxymethyl cellulose": {
+        "code": "INS 466",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": [
+            "cellulose gum",
+            "cmc",
+            "e466"
+        ],
+        "note": (
+            "Thickening and stabilising agent."
+        )
+    },
+
+    "citric acid": {
+        "code": "INS 330",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e330"],
+        "note": (
+            "Common acidity regulator."
+        )
+    },
+
+    "phosphoric acid": {
+        "code": "INS 338",
+        "risk": "Moderate",
+        "banned_in": [],
+        "aliases": ["e338"],
+        "note": (
+            "Acidity regulator; excessive dietary intake may be a concern."
+        )
+    },
+
+    "malic acid": {
+        "code": "INS 296",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e296"],
+        "note": (
+            "Common acidity regulator."
+        )
+    },
+
+    "lactic acid": {
+        "code": "INS 270",
+        "risk": "Low",
+        "banned_in": [],
+        "aliases": ["e270"],
+        "note": (
+            "Common acidity regulator and preservative."
         )
     }
 }
@@ -172,27 +1025,131 @@ def check_ingredient_risks(ingredient_text):
     if not ingredient_text:
         return []
 
-    if ingredient_text.strip().lower() in (
-        'not found',
-        'not visible',
-        'not clearly visible',
-        ''
+    text_lower = ingredient_text.lower().strip()
+
+    if text_lower in (
+        "not found",
+        "not visible",
+        "not clearly visible",
+        ""
     ):
         return []
 
-    text_lower = ingredient_text.lower()
-
     matches = []
+    matched_codes = set()
 
-    for key, info in RISKY_INGREDIENTS.items():
+    def normalize_code(value):
+        return re.sub(
+            r"[\s\-_]+",
+            "",
+            value
+        ).upper()
 
-        if key in text_lower:
+    for ingredient_name, info in RISKY_INGREDIENTS.items():
+
+        code = info.get("code", "")
+        aliases = info.get("aliases", [])
+
+        normalized_code = normalize_code(code)
+
+        found = False
+
+        # -------------------------------------------------
+        # MATCH INS CODE
+        # -------------------------------------------------
+
+        if normalized_code.startswith("INS"):
+
+            number_part = normalized_code[3:]
+
+            pattern = (
+                r"(?<![A-Z0-9])"
+                r"INS[\s\-_]*"
+                + re.escape(number_part)
+                + r"(?![A-Z0-9])"
+            )
+
+            if re.search(
+                pattern,
+                ingredient_text,
+                re.IGNORECASE
+            ):
+                found = True
+
+        # -------------------------------------------------
+        # MATCH NAME
+        # -------------------------------------------------
+
+        if not found:
+
+            name_pattern = (
+                r"(?<![A-Z0-9])"
+                + re.escape(ingredient_name)
+                + r"(?![A-Z0-9])"
+            )
+
+            if re.search(
+                name_pattern,
+                ingredient_text,
+                re.IGNORECASE
+            ):
+                found = True
+
+        # -------------------------------------------------
+        # MATCH ALIASES
+        # -------------------------------------------------
+
+        if not found:
+
+            for alias in aliases:
+
+                alias_pattern = (
+                    r"(?<![A-Z0-9])"
+                    + re.escape(alias)
+                    + r"(?![A-Z0-9])"
+                )
+
+                if re.search(
+                    alias_pattern,
+                    ingredient_text,
+                    re.IGNORECASE
+                ):
+                    found = True
+                    break
+
+        # -------------------------------------------------
+        # ADD MATCH
+        # -------------------------------------------------
+
+        if found and normalized_code not in matched_codes:
+
+            matched_codes.add(
+                normalized_code
+            )
 
             matches.append({
-                "name": key.title(),
-                "code": info["code"],
-                "risk": info["risk"],
-                "note": info["note"]
+
+                "name": ingredient_name.title(),
+
+                "code": info.get(
+                    "code",
+                    ""
+                ),
+
+                "risk": info.get(
+                    "risk",
+                    "Unknown"
+                ),
+
+                "banned_in": info.get(
+                    "banned_in",
+                    []
+                ),
+
+                "note": info.get(
+                    "note",
+                    ""
+                )
             })
 
     return matches
@@ -202,25 +1159,42 @@ def check_ingredient_risks(ingredient_text):
 # SAFETY SCORE
 # =========================================================
 
-def compute_safety_score(status, risky_matches):
+def compute_safety_score(
+    status,
+    risky_matches
+):
 
     score = 100
 
-    if status == 'EXPIRED':
+    if status == "EXPIRED":
+
         score -= 50
 
-    elif status == 'UNKNOWN':
+    elif status == "UNKNOWN":
+
         score -= 15
 
     for item in risky_matches:
 
         if item["risk"] == "High":
+
             score -= 20
 
-        else:
+        elif item["risk"] == "Moderate":
+
             score -= 10
 
-    return max(0, min(100, score))
+        elif item["risk"] == "Low":
+
+            score -= 5
+
+    return max(
+        0,
+        min(
+            100,
+            score
+        )
+    )
 
 
 # =========================================================
@@ -232,42 +1206,52 @@ def is_plausible_year(year):
     return 2020 <= year <= 2035
 
 
-def parse_indian_date(raw, is_expiry=False, mfg_date=None):
+def parse_indian_date(
+    raw,
+    is_expiry=False,
+    mfg_date=None
+):
 
     if not raw:
         return None, None
 
     if raw.strip().lower() in (
-        'not found',
-        'not visible',
-        '',
-        'not clearly visible'
+        "not found",
+        "not visible",
+        "",
+        "not clearly visible"
     ):
         return None, None
 
     s = raw.strip().upper()
 
     # -----------------------------------------------------
-    # Relative expiry
+    # RELATIVE EXPIRY
     # -----------------------------------------------------
 
     match = re.search(
-        r'(\d{1,2})\s*(MONTHS?|M)\b',
+        r"(\d{1,2})\s*(MONTHS?|M)\b",
         s
     )
 
-    if is_expiry and match and mfg_date is not None:
+    if (
+        is_expiry
+        and match
+        and mfg_date is not None
+    ):
 
-        months_to_add = int(match.group(1))
+        months_to_add = int(
+            match.group(1)
+        )
 
         total_month = (
-            mfg_date.month - 1 +
-            months_to_add
+            mfg_date.month - 1
+            + months_to_add
         )
 
         year = (
-            mfg_date.year +
-            total_month // 12
+            mfg_date.year
+            + total_month // 12
         )
 
         month = (
@@ -276,63 +1260,79 @@ def parse_indian_date(raw, is_expiry=False, mfg_date=None):
 
         day = min(
             mfg_date.day,
-            calendar.monthrange(year, month)[1]
+            calendar.monthrange(
+                year,
+                month
+            )[1]
         )
 
-        return date(
-            year,
-            month,
-            day
-        ), 'relative'
+        return (
+            date(
+                year,
+                month,
+                day
+            ),
+            "relative"
+        )
 
     # -----------------------------------------------------
-    # Remove clock-like text
+    # REMOVE CLOCK-LIKE TEXT
     # -----------------------------------------------------
 
     s = re.sub(
-        r'\(\d{1,2}:\d{2}\)',
-        '',
+        r"\(\d{1,2}:\d{2}\)",
+        "",
         s
     )
 
-    s = s.replace(' ', '')
+    s = s.replace(
+        " ",
+        ""
+    )
 
     # -----------------------------------------------------
     # DD/MM/YYYY
-    # DD-MM-YYYY
-    # DD.MM.YYYY
     # -----------------------------------------------------
 
     match = re.search(
-        r'(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})(?=\D|$)',
+        r"(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})(?=\D|$)",
         s
     )
 
     if match:
 
-        day = int(match.group(1))
-        month = int(match.group(2))
-        year = match.group(3)
+        day = int(
+            match.group(1)
+        )
+
+        month = int(
+            match.group(2)
+        )
+
+        year_raw = match.group(3)
 
         year = (
-            int(year)
-            if len(year) == 4
-            else 2000 + int(year)
+            int(year_raw)
+            if len(year_raw) == 4
+            else 2000 + int(year_raw)
         )
 
         if not is_plausible_year(year):
             return None, None
 
-        if not (1 <= month <= 12):
+        if not 1 <= month <= 12:
             return None, None
 
         try:
 
-            return date(
-                year,
-                month,
-                day
-            ), 'day'
+            return (
+                date(
+                    year,
+                    month,
+                    day
+                ),
+                "day"
+            )
 
         except ValueError:
 
@@ -340,17 +1340,22 @@ def parse_indian_date(raw, is_expiry=False, mfg_date=None):
 
     # -----------------------------------------------------
     # DD/MMM/YY
-    # Example: 27/DEC/26
     # -----------------------------------------------------
 
     match = re.search(
-        r'(\d{1,2})[/\-]([A-Z]{3,4})(?:[/\-](\d{2,4}))?(?=\D|$)',
+        r"(\d{1,2})[/\-]([A-Z]{3,4})(?:[/\-](\d{2,4}))?(?=\D|$)",
         s
     )
 
-    if match and match.group(2).lower()[:3] in MONTHS:
+    if (
+        match
+        and match.group(2).lower()[:3]
+        in MONTHS
+    ):
 
-        day = int(match.group(1))
+        day = int(
+            match.group(1)
+        )
 
         month = MONTHS[
             match.group(2).lower()[:3]
@@ -359,12 +1364,12 @@ def parse_indian_date(raw, is_expiry=False, mfg_date=None):
         if not match.group(3):
             return None, None
 
-        year = match.group(3)
+        year_raw = match.group(3)
 
         year = (
-            int(year)
-            if len(year) == 4
-            else 2000 + int(year)
+            int(year_raw)
+            if len(year_raw) == 4
+            else 2000 + int(year_raw)
         )
 
         if not is_plausible_year(year):
@@ -372,40 +1377,48 @@ def parse_indian_date(raw, is_expiry=False, mfg_date=None):
 
         try:
 
-            return date(
-                year,
-                month,
-                day
-            ), 'day'
+            return (
+                date(
+                    year,
+                    month,
+                    day
+                ),
+                "day"
+            )
 
         except ValueError:
 
             return None, None
 
     # -----------------------------------------------------
-    # DD MMM YY
     # DDMMMYY
     # -----------------------------------------------------
 
     match = re.search(
-        r'(\d{1,2})([A-Z]{3,4})(\d{2,4})(?=\D|$)',
+        r"(\d{1,2})([A-Z]{3,4})(\d{2,4})(?=\D|$)",
         s
     )
 
-    if match and match.group(2).lower()[:3] in MONTHS:
+    if (
+        match
+        and match.group(2).lower()[:3]
+        in MONTHS
+    ):
 
-        day = int(match.group(1))
+        day = int(
+            match.group(1)
+        )
 
         month = MONTHS[
             match.group(2).lower()[:3]
         ]
 
-        year = match.group(3)
+        year_raw = match.group(3)
 
         year = (
-            int(year)
-            if len(year) == 4
-            else 2000 + int(year)
+            int(year_raw)
+            if len(year_raw) == 4
+            else 2000 + int(year_raw)
         )
 
         if not is_plausible_year(year):
@@ -413,39 +1426,44 @@ def parse_indian_date(raw, is_expiry=False, mfg_date=None):
 
         try:
 
-            return date(
-                year,
-                month,
-                day
-            ), 'day'
+            return (
+                date(
+                    year,
+                    month,
+                    day
+                ),
+                "day"
+            )
 
         except ValueError:
 
             return None, None
 
     # -----------------------------------------------------
-    # MMM:YY
-    # MMM-YY
-    # MMM.YY
+    # MMM:YY / MMM-YY / MMM.YY
     # -----------------------------------------------------
 
     match = re.search(
-        r'([A-Z]{3,4})[:\-.]?(\d{2,4})(?=\D|$)',
+        r"([A-Z]{3,4})[:\-.]?(\d{2,4})(?=\D|$)",
         s
     )
 
-    if match and match.group(1).lower()[:3] in MONTHS:
+    if (
+        match
+        and match.group(1).lower()[:3]
+        in MONTHS
+    ):
 
         month = MONTHS[
             match.group(1).lower()[:3]
         ]
 
-        year = match.group(2)
+        year_raw = match.group(2)
 
         year = (
-            int(year)
-            if len(year) == 4
-            else 2000 + int(year)
+            int(year_raw)
+            if len(year_raw) == 4
+            else 2000 + int(year_raw)
         )
 
         if not is_plausible_year(year):
@@ -462,28 +1480,37 @@ def parse_indian_date(raw, is_expiry=False, mfg_date=None):
 
             day = 1
 
-        return date(
-            year,
-            month,
-            day
-        ), 'month'
+        return (
+            date(
+                year,
+                month,
+                day
+            ),
+            "month"
+        )
 
     # -----------------------------------------------------
     # MMMYYYY
     # -----------------------------------------------------
 
     match = re.search(
-        r'([A-Z]{3})(\d{4})(?=\D|$)',
+        r"([A-Z]{3})(\d{4})(?=\D|$)",
         s
     )
 
-    if match and match.group(1).lower() in MONTHS:
+    if (
+        match
+        and match.group(1).lower()
+        in MONTHS
+    ):
 
         month = MONTHS[
             match.group(1).lower()
         ]
 
-        year = int(match.group(2))
+        year = int(
+            match.group(2)
+        )
 
         if not is_plausible_year(year):
             return None, None
@@ -499,11 +1526,14 @@ def parse_indian_date(raw, is_expiry=False, mfg_date=None):
 
             day = 1
 
-        return date(
-            year,
-            month,
-            day
-        ), 'month'
+        return (
+            date(
+                year,
+                month,
+                day
+            ),
+            "month"
+        )
 
     return None, None
 
@@ -515,9 +1545,42 @@ def parse_indian_date(raw, is_expiry=False, mfg_date=None):
 def allowed_file(filename):
 
     return (
-        '.' in filename and
-        filename.rsplit('.', 1)[-1].lower()
+        "."
+        in filename
+        and filename.rsplit(
+            ".",
+            1
+        )[-1].lower()
         in ALLOWED_EXTENSIONS
+    )
+
+
+# =========================================================
+# EXTRACT INGREDIENTS
+# =========================================================
+
+def extract_ingredients_from_result(result):
+
+    match = re.search(
+        r"Ingredients:\s*(.*)",
+        result,
+        re.DOTALL | re.IGNORECASE
+    )
+
+    if not match:
+        return "Not found"
+
+    extracted = (
+        match.group(1)
+        .replace("*", "")
+        .replace("`", "")
+        .strip()
+    )
+
+    return (
+        extracted
+        if extracted
+        else "Not found"
     )
 
 
@@ -528,26 +1591,17 @@ def allowed_file(filename):
 def call_vision_model(image_data):
 
     prompt_text = """
-This is a photo that may or may not show an Indian packaged food/beverage product label.
+This is a photo that may or may not show an Indian packaged food or beverage product label.
 
-FIRST, check carefully whether this image shows an actual food/beverage PRODUCT with:
+FIRST, check carefully whether this image shows an actual food or beverage PRODUCT with printed or labelled product information.
 
-- product name
-- ingredients
-- manufacturing date
-- expiry date
-
-printed or labelled on it.
-
-If this is only a plastic cap, lid, closure, recycling symbol,
-plastic marking, embossed mold code, or surface without actual
-product information, respond exactly:
+If this is only a plastic cap, lid, closure, recycling symbol, plastic marking, embossed mold code, or surface without actual product information, respond exactly:
 
 NO_PRODUCT_LABEL_DETECTED
 
 Do not invent dates.
 
-If a real product label is visible, extract the following:
+If a real product label is visible, extract:
 
 Manufacturing Date
 Expiry Date
@@ -570,9 +1624,6 @@ match the date to the correct header.
 If no headers are visible and two dates are present,
 the earlier date is normally manufacturing and the later date
 is normally expiry.
-
-If the expiry date appears before manufacturing,
-re-check the dates.
 
 If expiry says something like:
 
@@ -610,9 +1661,12 @@ Ingredients: <comma separated ingredients or Not found>
 
                     {
                         "type": "image_url",
+
                         "image_url": {
-                            "url":
-                            f"data:image/jpeg;base64,{image_data}"
+                            "url": (
+                                "data:image/jpeg;base64,"
+                                + image_data
+                            )
                         }
                     },
 
@@ -620,14 +1674,17 @@ Ingredients: <comma separated ingredients or Not found>
                         "type": "text",
                         "text": prompt_text
                     }
-
                 ]
             }
-
         ]
     )
 
-    content = response.choices[0].message.content
+    content = (
+        response
+        .choices[0]
+        .message
+        .content
+    )
 
     if content is None:
 
@@ -642,24 +1699,16 @@ Ingredients: <comma separated ingredients or Not found>
 # HOME
 # =========================================================
 
-@app.route('/')
+@app.route("/")
 def home():
 
     cur = mysql.connection.cursor()
-
-    # -----------------------------------------------------
-    # Total scans
-    # -----------------------------------------------------
 
     cur.execute(
         "SELECT COUNT(*) FROM scans"
     )
 
     products_checked = cur.fetchone()[0]
-
-    # -----------------------------------------------------
-    # Total ingredients reviewed
-    # -----------------------------------------------------
 
     cur.execute(
         """
@@ -673,19 +1722,11 @@ def home():
 
     ingredients_reviewed = cur.fetchone()[0]
 
-    # -----------------------------------------------------
-    # Complaints
-    # -----------------------------------------------------
-
     cur.execute(
         "SELECT COUNT(*) FROM complaints"
     )
 
     reports_submitted = cur.fetchone()[0]
-
-    # -----------------------------------------------------
-    # Safety alerts
-    # -----------------------------------------------------
 
     cur.execute(
         """
@@ -697,19 +1738,6 @@ def home():
     )
 
     safety_alerts = cur.fetchone()[0]
-
-    # -----------------------------------------------------
-    # Recent scans
-    #
-    # IMPORTANT:
-    # Your database uses:
-    # image_url
-    # created_at
-    #
-    # NOT:
-    # image_path
-    # scanned_at
-    # -----------------------------------------------------
 
     cur.execute(
         """
@@ -737,29 +1765,119 @@ def home():
             "product_name":
                 row[0] or "Unknown product",
 
-            "image_path":
-                row[1],
+            "image_path": row[1],
 
             "status":
-                row[2],
+                row[2] or "UNKNOWN",
 
-            "scanned_at":
-                row[3]
+            "scanned_at": row[3]
         })
 
     return render_template(
-
-        'home.html',
-
+        "home.html",
         products_checked=products_checked,
-
         ingredients_reviewed=ingredients_reviewed,
-
         reports_submitted=reports_submitted,
-
         safety_alerts=safety_alerts,
-
         recent_scans=recent_scans
+    )
+
+
+# =========================================================
+# REPORTS
+# =========================================================
+
+@app.route("/reports")
+def reports():
+
+    cur = mysql.connection.cursor()
+
+    cur.execute(
+        """
+        SELECT
+            product_name,
+            status,
+            risk_score,
+            created_at
+        FROM scans
+        ORDER BY created_at DESC
+        LIMIT 15
+        """
+    )
+
+    scan_rows = cur.fetchall()
+
+    cur.execute(
+        """
+        SELECT
+            ingredients_text,
+            source,
+            risky_count,
+            created_at
+        FROM ingredient_checks
+        ORDER BY created_at DESC
+        LIMIT 15
+        """
+    )
+
+    ingredient_rows = cur.fetchall()
+
+    cur.execute(
+        """
+        SELECT
+            complaint_id,
+            shop_name,
+            product_name
+        FROM complaints
+        ORDER BY id DESC
+        LIMIT 15
+        """
+    )
+
+    complaint_rows = cur.fetchall()
+
+    cur.close()
+
+    scan_history = [
+
+        {
+            "product_name": r[0],
+            "status": r[1],
+            "risk_score": r[2],
+            "created_at": r[3]
+        }
+
+        for r in scan_rows
+    ]
+
+    ingredient_history = [
+
+        {
+            "ingredients_text": r[0],
+            "source": r[1],
+            "risky_count": r[2],
+            "created_at": r[3]
+        }
+
+        for r in ingredient_rows
+    ]
+
+    complaint_history = [
+
+        {
+            "complaint_id": r[0],
+            "shop_name": r[1],
+            "product_name": r[2]
+        }
+
+        for r in complaint_rows
+    ]
+
+    return render_template(
+        "reports.html",
+        scan_history=scan_history,
+        ingredient_history=ingredient_history,
+        complaint_history=complaint_history
     )
 
 
@@ -767,24 +1885,140 @@ def home():
 # INGREDIENT CHECK
 # =========================================================
 
-@app.route('/ingredient-check', methods=['GET', 'POST'])
+@app.route(
+    "/ingredient-check",
+    methods=["GET", "POST"]
+)
 def ingredient_check():
-    prefill = request.args.get('ingredients', '')
+
+    prefill = request.args.get(
+        "ingredients",
+        ""
+    ).strip()
+
     ingredients_raw = None
     risky_ingredients = None
     error = None
 
-    if request.method == 'POST':
-        ingredients_raw = request.form.get('ingredients', '').strip()
+    if request.method == "POST":
 
-        if not ingredients_raw:
-            error = "Please enter at least one ingredient."
-        else:
-            risky_ingredients = check_ingredient_risks(ingredients_raw)
+        ingredients_raw = request.form.get(
+            "ingredients",
+            ""
+        ).strip()
+
+        photo = request.files.get("photo")
+
+        if photo and photo.filename:
+
+            if not ingredients_raw:
+
+                error = (
+                    "Image upload is received, but image "
+                    "ingredient extraction is not connected "
+                    "yet. Please paste the ingredient list manually."
+                )
+
+        if (
+            not ingredients_raw
+            and not error
+        ):
+
+            error = (
+                "Please enter at least one ingredient "
+                "or upload an ingredient image."
+            )
+
+        if (
+            ingredients_raw
+            and not error
+        ):
+
             prefill = ingredients_raw
 
+            try:
+
+                risky_ingredients = (
+                    check_ingredient_risks(
+                        ingredients_raw
+                    )
+                )
+
+            except Exception as e:
+
+                print(
+                    "=== INGREDIENT ANALYSIS ERROR ==="
+                )
+
+                print(repr(e))
+
+                risky_ingredients = None
+
+                error = (
+                    "The ingredients could not be analyzed. "
+                    "Please try again."
+                )
+
+        if (
+            risky_ingredients is not None
+            and ingredients_raw
+            and not error
+        ):
+
+            cur = None
+
+            try:
+
+                cur = mysql.connection.cursor()
+
+                cur.execute(
+                    """
+                    INSERT INTO ingredient_checks
+                    (
+                        ingredients_text,
+                        source,
+                        risky_count
+                    )
+                    VALUES (%s, %s, %s)
+                    """,
+                    (
+                        ingredients_raw,
+                        "manual",
+                        len(risky_ingredients)
+                    )
+                )
+
+                mysql.connection.commit()
+
+            except Exception as e:
+
+                print(
+                    "=== INGREDIENT CHECK DATABASE ERROR ==="
+                )
+
+                print(repr(e))
+
+                try:
+                    mysql.connection.rollback()
+                except Exception:
+                    pass
+
+                error = (
+                    "Ingredients were analyzed successfully, "
+                    "but the result could not be saved."
+                )
+
+            finally:
+
+                if cur:
+
+                    try:
+                        cur.close()
+                    except Exception:
+                        pass
+
     return render_template(
-        'ingredient_check.html',
+        "ingredient_check.html",
         prefill=prefill,
         ingredients_raw=ingredients_raw,
         risky_ingredients=risky_ingredients,
@@ -792,90 +2026,634 @@ def ingredient_check():
     )
 
 # =========================================================
+# CREATE / GET ANONYMOUS CONSUMER ID
+# =========================================================
+
+def get_anonymous_consumer_id():
+    """
+    Creates or retrieves an anonymous browser ID.
+
+    No name, phone number, or email is collected.
+
+    The ID is stored in a secure browser cookie and
+    in the complaints table.
+    """
+
+    consumer_id = request.cookies.get(
+        "verifyin_consumer_id"
+    )
+
+    if not consumer_id:
+
+        consumer_id = (
+            "CON-"
+            + uuid.uuid4().hex
+        )
+
+    return consumer_id
+
+
+# =========================================================
 # COMPLAINT
 # =========================================================
 
 @app.route(
-    '/complaint',
-    methods=['GET', 'POST']
+    "/complaint",
+    methods=["GET", "POST"]
 )
 def complaint():
 
-    if request.method == 'POST':
+    # =====================================================
+    # GET
+    # =====================================================
 
-        shop_name = request.form['shop_name']
+    if request.method == "GET":
 
-        location = request.form['location']
-
-        product_name = request.form['product_name']
-
-        photo_url = None
-
-        if 'photo' in request.files:
-
-            photo = request.files['photo']
-
-            if photo.filename != '':
-
-                upload_result = (
-                    cloudinary.uploader.upload(photo)
-                )
-
-                photo_url = upload_result[
-                    'secure_url'
-                ]
-
-        complaint_id = (
-            "VRF-" +
-            uuid.uuid4().hex[:6].upper()
+        return render_template(
+            "complaint.html"
         )
+
+    # =====================================================
+    # FORM DATA
+    # =====================================================
+
+    shop_name = request.form.get(
+        "shop_name",
+        ""
+    ).strip()
+
+    location = request.form.get(
+        "location",
+        ""
+    ).strip()
+
+    product_name = request.form.get(
+        "product_name",
+        ""
+    ).strip()
+
+    expiry_date_raw = request.form.get(
+        "expiry_date",
+        ""
+    ).strip()
+
+    # =====================================================
+    # REQUIRED FIELDS
+    # =====================================================
+
+    if (
+        not shop_name
+        or not location
+        or not product_name
+    ):
+
+        return render_template(
+            "complaint.html",
+            error="Please fill in all required fields."
+        )
+
+    # =====================================================
+    # NORMALIZE PRODUCT NAME
+    # =====================================================
+
+    normalized_product_name = re.sub(
+        r"\s+",
+        " ",
+        product_name
+    ).strip()
+
+    if not normalized_product_name:
+
+        return render_template(
+            "complaint.html",
+            error="Please enter a valid product name."
+        )
+
+    # =====================================================
+    # PARSE EXPIRY DATE
+    # =====================================================
+
+    expiry_date = None
+
+    if expiry_date_raw:
+
+        try:
+
+            expiry_date = date.fromisoformat(
+                expiry_date_raw
+            )
+
+        except ValueError:
+
+            return render_template(
+                "complaint.html",
+                error="Invalid expiry date."
+            )
+
+    # =====================================================
+    # GET / CREATE ANONYMOUS CONSUMER ID
+    # =====================================================
+
+    consumer_id = get_anonymous_consumer_id()
+
+    print(
+        "ANONYMOUS CONSUMER ID:",
+        consumer_id
+    )
+
+    # =====================================================
+    # CHECK SAME CONSUMER + SAME PRODUCT
+    # =====================================================
+
+    cur = None
+
+    try:
 
         cur = mysql.connection.cursor()
 
         cur.execute(
+            """
+            SELECT complaint_id
+            FROM complaints
+            WHERE
+                consumer_id = %s
+                AND LOWER(TRIM(product_name))
+                    = LOWER(TRIM(%s))
+            LIMIT 1
+            """,
+            (
+                consumer_id,
+                normalized_product_name
+            )
+        )
 
+        duplicate = cur.fetchone()
+
+    except Exception as error:
+
+        print(
+            "=== CONSUMER DUPLICATE CHECK ERROR ==="
+        )
+
+        print(
+            repr(error)
+        )
+
+        return render_template(
+            "complaint.html",
+            error=(
+                "Could not verify your previous complaints. "
+                "Please try again."
+            )
+        )
+
+    finally:
+
+        if cur:
+
+            try:
+                cur.close()
+            except Exception:
+                pass
+
+    # =====================================================
+    # DUPLICATE FOUND
+    # =====================================================
+
+    if duplicate:
+
+        existing_complaint_id = duplicate[0]
+
+        print(
+            "DUPLICATE CONSUMER COMPLAINT BLOCKED:",
+            existing_complaint_id
+        )
+
+        return render_template(
+            "complaint.html",
+            error=(
+                "You have already submitted a complaint "
+                "for this product. "
+                f"Complaint ID: {existing_complaint_id}"
+            )
+        )
+
+    # =====================================================
+    # CLOUDINARY PHOTO
+    # =====================================================
+
+    photo_url = None
+
+    if "photo" in request.files:
+
+        photo = request.files["photo"]
+
+        if photo and photo.filename:
+
+            # -------------------------------------------------
+            # CHECK FILE TYPE
+            # -------------------------------------------------
+
+            if not allowed_file(
+                photo.filename
+            ):
+
+                return render_template(
+                    "complaint.html",
+                    error=(
+                        "Unsupported image type. "
+                        "Use JPG, JPEG, PNG, or WEBP."
+                    )
+                )
+
+            # -------------------------------------------------
+            # UPLOAD TO CLOUDINARY
+            # -------------------------------------------------
+
+            try:
+
+                upload_result = (
+                    cloudinary.uploader.upload(
+                        photo
+                    )
+                )
+
+                photo_url = upload_result.get(
+                    "secure_url"
+                )
+
+            except Exception as error:
+
+                print(
+                    "=== CLOUDINARY UPLOAD ERROR ==="
+                )
+
+                print(
+                    repr(error)
+                )
+
+                return render_template(
+                    "complaint.html",
+                    error=(
+                        "Could not upload the complaint photo. "
+                        "Please try again."
+                    )
+                )
+
+    # =====================================================
+    # GENERATE COMPLAINT ID
+    # =====================================================
+
+    complaint_id = (
+        "VRF-"
+        + uuid.uuid4().hex[:10].upper()
+    )
+
+    # =====================================================
+    # INSERT COMPLAINT
+    # =====================================================
+
+    cur = None
+
+    try:
+
+        cur = mysql.connection.cursor()
+
+        cur.execute(
             """
             INSERT INTO complaints
             (
                 complaint_id,
+                consumer_id,
                 shop_name,
                 location,
                 product_name,
-                photo_url
+                expiry_date,
+                photo_url,
+                status
             )
-            VALUES (%s, %s, %s, %s, %s)
+            VALUES
+            (
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s
+            )
             """,
-
             (
                 complaint_id,
+                consumer_id,
                 shop_name,
                 location,
-                product_name,
-                photo_url
+                normalized_product_name,
+                expiry_date,
+                photo_url,
+                "Pending"
             )
         )
 
         mysql.connection.commit()
 
-        cur.close()
-
-        return render_template(
-            'complaint_submitted.html',
-            complaint_id=complaint_id
+        print(
+            "================================================"
         )
 
-    return render_template(
-        'complaint.html'
+        print(
+            "COMPLAINT SUBMITTED:",
+            complaint_id
+        )
+
+        print(
+            "ANONYMOUS CONSUMER:",
+            consumer_id
+        )
+
+        print(
+            "PRODUCT:",
+            normalized_product_name
+        )
+
+        print(
+            "================================================"
+        )
+
+    except Exception as error:
+
+        print(
+            "=== COMPLAINT INSERT ERROR ==="
+        )
+
+        print(
+            repr(error)
+        )
+
+        try:
+            mysql.connection.rollback()
+        except Exception:
+            pass
+
+        error_text = str(error).lower()
+
+        # -------------------------------------------------
+        # MYSQL UNIQUE CONSTRAINT
+        # -------------------------------------------------
+
+        if (
+            "unique_consumer_product"
+            in error_text
+            or "duplicate entry"
+            in error_text
+        ):
+
+            return render_template(
+                "complaint.html",
+                error=(
+                    "You have already submitted a complaint "
+                    "for this product."
+                )
+            )
+
+        # -------------------------------------------------
+        # OTHER DATABASE ERROR
+        # -------------------------------------------------
+
+        return render_template(
+            "complaint.html",
+            error=(
+                "Could not submit complaint. "
+                "Please try again."
+            )
+        )
+
+    finally:
+
+        if cur:
+
+            try:
+                cur.close()
+            except Exception:
+                pass
+
+    # =====================================================
+    # STORE COMPLAINT ID IN SESSION
+    # =====================================================
+
+    session[
+        "submitted_complaint_id"
+    ] = complaint_id
+
+    # =====================================================
+    # CREATE REDIRECT RESPONSE
+    # =====================================================
+
+    response = redirect(
+        "/complaint-submitted"
     )
 
+    # =====================================================
+    # SAVE ANONYMOUS CONSUMER ID IN BROWSER COOKIE
+    # =====================================================
+    #
+    # This is what allows the same browser to be recognized
+    # when the user comes back later.
+    #
+
+    response.set_cookie(
+        "verifyin_consumer_id",
+        consumer_id,
+        max_age=60 * 60 * 24 * 365,
+        httponly=True,
+        samesite="Lax",
+        secure=False
+    )
+
+    # =====================================================
+    # RETURN RESPONSE
+    # =====================================================
+
+    return response
+
+
+# =========================================================
+# COMPLAINT SUBMITTED
+# =========================================================
+
+# =========================================================
+# COMPLAINT SUBMITTED
+# =========================================================
+
+@app.route("/complaint-submitted")
+def complaint_submitted():
+
+    complaint_id = session.pop(
+        "submitted_complaint_id",
+        None
+    )
+
+    # -----------------------------------------------------
+    # IF USER DIRECTLY OPENS THIS PAGE
+    # -----------------------------------------------------
+
+    if not complaint_id:
+        return redirect("/complaint")
+
+    # -----------------------------------------------------
+    # SHOW COMPLAINT ID
+    # -----------------------------------------------------
+
+    return render_template(
+        "complaint_submitted.html",
+        complaint_id=complaint_id
+    )
+
+
+# =========================================================
+# COMPLAINT STATUS
+# =========================================================
+
+# =========================================================
+# COMPLAINT STATUS / TRACKING
+# =========================================================
+
+@app.route(
+    "/complaint-status",
+    methods=["GET"]
+)
+def complaint_status():
+
+    # =====================================================
+    # GET COMPLAINT ID FROM URL
+    # =====================================================
+
+    complaint_id = request.args.get(
+        "complaint_id",
+        ""
+    ).strip().upper()
+
+    # =====================================================
+    # NO ID ENTERED
+    # =====================================================
+
+    if not complaint_id:
+
+        return render_template(
+            "complaint_status.html",
+            complaint_id="",
+            result=None
+        )
+
+    # =====================================================
+    # SEARCH DATABASE
+    # =====================================================
+
+    cur = None
+
+    try:
+
+        cur = mysql.connection.cursor()
+
+        cur.execute(
+            """
+            SELECT
+                complaint_id,
+                shop_name,
+                location,
+                product_name,
+                expiry_date,
+                status,
+                created_at
+            FROM complaints
+            WHERE complaint_id = %s
+            LIMIT 1
+            """,
+            (
+                complaint_id,
+            )
+        )
+
+        result = cur.fetchone()
+
+    except Exception as error:
+
+        print(
+            "=== COMPLAINT STATUS ERROR ==="
+        )
+
+        print(
+            repr(error)
+        )
+
+        return render_template(
+            "complaint_status.html",
+            complaint_id=complaint_id,
+            result=None,
+            error=(
+                "Could not retrieve complaint status. "
+                "Please try again."
+            )
+        )
+
+    finally:
+
+        if cur:
+
+            try:
+                cur.close()
+
+            except Exception:
+                pass
+
+    # =====================================================
+    # COMPLAINT NOT FOUND
+    # =====================================================
+
+    if not result:
+
+        return render_template(
+            "complaint_status.html",
+            complaint_id=complaint_id,
+            result=None,
+            error=(
+                "Complaint ID not found. "
+                "Please check the ID and try again."
+            )
+        )
+
+    # =====================================================
+    # CONVERT MYSQL ROW TO DICTIONARY
+    # =====================================================
+
+    complaint_result = {
+        "complaint_id": result[0],
+        "shop_name": result[1],
+        "location": result[2],
+        "product_name": result[3],
+        "expiry_date": result[4],
+        "status": result[5],
+        "created_at": result[6]
+    }
+
+    # =====================================================
+    # SHOW COMPLAINT
+    # =====================================================
+
+    return render_template(
+        "complaint_status.html",
+        complaint_id=complaint_id,
+        result=complaint_result
+    )
 
 # =========================================================
 # SCAN
 # =========================================================
 
 @app.route(
-    '/scan',
-    methods=['GET', 'POST']
+    "/scan",
+    methods=["GET", "POST"]
 )
 def scan():
 
@@ -883,22 +2661,27 @@ def scan():
     # GET
     # -----------------------------------------------------
 
-    if request.method != 'POST':
+    if request.method != "POST":
 
         return render_template(
-            'scan.html'
+            "scan.html"
         )
 
     # -----------------------------------------------------
     # PHOTO
     # -----------------------------------------------------
 
-    photo = request.files.get('photo')
+    photo = request.files.get(
+        "photo"
+    )
 
-    if not photo or photo.filename == '':
+    if (
+        not photo
+        or photo.filename == ""
+    ):
 
         return render_template(
-            'scan.html',
+            "scan.html",
             error="No photo uploaded."
         )
 
@@ -906,15 +2689,15 @@ def scan():
     # FILE TYPE
     # -----------------------------------------------------
 
-    if not allowed_file(photo.filename):
+    if not allowed_file(
+        photo.filename
+    ):
 
         return render_template(
-
-            'scan.html',
-
+            "scan.html",
             error=(
                 "Unsupported file type. "
-                "Use jpg, png, or webp."
+                "Use jpg, jpeg, png, or webp."
             )
         )
 
@@ -923,7 +2706,7 @@ def scan():
     # -----------------------------------------------------
 
     ext = photo.filename.rsplit(
-        '.',
+        ".",
         1
     )[-1].lower()
 
@@ -936,7 +2719,9 @@ def scan():
         unique_name
     )
 
-    photo.save(photo_path)
+    photo.save(
+        photo_path
+    )
 
     scan_image_rel = (
         f"uploads/{unique_name}"
@@ -946,18 +2731,13 @@ def scan():
     # DEFAULT VALUES
     # -----------------------------------------------------
 
-    mfg = 'Not found'
-
-    exp = 'Not found'
-
-    name = 'Not visible'
-
-    brand = 'Not visible'
-
-    ingredients_raw = 'Not found'
+    mfg = "Not found"
+    exp = "Not found"
+    name = "Not visible"
+    brand = "Not visible"
+    ingredients_raw = "Not found"
 
     mfg_precision_hint = None
-
     exp_precision_hint = None
 
     # -----------------------------------------------------
@@ -971,9 +2751,11 @@ def scan():
             "rb"
         ) as file:
 
-            image_data = base64.b64encode(
-                file.read()
-            ).decode()
+            image_data = (
+                base64.b64encode(
+                    file.read()
+                ).decode()
+            )
 
         result = call_vision_model(
             image_data
@@ -989,7 +2771,10 @@ def scan():
         # NO PRODUCT
         # -------------------------------------------------
 
-        if result.strip() == "NO_PRODUCT_LABEL_DETECTED":
+        if (
+            result.strip()
+            == "NO_PRODUCT_LABEL_DETECTED"
+        ):
 
             try:
                 os.remove(photo_path)
@@ -997,15 +2782,11 @@ def scan():
                 pass
 
             return render_template(
-
-                'scan.html',
-
+                "scan.html",
                 error=(
                     "No product label detected. "
                     "Please photograph the back or side "
-                    "panel showing the product name, "
-                    "ingredients, and manufacturing/"
-                    "expiry dates."
+                    "panel showing product information."
                 )
             )
 
@@ -1013,86 +2794,82 @@ def scan():
         # PARSE AI RESPONSE
         # -------------------------------------------------
 
-        for line in result.split('\n'):
+        for line in result.split("\n"):
 
             line = (
                 line
-                .replace('*', '')
-                .replace('`', '')
+                .replace("*", "")
+                .replace("`", "")
                 .strip()
             )
 
             if line.startswith(
-                'Manufacturing Date Precision:'
+                "Manufacturing Date Precision:"
             ):
 
                 mfg_precision_hint = (
                     line
-                    .split(':', 1)[1]
+                    .split(":", 1)[1]
                     .strip()
                     .lower()
                 )
 
             elif line.startswith(
-                'Expiry Date Precision:'
+                "Expiry Date Precision:"
             ):
 
                 exp_precision_hint = (
                     line
-                    .split(':', 1)[1]
+                    .split(":", 1)[1]
                     .strip()
                     .lower()
                 )
 
             elif line.startswith(
-                'Manufacturing Date:'
+                "Manufacturing Date:"
             ):
 
                 mfg = (
                     line
-                    .split(':', 1)[1]
+                    .split(":", 1)[1]
                     .strip()
                 )
 
             elif line.startswith(
-                'Expiry Date:'
+                "Expiry Date:"
             ):
 
                 exp = (
                     line
-                    .split(':', 1)[1]
+                    .split(":", 1)[1]
                     .strip()
                 )
 
             elif line.startswith(
-                'Product Name:'
+                "Product Name:"
             ):
 
                 name = (
                     line
-                    .split(':', 1)[1]
+                    .split(":", 1)[1]
                     .strip()
                 )
 
             elif line.startswith(
-                'Brand:'
+                "Brand:"
             ):
 
                 brand = (
                     line
-                    .split(':', 1)[1]
+                    .split(":", 1)[1]
                     .strip()
                 )
 
-            elif line.startswith(
-                'Ingredients:'
-            ):
-
-                ingredients_raw = (
-                    line
-                    .split(':', 1)[1]
-                    .strip()
-                )
+        ingredients_raw = (
+            extract_ingredients_from_result(
+                result
+            )
+        )
 
     except Exception as error:
 
@@ -1100,26 +2877,15 @@ def scan():
             "=== SCAN ERROR ==="
         )
 
-        print(
-            repr(error)
-        )
-
-        app.logger.error(
-            f"Vision model call failed: {error}"
-        )
+        print(repr(error))
 
         try:
-
             os.remove(photo_path)
-
         except OSError:
-
             pass
 
         return render_template(
-
-            'scan.html',
-
+            "scan.html",
             error=(
                 "Could not process the image. "
                 "Please try again with a clearer photo."
@@ -1145,9 +2911,9 @@ def scan():
         )
     )
 
-    # -----------------------------------------------------
+    # =====================================================
     # DATE SANITY CHECK
-    # -----------------------------------------------------
+    # =====================================================
 
     if (
         mfg_date
@@ -1170,14 +2936,13 @@ def scan():
             mfg
         )
 
-    # -----------------------------------------------------
+    # =====================================================
     # MONTH PRECISION
-    # -----------------------------------------------------
+    # =====================================================
 
     if (
-        mfg_precision_hint == 'month'
+        mfg_precision_hint == "month"
         and mfg_date
-        and mfg_precision == 'day'
     ):
 
         mfg_date = date(
@@ -1186,12 +2951,11 @@ def scan():
             1
         )
 
-        mfg_precision = 'month'
+        mfg_precision = "month"
 
     if (
-        exp_precision_hint == 'month'
+        exp_precision_hint == "month"
         and exp_date
-        and exp_precision == 'day'
     ):
 
         exp_date = date(
@@ -1203,7 +2967,7 @@ def scan():
             )[1]
         )
 
-        exp_precision = 'month'
+        exp_precision = "month"
 
     # =====================================================
     # STATUS
@@ -1213,17 +2977,15 @@ def scan():
 
     if exp_date is None:
 
-        status = 'UNKNOWN'
+        status = "UNKNOWN"
+
+    elif exp_date >= today:
+
+        status = "VALID"
 
     else:
 
-        if exp_date >= today:
-
-            status = 'VALID'
-
-        else:
-
-            status = 'EXPIRED'
+        status = "EXPIRED"
 
     # =====================================================
     # PRECISION NOTE
@@ -1231,18 +2993,18 @@ def scan():
 
     precision_note = None
 
-    if exp_precision == 'month':
+    if exp_precision == "month":
 
         precision_note = (
-            "Note: only month/year printed on label, "
-            "day assumed as month-end for expiry check."
+            "Note: only month/year is printed on the label, "
+            "so the last day of that month is used for expiry."
         )
 
-    elif exp_precision == 'relative':
+    elif exp_precision == "relative":
 
         precision_note = (
-            "Note: expiry calculated from manufacturing "
-            "date + printed duration."
+            "Note: expiry was calculated from the manufacturing "
+            "date and the printed shelf-life duration."
         )
 
     # =====================================================
@@ -1267,14 +3029,9 @@ def scan():
     # =====================================================
 
     score_dash_offset = round(
-
-        141 -
-        (
-            safety_score /
-            100 *
-            141
+        141 - (
+            safety_score / 100 * 141
         ),
-
         1
     )
 
@@ -1286,9 +3043,10 @@ def scan():
         ingredients_raw
         and ingredients_raw.lower()
         not in (
-            'not found',
-            'not visible',
-            ''
+            "not found",
+            "not visible",
+            "not clearly visible",
+            ""
         )
     ):
 
@@ -1296,7 +3054,7 @@ def scan():
             [
                 ingredient
                 for ingredient
-                in ingredients_raw.split(',')
+                in ingredients_raw.split(",")
                 if ingredient.strip()
             ]
         )
@@ -1306,93 +3064,6 @@ def scan():
         ingredient_count = 0
 
     # =====================================================
-    # SAVE SCAN
-    #
-    # IMPORTANT:
-    #
-    # Your actual table has:
-    #
-    # id
-    # user_id
-    # product_name
-    # manufacturing_date
-    # expiry_date
-    # status
-    # risk_score
-    # image_url
-    # ingredients
-    # created_at
-    # ingredient_count
-    # risky_count
-    #
-    # Therefore we insert using THESE columns.
-    # =====================================================
-
-    cur = mysql.connection.cursor()
-
-    cur.execute(
-
-        """
-        INSERT INTO scans
-        (
-            product_name,
-            manufacturing_date,
-            expiry_date,
-            status,
-            risk_score,
-            image_url,
-            ingredients,
-            ingredient_count,
-            risky_count
-        )
-        VALUES
-        (
-            %s,
-            %s,
-            %s,
-            %s,
-            %s,
-            %s,
-            %s,
-            %s,
-            %s
-        )
-        """,
-
-        (
-            name,
-
-            (
-                mfg_date.strftime('%d %b %Y')
-                if mfg_date
-                else mfg
-            ),
-
-            (
-                exp_date.strftime('%d %b %Y')
-                if exp_date
-                else exp
-            ),
-
-            status,
-
-            safety_score,
-
-            scan_image_rel,
-
-            ingredients_raw,
-
-            ingredient_count,
-
-            len(risky_ingredients)
-        )
-    )
-
-    mysql.connection.commit()
-
-    cur.close()
-
-    # =====================================================
     # DISPLAY DATES
     # =====================================================
 
@@ -1400,7 +3071,7 @@ def scan():
 
         mfg_display = (
             mfg_date.strftime(
-                '%d %b %Y'
+                "%d %b %Y"
             )
         )
 
@@ -1409,13 +3080,13 @@ def scan():
         mfg_display = mfg
 
     if (
-        mfg_precision == 'month'
+        mfg_precision == "month"
         and mfg_date
     ):
 
         mfg_display = (
             mfg_date.strftime(
-                '%b %Y'
+                "%b %Y"
             )
         )
 
@@ -1423,7 +3094,7 @@ def scan():
 
         exp_display = (
             exp_date.strftime(
-                '%d %b %Y'
+                "%d %b %Y"
             )
         )
 
@@ -1432,23 +3103,97 @@ def scan():
         exp_display = exp
 
     if (
-        exp_precision == 'month'
+        exp_precision == "month"
         and exp_date
     ):
 
         exp_display = (
             exp_date.strftime(
-                '%b %Y'
+                "%b %Y"
             )
         )
 
     # =====================================================
-    # RENDER SCAN PAGE
+    # SAVE SCAN
+    # =====================================================
+
+    cur = None
+
+    try:
+
+        cur = mysql.connection.cursor()
+
+        cur.execute(
+            """
+            INSERT INTO scans
+            (
+                product_name,
+                manufacturing_date,
+                expiry_date,
+                status,
+                risk_score,
+                image_url,
+                ingredients,
+                ingredient_count,
+                risky_count
+            )
+            VALUES
+            (
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s,
+                %s
+            )
+            """,
+            (
+                name,
+                mfg_display,
+                exp_display,
+                status,
+                safety_score,
+                scan_image_rel,
+                ingredients_raw,
+                ingredient_count,
+                len(risky_ingredients)
+            )
+        )
+
+        mysql.connection.commit()
+
+    except Exception as error:
+
+        print(
+            "=== SCAN DATABASE ERROR ==="
+        )
+
+        print(repr(error))
+
+        try:
+            mysql.connection.rollback()
+        except Exception:
+            pass
+
+    finally:
+
+        if cur:
+
+            try:
+                cur.close()
+            except Exception:
+                pass
+
+    # =====================================================
+    # RENDER SCAN
     # =====================================================
 
     return render_template(
 
-        'scan.html',
+        "scan.html",
 
         scan_image=scan_image_rel,
 
@@ -1459,6 +3204,12 @@ def scan():
         manufacturing_date=mfg_display,
 
         expiry_date=exp_display,
+
+        expiry_date_iso=(
+            exp_date.isoformat()
+            if exp_date
+            else ""
+        ),
 
         status=status,
 
@@ -1475,18 +3226,347 @@ def scan():
 
 
 # =========================================================
-# RUN
+# ADMIN CONFIGURATION
+# =========================================================
+
+ADMIN_USERNAME = os.environ.get(
+    "VERIFYIN_ADMIN_USERNAME"
+)
+
+ADMIN_PASSWORD = os.environ.get(
+    "VERIFYIN_ADMIN_PASSWORD"
+)
+
+
+# =========================================================
+# ADMIN LOGIN
+# =========================================================
+
+@app.route(
+    "/admin/login",
+    methods=["GET", "POST"]
+)
+def admin_login():
+
+    if request.method == "POST":
+
+        username = request.form.get(
+            "username",
+            ""
+        ).strip()
+
+        password = request.form.get(
+            "password",
+            ""
+        )
+
+        if (
+            username == ADMIN_USERNAME
+            and password == ADMIN_PASSWORD
+        ):
+
+            session[
+                "admin_logged_in"
+            ] = True
+
+            return redirect(
+                "/admin"
+            )
+
+        return render_template(
+            "admin_login.html",
+            error=(
+                "Invalid username or password."
+            )
+        )
+
+    return render_template(
+        "admin_login.html"
+    )
+
+
+# =========================================================
+# ADMIN DASHBOARD
+# =========================================================
+
+@app.route("/admin")
+def admin_dashboard():
+
+    if not session.get(
+        "admin_logged_in"
+    ):
+
+        return redirect(
+            "/admin/login"
+        )
+
+    cur = None
+
+    try:
+
+        cur = mysql.connection.cursor()
+
+        cur.execute(
+            """
+            SELECT
+                id,
+                complaint_id,
+                shop_name,
+                location,
+                product_name,
+                expiry_date,
+                photo_url,
+                status,
+                created_at
+            FROM complaints
+            ORDER BY created_at DESC
+            """
+        )
+
+        rows = cur.fetchall()
+
+    except Exception as error:
+
+        print(
+            "=== ADMIN DATABASE ERROR ==="
+        )
+
+        print(repr(error))
+
+        rows = []
+
+    finally:
+
+        if cur:
+
+            try:
+                cur.close()
+            except Exception:
+                pass
+
+    complaints = []
+
+    for row in rows:
+
+        complaints.append({
+
+            "id": row[0],
+
+            "complaint_id": row[1],
+
+            "shop_name": row[2],
+
+            "location": row[3],
+
+            "product_name": row[4],
+
+            "expiry_date": row[5],
+
+            "photo_url": row[6],
+
+            "status": (
+                row[7]
+                or "Pending"
+            ),
+
+            "created_at": row[8]
+        })
+
+    total_complaints = len(
+        complaints
+    )
+
+    pending_complaints = len(
+        [
+            c
+            for c in complaints
+            if c["status"] == "Pending"
+        ]
+    )
+
+    under_review_complaints = len(
+        [
+            c
+            for c in complaints
+            if c["status"] == "Under Review"
+        ]
+    )
+
+    investigating_complaints = len(
+        [
+            c
+            for c in complaints
+            if c["status"] == "Investigating"
+        ]
+    )
+
+    resolved_complaints = len(
+        [
+            c
+            for c in complaints
+            if c["status"] == "Resolved"
+        ]
+    )
+
+    return render_template(
+
+        "admin.html",
+
+        complaints=complaints,
+
+        total_complaints=total_complaints,
+
+        pending_complaints=pending_complaints,
+
+        under_review_complaints=
+            under_review_complaints,
+
+        investigating_complaints=
+            investigating_complaints,
+
+        resolved_complaints=
+            resolved_complaints
+    )
+
+
+# =========================================================
+# UPDATE COMPLAINT STATUS
+# =========================================================
+
+@app.route(
+    "/admin/update-complaint",
+    methods=["POST"]
+)
+def update_complaint():
+
+    if not session.get(
+        "admin_logged_in"
+    ):
+
+        return redirect(
+            "/admin/login"
+        )
+
+    complaint_id = request.form.get(
+        "complaint_id",
+        ""
+    ).strip().upper()
+
+    new_status = request.form.get(
+        "status",
+        ""
+    ).strip()
+
+    allowed_statuses = {
+        "Pending",
+        "Under Review",
+        "Investigating",
+        "Action Taken",
+        "Resolved",
+        "Rejected"
+    }
+
+    if new_status not in allowed_statuses:
+
+        return redirect(
+            "/admin"
+        )
+
+    if not complaint_id:
+
+        return redirect(
+            "/admin"
+        )
+
+    cur = None
+
+    try:
+
+        cur = mysql.connection.cursor()
+
+        cur.execute(
+            """
+            UPDATE complaints
+            SET status = %s
+            WHERE complaint_id = %s
+            """,
+            (
+                new_status,
+                complaint_id
+            )
+        )
+
+        mysql.connection.commit()
+
+    except Exception as error:
+
+        print(
+            "=== UPDATE COMPLAINT ERROR ==="
+        )
+
+        print(repr(error))
+
+        try:
+            mysql.connection.rollback()
+        except Exception:
+            pass
+
+    finally:
+
+        if cur:
+
+            try:
+                cur.close()
+            except Exception:
+                pass
+
+    return redirect(
+        "/admin"
+    )
+
+
+# =========================================================
+# ADMIN LOGOUT
+# =========================================================
+
+@app.route("/admin/logout")
+def admin_logout():
+
+    session.pop(
+        "admin_logged_in",
+        None
+    )
+
+    return redirect(
+        "/admin/login"
+    )
+
+
+# =========================================================
+# RUN APPLICATION
 # =========================================================
 
 if __name__ == "__main__":
 
+    print(
+        "========================================"
+    )
+
+    print(
+        "VerifyIN server starting..."
+    )
+
+    print(
+        f"Admin username: {ADMIN_USERNAME}"
+    )
+
+    print(
+        "========================================"
+    )
+
     app.run(
-
         debug=True,
-
         use_reloader=False,
-
         host="0.0.0.0",
-
         port=8000
     )

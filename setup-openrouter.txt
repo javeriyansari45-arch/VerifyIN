@@ -1,0 +1,933 @@
+  [2m📋 Loaded env from C:\Users\ansar\.omniroute\.env[0m
+  [2m📋 Loaded env from C:\Users\ansar\OneDrive\VerifyIN\.env[0m
+  [2m📋 Loaded env from C:\Users\ansar\AppData\Roaming\npm\node_modules\omniroute\.env[0m
+
+[1m[36mOmniRoute → Claude Code profile generator[0m
+
+[2mConnecting to http://localhost:20128 …[0m
+[2mReceived 1090 models from http://localhost:20128[0m
+
+── [dry-run] C:\Users\ansar\.claude\profiles\auto-claude-sonnet\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "auto/claude-sonnet",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "auto/claude-sonnet",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\aug-sonnet4-6\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "aug/sonnet4.6",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "aug/sonnet4.6",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\aug-sonnet4-5\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "aug/sonnet4.5",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "aug/sonnet4.5",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\aug-sonnet4-6-500k\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "aug/sonnet4.6-500k",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "aug/sonnet4.6-500k",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\aug-sonnet5-high\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "aug/sonnet5-high",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "aug/sonnet5-high",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\aug-sonnet5-500k\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "aug/sonnet5-500k",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "aug/sonnet5-500k",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\tllm-openrouter-gpt-4-o\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "tllm/openrouter_gpt_4_o",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "tllm/openrouter_gpt_4_o",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\tllm-openrouter-gpt-4-o-mini\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "tllm/openrouter_gpt_4_o_mini",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "tllm/openrouter_gpt_4_o_mini",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\tllm-openrouter-grok-4\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "tllm/openrouter_grok_4",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "tllm/openrouter_grok_4",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\tllm-openrouter-deepseek-r1\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "tllm/openrouter_deepseek_r1",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "tllm/openrouter_deepseek_r1",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\tllm-claude-sonnet-4\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "tllm/claude_sonnet_4",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "tllm/claude_sonnet_4",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\pol-claude-sonnet-5\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "pol/claude-sonnet-5",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "pol/claude-sonnet-5",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\pollinations-claude-sonnet-5\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "pollinations/claude-sonnet-5",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "pollinations/claude-sonnet-5",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-openrouter-auto\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/openrouter/auto",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/openrouter/auto",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-openrouter-auto-beta\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/openrouter/auto-beta",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/openrouter/auto-beta",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-openrouter-bodybuilder\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/openrouter/bodybuilder",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/openrouter/bodybuilder",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-4\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-4-5\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.5",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.5",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-4-5-batch\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.5:batch",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.5:batch",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-4-6\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.6",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.6",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-4-6-batch\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.6:batch",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.6:batch",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-5\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-5-batch\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-latest\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/~anthropic/claude-sonnet-latest",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/~anthropic/claude-sonnet-latest",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-openrouter-free\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/openrouter/free",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/openrouter/free",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-openrouter-fusion\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/openrouter/fusion",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/openrouter/fusion",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-openrouter-pareto-code\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/openrouter/pareto-code",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/openrouter/pareto-code",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\pol-claude-sonnet-5-low\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "pol/claude-sonnet-5-low",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "pol/claude-sonnet-5-low",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\pol-claude-sonnet-5-medium\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "pol/claude-sonnet-5-medium",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "pol/claude-sonnet-5-medium",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\pol-claude-sonnet-5-high\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "pol/claude-sonnet-5-high",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "pol/claude-sonnet-5-high",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\pol-claude-sonnet-5-xhigh\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "pol/claude-sonnet-5-xhigh",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "pol/claude-sonnet-5-xhigh",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\pollinations-claude-sonnet-5-low\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "pollinations/claude-sonnet-5-low",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "pollinations/claude-sonnet-5-low",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\pollinations-claude-sonnet-5-medium\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "pollinations/claude-sonnet-5-medium",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "pollinations/claude-sonnet-5-medium",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\pollinations-claude-sonnet-5-high\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "pollinations/claude-sonnet-5-high",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "pollinations/claude-sonnet-5-high",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\pollinations-claude-sonnet-5-xhigh\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "pollinations/claude-sonnet-5-xhigh",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "pollinations/claude-sonnet-5-xhigh",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-4-5-low\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.5-low",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.5-low",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-4-5-medium\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.5-medium",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.5-medium",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-4-5-high\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.5-high",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.5-high",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-4-6-low\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.6-low",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.6-low",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-4-6-medium\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.6-medium",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.6-medium",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-4-6-high\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.6-high",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.6-high",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-5-low\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5-low",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5-low",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-5-medium\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5-medium",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5-medium",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-5-high\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5-high",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5-high",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-5-xhigh\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5-xhigh",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5-xhigh",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-5-batch-low\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch-low",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch-low",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-lwupeo\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch-medium",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch-medium",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-5-batch-high\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch-high",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch-high",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-js9jrf\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch-xhigh",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch-xhigh",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-pol-claude-sonnet-5\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/pol/claude-sonnet-5",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/pol/claude-sonnet-5",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-pollinations-claude-sonnet-5\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/pollinations/claude-sonnet-5",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/pollinations/claude-sonnet-5",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-4-5\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.5",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.5",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-4-6\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.6",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-4.6",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claude-sonnet-5\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claud-1471pkx\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-pol-claude-sonnet-5-low\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/pol/claude-sonnet-5-low",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/pol/claude-sonnet-5-low",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-pol-claude-sonnet-5-medium\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/pol/claude-sonnet-5-medium",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/pol/claude-sonnet-5-medium",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-pol-claude-sonnet-5-high\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/pol/claude-sonnet-5-high",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/pol/claude-sonnet-5-high",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-pol-claude-sonnet-5-xhigh\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/pol/claude-sonnet-5-xhigh",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/pol/claude-sonnet-5-xhigh",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-pollinations-claude-sonnet-5-low\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/pollinations/claude-sonnet-5-low",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/pollinations/claude-sonnet-5-low",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-pollinations-claude-sonnet-5-medium\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/pollinations/claude-sonnet-5-medium",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/pollinations/claude-sonnet-5-medium",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-pollinations-claude-sonnet-5-high\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/pollinations/claude-sonnet-5-high",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/pollinations/claude-sonnet-5-high",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-pollinations-claude-sonnet-5-xhigh\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/pollinations/claude-sonnet-5-xhigh",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/pollinations/claude-sonnet-5-xhigh",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claud-ebk9gp\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5-low",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5-low",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claud-1661osg\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5-medium",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5-medium",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claud-1aez7n7\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5-high",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5-high",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claud-13rl963\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5-xhigh",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5-xhigh",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claud-hl8zfc\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch-low",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch-low",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claud-10hc3f5\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch-medium",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch-medium",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claud-c8evj6\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch-high",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch-high",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+── [dry-run] C:\Users\ansar\.claude\profiles\no-think-openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1-anthropic-claud-1cvdyfu\settings.json ──
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch-xhigh",
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:20128",
+    "ANTHROPIC_MODEL": "no-think/openai-compatible-chat-afbf75b4-cd17-4b97-88d1-41ef6bbe76e1/anthropic/claude-sonnet-5:batch-xhigh",
+    "CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY": "1",
+    "CLAUDE_CODE_AUTO_COMPACT_WINDOW": "190000"
+  }
+}
+
+
+[dry-run] 71 profiles would be written (1019 skipped)

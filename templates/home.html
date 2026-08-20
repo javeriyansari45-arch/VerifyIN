@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>VerifyIN - Food Safety Dashboard</title>
+    <title>VerifyIN - Food Safety Home Page</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,8 +19,14 @@
           rel="stylesheet">
 
     <!-- VerifyIN CSS -->
+     <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/theme.css') }}">
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/home.css') }}">
+     
+    
+
+
 </head>
 
 <body>
@@ -33,7 +39,7 @@
 
     <div class="brand">
 
-        <div class="brand-icon">
+        <div class="brand-logo">
             <span class="material-symbols-outlined">verified_user</span>
         </div>
 
@@ -101,19 +107,15 @@
     <!-- TOP BAR -->
 
     <header class="topbar">
-
         <button class="mobile-menu-button" type="button">
             <span class="material-symbols-outlined">menu</span>
         </button>
-
-
+        
         <div class="breadcrumb">
             <span>Dashboard</span>
-
             <span class="material-symbols-outlined">
                 chevron_right
             </span>
-
             <strong>Home</strong>
         </div>
 
@@ -326,43 +328,55 @@
                 <div class="spark-doodle spark-two">✧</div>
                 <div class="spark-doodle spark-three">✦</div>
                 <div class="spark-doodle spark-four">✧</div>
+                <div class="small-circle circle-left-bottom"></div>
 
 
                 <!-- PRODUCTS -->
 
+                
+                
+
                 <img
                     src="{{ url_for('static', filename='images/noodles.png') }}"
-                    class="product product-maggi"
+                    class="product product-noodles"
                     alt="Noodliva Spicy Masala Noodles">
 
 
                 <img
                     src="{{ url_for('static', filename='images/crunch.png') }}"
-                    class="product product-lays"
+                    class="product product-crunch"
                     alt="Morvia Choco Berry Crunch Cereal">
 
 
                 <img
                     src="{{ url_for('static', filename='images/juice.png') }}"
-                    class="product product-real"
+                    class="product product-juice"
                     alt="Golden Harvest Orange Juice">
 
 
                 <img
                     src="{{ url_for('static', filename='images/munch.png') }}"
-                    class="product product-cheetos"
+                    class="product product-munch"
                     alt="Crunzo Cheesy Crunch Bites">
-
-
+                <img
+                    src="{{ url_for('static', filename='images/oil.png') }}"
+                    class="product product-oil"
+                    alt="Olive Oil">
+                <img
+                    src="{{ url_for('static', filename='images/rice.png') }}"
+                    class="product product-rice"
+                    alt="Basmati Rice">
                 <img
                     src="{{ url_for('static', filename='images/biscuit1.png') }}"
-                    class="product product-biscuit"
+                    class="product product-biscuit1"
                     alt="Biteora Honey Crunch Biscuits">
-
-
+                <img
+                    src="{{ url_for('static', filename='images/tomato.png') }}"
+                    class="product product-tomato"
+                    alt="Tomato Ketchup">
                 <img
                     src="{{ url_for('static', filename='images/milk2.png') }}"
-                    class="product product-kurkure"
+                    class="product product-milk2"
                     alt="Biteora Fresh Cattle Milk">
 
             </div>
@@ -470,12 +484,11 @@
                     <div>
 
                         <h3>
-                            Check Food
+                            Report Product
                         </h3>
 
                         <p>
-                            Determine whether food is safe
-                            for consumption.
+                            Report product before it harm someone else.
                         </p>
 
                     </div>
@@ -533,7 +546,7 @@
                                 inventory_2
                             </span>
 
-                            <strong>128</strong>
+                            <strong>0</strong>
 
                             <span>
                                 Products Checked
@@ -548,7 +561,7 @@
                                 science
                             </span>
 
-                            <strong>342</strong>
+                            <strong>0</strong>
 
                             <span>
                                 Ingredients Reviewed
@@ -563,7 +576,7 @@
                                 report
                             </span>
 
-                            <strong>12</strong>
+                            <strong>0</strong>
 
                             <span>
                                 Reports Submitted
@@ -1016,6 +1029,43 @@
 
 <!-- JavaScript -->
 <script src="{{ url_for('static', filename='js/home.js') }}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    requestAnimationFrame(() => {
+        document.body.classList.add("page-loaded");
+    });
+
+    document.querySelectorAll("a").forEach(link => {
+
+        const href = link.getAttribute("href");
+
+        if (
+            !href ||
+            href.startsWith("#") ||
+            href.startsWith("http") ||
+            href.startsWith("mailto:")
+        ) {
+            return;
+        }
+
+        link.addEventListener("click", function (e) {
+
+            e.preventDefault();
+
+            const destination = this.href;
+
+            document.body.classList.remove("page-loaded");
+            document.body.classList.add("page-exit");
+
+            setTimeout(() => {
+                window.location.href = destination;
+            }, 450);
+        });
+    });
+
+});
+</script>
 
 </body>
 </html>

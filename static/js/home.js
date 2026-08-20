@@ -11,7 +11,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     /* =====================================================
        PAGE TRANSITION
-       HOME → OTHER PAGE
+       HOME <-> OTHER PAGES
     ===================================================== */
 
     function navigateWithTransition(url) {
@@ -20,7 +20,6 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        // Prevent multiple clicks during animation
         if (document.body.classList.contains("page-exit")) {
             return;
         }
@@ -38,24 +37,24 @@ document.addEventListener("DOMContentLoaded", function () {
     ===================================================== */
 
     const menuButton =
-        document.querySelector(".mobile-menu-button");
+        document.querySelector(".mobile-menu-button") ||
+        document.getElementById("mobileMenuBtn");
 
     const sidebar =
-        document.querySelector(".sidebar");
+        document.querySelector(".sidebar") ||
+        document.getElementById("sidebar");
 
 
     if (menuButton && sidebar) {
 
-        menuButton.addEventListener(
-            "click",
-            function (event) {
+        menuButton.addEventListener("click", function (event) {
 
-                event.stopPropagation();
+            event.preventDefault();
+            event.stopPropagation();
 
-                sidebar.classList.toggle("open");
+            sidebar.classList.toggle("open");
 
-            }
-        );
+        });
 
     }
 
@@ -64,26 +63,43 @@ document.addEventListener("DOMContentLoaded", function () {
        CLOSE SIDEBAR WHEN CLICKING OUTSIDE
     ===================================================== */
 
-    document.addEventListener(
-        "click",
-        function (event) {
+    document.addEventListener("click", function (event) {
 
-            if (!sidebar || !menuButton) {
-                return;
-            }
+        if (!sidebar || !menuButton) {
+            return;
+        }
 
-            if (
-                sidebar.classList.contains("open") &&
-                !sidebar.contains(event.target) &&
-                !menuButton.contains(event.target)
-            ) {
+        if (
+            sidebar.classList.contains("open") &&
+            !sidebar.contains(event.target) &&
+            !menuButton.contains(event.target)
+        ) {
 
-                sidebar.classList.remove("open");
-
-            }
+            sidebar.classList.remove("open");
 
         }
-    );
+
+    });
+
+
+    /* =====================================================
+       CLOSE SIDEBAR AFTER NAV ITEM CLICK
+    ===================================================== */
+
+    const navItems =
+        document.querySelectorAll(".nav-item");
+
+    navItems.forEach(function (item) {
+
+        item.addEventListener("click", function () {
+
+            if (sidebar) {
+                sidebar.classList.remove("open");
+            }
+
+        });
+
+    });
 
 
     /* =====================================================
@@ -91,123 +107,88 @@ document.addEventListener("DOMContentLoaded", function () {
     ===================================================== */
 
     const searchInput =
-        document.querySelector(
-            ".global-search input"
-        );
+        document.querySelector(".global-search input") ||
+        document.getElementById("globalSearch");
 
     const scanItems =
-        document.querySelectorAll(
-            ".scan-item"
-        );
+        document.querySelectorAll(".scan-item");
 
 
     if (searchInput) {
 
-        searchInput.addEventListener(
-            "input",
-            function () {
+        searchInput.addEventListener("input", function () {
 
-                const query =
-                    searchInput.value
-                        .trim()
-                        .toLowerCase();
+            const query =
+                searchInput.value
+                    .trim()
+                    .toLowerCase();
 
 
-                scanItems.forEach(
-                    function (item) {
+            /* Home scan items */
 
-                        const searchText =
-                            item.dataset.search || "";
+            scanItems.forEach(function (item) {
+
+                const searchText =
+                    item.dataset.search || "";
+
+                item.style.display =
+                    searchText
+                        .toLowerCase()
+                        .includes(query)
+                        ? ""
+                        : "none";
+
+            });
 
 
-                        if (
-                            searchText
-                                .toLowerCase()
-                                .includes(query)
-                        ) {
+            /* Scan page ingredients */
 
-                            item.style.display = "";
+            const ingredients =
+                document.querySelectorAll(".ingredient");
 
-                        } else {
+            ingredients.forEach(function (ingredient) {
 
-                            item.style.display = "none";
+                const text =
+                    ingredient.textContent.toLowerCase();
 
-                        }
+                ingredient.style.display =
+                    text.includes(query)
+                        ? ""
+                        : "none";
 
-                    }
-                );
+            });
 
-            }
-        );
+        });
 
     }
 
 
     /* =====================================================
-       PRODUCT FLOATING ANIMATION
+       PRODUCT ANIMATION
+       
+       IMPORTANT:
+       Do NOT animate transform here.
+       
+       Product images already have:
+       
+       transform: rotate(...);
+       
+       in home.css.
+       
+       JavaScript transform animation was previously
+       overriding those rotations and straightening images.
     ===================================================== */
 
     const products =
-        document.querySelectorAll(
-            ".product"
-        );
+        document.querySelectorAll(".product");
 
+    products.forEach(function (product) {
 
-    products.forEach(
-        function (product, index) {
+        /* Prevent accidental inline transform changes */
 
-            const direction =
-                index % 2 === 0
-                    ? 1
-                    : -1;
+        product.style.removeProperty("transform");
 
-
-            const amount =
-                2 + (index % 3);
-
-
-            setInterval(
-                function () {
-
-                    if (
-                        product.matches(":hover")
-                    ) {
-                        return;
-                    }
-
-
-                    product.animate(
-                        [
-                            {
-                                transform:
-                                    "translateY(0)"
-                            },
-
-                            {
-                                transform:
-                                    `translateY(${amount * direction}px)`
-                            },
-
-                            {
-                                transform:
-                                    "translateY(0)"
-                            }
-                        ],
-                        {
-                            duration:
-                                3500 + index * 250,
-
-                            easing:
-                                "ease-in-out"
-                        }
-                    );
-
-                },
-                3500 + index * 250
-            );
-
-        }
-    );
+    });
 
 
     /* =====================================================
@@ -215,10 +196,7 @@ document.addEventListener("DOMContentLoaded", function () {
     ===================================================== */
 
     const notificationButton =
-        document.querySelector(
-            ".notification-button"
-        );
-
+        document.querySelector(".notification-button");
 
     if (notificationButton) {
 
@@ -226,17 +204,13 @@ document.addEventListener("DOMContentLoaded", function () {
             "click",
             function () {
 
-                const dot =
-                    document.querySelector(
-                        ".notification-dot"
-                    );
+                notificationButton.classList.toggle("active");
 
+                const dot =
+                    document.querySelector(".notification-dot");
 
                 if (dot) {
-
-                    dot.style.display =
-                        "none";
-
+                    dot.style.display = "none";
                 }
 
             }
@@ -250,60 +224,35 @@ document.addEventListener("DOMContentLoaded", function () {
     ===================================================== */
 
     const actionCards =
-        document.querySelectorAll(
-            ".action-card"
-        );
+        document.querySelectorAll(".action-card");
 
+    actionCards.forEach(function (card) {
 
-    actionCards.forEach(
-        function (card) {
+        card.addEventListener("click", function (event) {
 
-            card.addEventListener(
-                "click",
-                function (event) {
+            const ripple =
+                document.createElement("span");
 
-                    const ripple =
-                        document.createElement(
-                            "span"
-                        );
+            ripple.classList.add("click-ripple");
 
+            const rect =
+                card.getBoundingClientRect();
 
-                    ripple.classList.add(
-                        "click-ripple"
-                    );
+            ripple.style.left =
+                `${event.clientX - rect.left}px`;
 
+            ripple.style.top =
+                `${event.clientY - rect.top}px`;
 
-                    const rect =
-                        card.getBoundingClientRect();
+            card.appendChild(ripple);
 
+            setTimeout(function () {
+                ripple.remove();
+            }, 600);
 
-                    ripple.style.left =
-                        `${event.clientX - rect.left}px`;
+        });
 
-
-                    ripple.style.top =
-                        `${event.clientY - rect.top}px`;
-
-
-                    card.appendChild(
-                        ripple
-                    );
-
-
-                    setTimeout(
-                        function () {
-
-                            ripple.remove();
-
-                        },
-                        600
-                    );
-
-                }
-            );
-
-        }
-    );
+    });
 
 
     /* =====================================================
@@ -311,10 +260,7 @@ document.addEventListener("DOMContentLoaded", function () {
     ===================================================== */
 
     const reportButton =
-        document.querySelector(
-            ".report-button"
-        );
-
+        document.querySelector(".report-button");
 
     if (reportButton) {
 
@@ -337,10 +283,7 @@ document.addEventListener("DOMContentLoaded", function () {
     ===================================================== */
 
     const settingsButton =
-        document.querySelector(
-            ".settings-button"
-        );
-
+        document.querySelector(".settings-button");
 
     if (settingsButton) {
 
@@ -360,114 +303,96 @@ document.addEventListener("DOMContentLoaded", function () {
 
     /* =====================================================
        INTERNAL PAGE NAVIGATION
-       THIS CREATES THE HOME → SCAN EFFECT
+       SAME SYSTEM USED ON SCAN PAGE
     ===================================================== */
 
     const pageLinks =
-        document.querySelectorAll(
-            "a[href]"
-        );
+        document.querySelectorAll("a[href]");
+
+    pageLinks.forEach(function (link) {
+
+        link.addEventListener("click", function (event) {
+
+            const href =
+                link.getAttribute("href");
 
 
-    pageLinks.forEach(
-        function (link) {
+            /* Empty links */
 
-            link.addEventListener(
-                "click",
-                function (event) {
-
-                    const href =
-                        link.getAttribute("href");
-
-
-                    /* Ignore empty links */
-
-                    if (
-                        !href ||
-                        href === "#" ||
-                        href === "javascript:void(0)"
-                    ) {
-                        return;
-                    }
+            if (
+                !href ||
+                href === "#" ||
+                href === "javascript:void(0)"
+            ) {
+                return;
+            }
 
 
-                    /* Ignore anchor links */
+            /* Anchor links */
 
-                    if (
-                        href.startsWith("#")
-                    ) {
-                        return;
-                    }
+            if (href.startsWith("#")) {
+                return;
+            }
 
 
-                    /* Ignore external links */
+            /* External links */
 
-                    if (
-                        href.startsWith("http://") ||
-                        href.startsWith("https://") ||
-                        href.startsWith("//")
-                    ) {
-                        return;
-                    }
-
-
-                    /* Ignore downloads */
-
-                    if (
-                        link.hasAttribute("download")
-                    ) {
-                        return;
-                    }
+            if (
+                href.startsWith("http://") ||
+                href.startsWith("https://") ||
+                href.startsWith("//")
+            ) {
+                return;
+            }
 
 
-                    /* Ignore new tabs */
+            /* Downloads */
 
-                    if (
-                        link.target &&
-                        link.target !== "_self"
-                    ) {
-                        return;
-                    }
+            if (link.hasAttribute("download")) {
+                return;
+            }
 
 
-                    /* Allow Ctrl/Cmd click */
+            /* New tab */
 
-                    if (
-                        event.ctrlKey ||
-                        event.metaKey ||
-                        event.shiftKey ||
-                        event.altKey ||
-                        event.button !== 0
-                    ) {
-                        return;
-                    }
+            if (
+                link.target &&
+                link.target !== "_self"
+            ) {
+                return;
+            }
 
 
-                    event.preventDefault();
+            /* Ctrl / Cmd / Shift / Alt click */
+
+            if (
+                event.ctrlKey ||
+                event.metaKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button !== 0
+            ) {
+                return;
+            }
 
 
-                    /* Close mobile sidebar */
-
-                    if (sidebar) {
-
-                        sidebar.classList.remove(
-                            "open"
-                        );
-
-                    }
+            event.preventDefault();
 
 
-                    /* Start transition */
+            /* Close sidebar */
 
-                    navigateWithTransition(
-                        link.href
-                    );
+            if (sidebar) {
+                sidebar.classList.remove("open");
+            }
 
-                }
-            );
 
-        }
-    );
+            /* Start transition */
+
+            navigateWithTransition(link.href);
+
+        });
+
+    });
 
 
     /* =====================================================
@@ -477,32 +402,24 @@ document.addEventListener("DOMContentLoaded", function () {
     const images =
         document.querySelectorAll("img");
 
+    images.forEach(function (image) {
 
-    images.forEach(
-        function (image) {
+        image.addEventListener("error", function () {
 
-            image.addEventListener(
-                "error",
-                function () {
-
-                    console.warn(
-                        "Image could not be loaded:",
-                        image.src
-                    );
-
-
-                    image.style.opacity =
-                        "0.25";
-
-                }
+            console.warn(
+                "Image could not be loaded:",
+                image.src
             );
 
-        }
-    );
+            image.style.opacity = "0.25";
+
+        });
+
+    });
 
 
     /* =====================================================
-       BACK/FORWARD CACHE FIX
+       BACK / FORWARD CACHE FIX
     ===================================================== */
 
     window.addEventListener(
@@ -523,6 +440,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
     );
+
+
+    /* =====================================================
+       RESIZE
+    ===================================================== */
+
+    window.addEventListener("resize", function () {
+
+        if (
+            window.innerWidth > 768 &&
+            sidebar
+        ) {
+
+            sidebar.classList.remove("open");
+
+        }
+
+    });
 
 
     console.log(
