@@ -3289,6 +3289,10 @@ def admin_login():
 # ADMIN DASHBOARD
 # =========================================================
 
+# =========================================================
+# ADMIN DASHBOARD
+# =========================================================
+
 @app.route("/admin")
 def admin_dashboard():
 
@@ -3302,9 +3306,17 @@ def admin_dashboard():
 
     cur = None
 
+    rows = []
+
+    repeat_rows = []
+
     try:
 
         cur = mysql.connection.cursor()
+
+        # =====================================================
+        # GET ALL COMPLAINTS
+        # =====================================================
 
         cur.execute(
             """
@@ -3325,24 +3337,58 @@ def admin_dashboard():
 
         rows = cur.fetchall()
 
+        # =====================================================
+        # REPEAT COMPLAINT AGGREGATION
+        # =====================================================
+
+        cur.execute(
+            """
+            SELECT
+                shop_name,
+                product_name,
+                COUNT(*) AS complaint_count
+            FROM complaints
+            GROUP BY
+                shop_name,
+                product_name
+            HAVING COUNT(*) >= 2
+            ORDER BY
+                complaint_count DESC
+            """
+        )
+
+        repeat_rows = cur.fetchall()
+
     except Exception as error:
 
         print(
             "=== ADMIN DATABASE ERROR ==="
         )
 
-        print(repr(error))
+        print(
+            repr(error)
+        )
 
         rows = []
+
+        repeat_rows = []
 
     finally:
 
         if cur:
 
             try:
+
                 cur.close()
+
             except Exception:
+
                 pass
+
+
+    # =========================================================
+    # CONVERT COMPLAINT ROWS TO DICTIONARIES
+    # =========================================================
 
     complaints = []
 
@@ -3370,49 +3416,114 @@ def admin_dashboard():
             ),
 
             "created_at": row[8]
+
         })
+
+
+    # =========================================================
+    # PROCESS REPEAT COMPLAINTS
+    # =========================================================
+
+    repeat_complaints = []
+
+    for row in repeat_rows:
+
+        shop_name = row[0]
+
+        product_name = row[1]
+
+        complaint_count = row[2]
+
+
+        # -----------------------------------------------------
+        # AUTOMATIC RISK LEVEL
+        # -----------------------------------------------------
+
+        if complaint_count == 2:
+
+            risk_level = "Medium Risk"
+
+        elif complaint_count <= 4:
+
+            risk_level = "High Risk"
+
+        else:
+
+            risk_level = "Critical"
+
+
+        repeat_complaints.append({
+
+            "shop_name": shop_name,
+
+            "product_name": product_name,
+
+            "complaint_count": complaint_count,
+
+            "risk_level": risk_level
+
+        })
+        print("=== REPEAT COMPLAINTS ===")
+        print(repeat_complaints)
+
+
+
+    # =========================================================
+    # DASHBOARD STATISTICS
+    # =========================================================
 
     total_complaints = len(
         complaints
     )
 
+
     pending_complaints = len(
         [
-            c
-            for c in complaints
-            if c["status"] == "Pending"
+            complaint
+            for complaint in complaints
+            if complaint["status"] == "Pending"
         ]
     )
+
 
     under_review_complaints = len(
         [
-            c
-            for c in complaints
-            if c["status"] == "Under Review"
+            complaint
+            for complaint in complaints
+            if complaint["status"] == "Under Review"
         ]
     )
+
 
     investigating_complaints = len(
         [
-            c
-            for c in complaints
-            if c["status"] == "Investigating"
+            complaint
+            for complaint in complaints
+            if complaint["status"] == "Investigating"
         ]
     )
 
+
     resolved_complaints = len(
         [
-            c
-            for c in complaints
-            if c["status"] == "Resolved"
+            complaint
+            for complaint in complaints
+            if complaint["status"] == "Resolved"
         ]
     )
+
+
+    # =========================================================
+    # RENDER ADMIN DASHBOARD
+    # =========================================================
 
     return render_template(
 
         "admin.html",
 
         complaints=complaints,
+
+        repeat_complaints=repeat_complaints,
 
         total_complaints=total_complaints,
 
@@ -3426,6 +3537,170 @@ def admin_dashboard():
 
         resolved_complaints=
             resolved_complaints
+    )
+# =========================================================
+# GENERATE FSSAI COMPLAINT DRAFT
+# =========================================================
+
+@app.route("/admin/generate-fssai-draft")
+def generate_fssai_draft():
+
+    if not session.get("admin_logged_in"):
+
+        return redirect("/admin/login")
+
+
+    shop_name = request.args.get(
+        "shop_name",
+        ""
+    ).strip()
+
+
+    product_name = request.args.get(
+        "product_name",
+        ""
+    ).strip()
+
+
+    if not shop_name or not product_name:
+
+        return redirect("/admin")
+
+
+    cur = None
+
+    complaints = []
+
+
+    try:
+
+        cur = mysql.connection.cursor()
+
+
+        # GET ALL MATCHING COMPLAINTS
+
+        cur.execute(
+            """
+            SELECT
+                complaint_id,
+                shop_name,
+                location,
+                product_name,
+                expiry_date,
+                photo_url,
+                created_at
+            FROM complaints
+            WHERE LOWER(TRIM(shop_name)) = LOWER(TRIM(%s))
+            AND LOWER(TRIM(product_name)) = LOWER(TRIM(%s))
+            ORDER BY created_at DESC
+            """,
+            (
+                shop_name,
+                product_name
+            )
+        )
+
+
+        rows = cur.fetchall()
+
+
+        for row in rows:
+
+            complaints.append({
+
+                "complaint_id": row[0],
+
+                "shop_name": row[1],
+
+                "location": row[2],
+
+                "product_name": row[3],
+
+                "expiry_date": row[4],
+
+                "photo_url": row[5],
+
+                "created_at": row[6]
+
+            })
+
+
+    except Exception as error:
+
+        print(
+            "=== FSSAI DRAFT ERROR ==="
+        )
+
+        print(
+            repr(error)
+        )
+
+        return "Unable to generate FSSAI draft", 500
+
+
+    finally:
+
+        if cur:
+
+            try:
+
+                cur.close()
+
+            except Exception:
+
+                pass
+
+
+    complaint_count = len(
+        complaints
+    )
+
+
+    # CALCULATE RISK LEVEL
+
+    if complaint_count >= 5:
+
+        risk_level = "Critical Risk"
+
+    elif complaint_count >= 3:
+
+        risk_level = "High Risk"
+
+    elif complaint_count >= 2:
+
+        risk_level = "Medium Risk"
+
+    else:
+
+        risk_level = "Low Risk"
+
+
+    # CREATE COMPLAINT ID LIST
+
+    complaint_ids = [
+
+        complaint["complaint_id"]
+
+        for complaint in complaints
+
+    ]
+
+
+    return render_template(
+
+        "fssai_draft.html",
+
+        shop_name=shop_name,
+
+        product_name=product_name,
+
+        complaint_count=complaint_count,
+
+        risk_level=risk_level,
+
+        complaint_ids=complaint_ids,
+
+        complaints=complaints
     )
 
 
@@ -3540,6 +3815,7 @@ def admin_logout():
     return redirect(
         "/admin/login"
     )
+
 
 
 # =========================================================

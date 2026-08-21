@@ -1,0 +1,1488 @@
+/* =========================================================
+   VERIFYIN — FSSAI PAGE
+   MATCHES SCAN PAGE DESIGN SYSTEM EXACTLY
+========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0..1&display=swap');
+
+/* =========================================================
+   1. DESIGN TOKENS
+========================================================= */
+
+:root {
+    --primary: #111d48;
+    --primary-light: #263b70;
+
+    --secondary: #67539f;
+    --secondary-light: #8b78c2;
+
+    --gold: #cbb47a;
+
+    --background: #f8f6ef;
+    --surface: #fffdfa;
+    --surface-soft: #f3f0e8;
+    --surface-dark: #e9e5db;
+
+    --text: #24385d;
+    --text-soft: #64708a;
+
+    --border: #dedbd2;
+
+    --purple-soft: #efebf7;
+    --blue-soft: #e9eef5;
+    --yellow-soft: #f5efd9;
+    --green-soft: #e8f1e9;
+    --red-soft: #f5e6e5;
+
+    --green: #487657;
+    --yellow: #9a7b24;
+    --red: #a24c4c;
+
+    --shadow-soft:
+        0 8px 25px rgba(17, 29, 72, 0.05);
+
+    --shadow-card:
+        0 16px 45px rgba(17, 29, 72, 0.07);
+}
+
+
+/* =========================================================
+   2. PAGE BACKGROUND
+========================================================= */
+
+.main {
+    background: var(--background);
+}
+
+.content {
+    position: relative;
+    overflow: hidden;
+    background: var(--background);
+}
+
+
+/* =========================================================
+   3. FSSAI MAIN CONTENT
+========================================================= */
+
+.fssai-content {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+    max-width: 1150px;
+
+    margin: 0 auto;
+
+    padding-bottom: 80px;
+}
+
+
+/* =========================================================
+   4. PAGE HEADING
+========================================================= */
+
+.fssai-heading {
+    position: relative;
+    z-index: 5;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 25px;
+
+    margin-bottom: 30px;
+}
+
+.fssai-heading-left {
+    min-width: 0;
+}
+
+.page-kicker {
+    margin-bottom: 9px;
+
+    color: var(--secondary);
+
+    font-family: "DM Sans", sans-serif;
+
+    font-size: 10px;
+    font-weight: 800;
+
+    letter-spacing: 1.6px;
+
+    text-transform: uppercase;
+}
+
+.fssai-heading h1 {
+    margin: 0;
+
+    color: var(--primary);
+
+    font-family: "Manrope", sans-serif;
+
+    font-size: clamp(30px, 3vw, 43px);
+
+    font-weight: 800;
+
+    line-height: 1.08;
+
+    letter-spacing: -1.7px;
+}
+
+.fssai-heading p {
+    max-width: 650px;
+
+    margin-top: 10px;
+
+    color: var(--text-soft);
+
+    font-family: "DM Sans", sans-serif;
+
+    font-size: 14px;
+
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   5. HEADING ICON
+========================================================= */
+
+.fssai-heading-icon {
+    width: 54px;
+    height: 54px;
+
+    flex-shrink: 0;
+
+    border-radius: 17px;
+
+    background: var(--purple-soft);
+
+    color: var(--secondary);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(103, 83, 159, 0.08);
+}
+
+.fssai-heading-icon .material-symbols-outlined {
+    font-size: 27px;
+
+    font-variation-settings:
+        "FILL" 0,
+        "wght" 500,
+        "GRAD" 0,
+        "opsz" 24;
+}
+
+
+/* =========================================================
+   6. DECORATIVE DOODLES
+========================================================= */
+
+.doodle-layer {
+    position: absolute;
+
+    inset: 0;
+
+    pointer-events: none;
+
+    overflow: hidden;
+
+    z-index: 0;
+}
+
+
+/* large circle top right */
+
+.doodle-layer::before {
+    content: "";
+
+    position: absolute;
+
+    width: 330px;
+    height: 330px;
+
+    right: -140px;
+    top: 35px;
+
+    border-radius: 50%;
+
+    background: #e7e9e7;
+
+    opacity: 0.85;
+}
+
+
+/* lavender circle */
+
+.doodle-layer::after {
+    content: "";
+
+    position: absolute;
+
+    width: 125px;
+    height: 125px;
+
+    right: 20px;
+    top: 190px;
+
+    border-radius: 50%;
+
+    background: #eeeaf1;
+
+    opacity: 0.8;
+}
+
+
+/* =========================================================
+   7. DOODLE STARS
+========================================================= */
+
+.doodle-star {
+    position: absolute;
+
+    color: #d9d0e7;
+
+    font-size: 26px;
+
+    line-height: 1;
+
+    transform: rotate(-12deg);
+}
+
+.doodle-star.one {
+    right: 145px;
+    top: 55px;
+}
+
+.doodle-star.two {
+    right: 85px;
+    top: 235px;
+
+    color: #67539f;
+
+    font-size: 22px;
+}
+
+.doodle-star.three {
+    left: 30px;
+    bottom: 90px;
+
+    color: #d8d0e5;
+
+    font-size: 20px;
+}
+
+
+/* =========================================================
+   8. SUMMARY GRID
+========================================================= */
+
+.fssai-summary-grid {
+    position: relative;
+
+    z-index: 3;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+
+    gap: 18px;
+
+    margin-bottom: 22px;
+}
+
+
+/* =========================================================
+   9. SUMMARY CARD
+========================================================= */
+
+.summary-card {
+    position: relative;
+
+    min-height: 145px;
+
+    padding: 22px;
+
+    overflow: hidden;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+
+    border-radius: 20px;
+
+    box-shadow: var(--shadow-soft);
+
+    transition:
+        transform .25s ease,
+        box-shadow .25s ease;
+}
+
+.summary-card:hover {
+    transform: translateY(-3px);
+
+    box-shadow: var(--shadow-card);
+}
+
+.summary-card::after {
+    content: "";
+
+    position: absolute;
+
+    width: 100px;
+    height: 100px;
+
+    right: -35px;
+    top: -35px;
+
+    border-radius: 50%;
+
+    background: rgba(103, 83, 159, 0.07);
+}
+
+
+/* =========================================================
+   10. SUMMARY ICON
+========================================================= */
+
+.summary-card-icon {
+    position: relative;
+    z-index: 1;
+
+    width: 40px;
+    height: 40px;
+
+    margin-bottom: 15px;
+
+    border-radius: 12px;
+
+    background: var(--purple-soft);
+
+    color: var(--secondary);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.summary-card-icon .material-symbols-outlined {
+    font-size: 21px;
+}
+
+.summary-card:nth-child(2)
+.summary-card-icon {
+    background: var(--blue-soft);
+
+    color: #526c8c;
+}
+
+.summary-card:nth-child(3)
+.summary-card-icon {
+    background: var(--yellow-soft);
+
+    color: var(--yellow);
+}
+
+
+/* =========================================================
+   11. SUMMARY TEXT
+========================================================= */
+
+.summary-label {
+    position: relative;
+    z-index: 1;
+
+    display: block;
+
+    color: var(--text-soft);
+
+    font-family: "DM Sans", sans-serif;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing: 1.2px;
+
+    text-transform: uppercase;
+}
+
+.summary-value {
+    position: relative;
+    z-index: 1;
+
+    display: block;
+
+    margin-top: 7px;
+
+    color: var(--primary);
+
+    font-family: "Manrope", sans-serif;
+
+    font-size: 20px;
+
+    font-weight: 800;
+
+    line-height: 1.25;
+}
+
+
+/* =========================================================
+   12. RISK PILL
+========================================================= */
+
+.risk-pill {
+    width: fit-content;
+
+    margin-top: 8px;
+
+    padding: 6px 10px;
+
+    border-radius: 8px;
+
+    font-family: "DM Sans", sans-serif;
+
+    font-size: 10px;
+
+    font-weight: 800;
+}
+
+.risk-pill.low {
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+.risk-pill.medium {
+    background: var(--yellow-soft);
+    color: var(--yellow);
+}
+
+.risk-pill.high,
+.risk-pill.critical {
+    background: var(--red-soft);
+    color: var(--red);
+}
+
+
+/* =========================================================
+   13. MAIN FSSAI CARD
+========================================================= */
+
+.fssai-draft-card {
+    position: relative;
+
+    z-index: 3;
+
+    width: 100%;
+
+    background: var(--surface);
+
+    border: 1px solid var(--border);
+
+    border-radius: 24px;
+
+    box-shadow: var(--shadow-card);
+
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   14. DRAFT HEADER
+========================================================= */
+
+.draft-header {
+    position: relative;
+
+    padding: 25px 28px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(228, 235, 242, .72),
+            rgba(236, 231, 244, .58)
+        );
+
+    border-bottom: 1px solid var(--border);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 20px;
+}
+
+.draft-header-left {
+    display: flex;
+
+    align-items: center;
+
+    gap: 14px;
+}
+
+
+/* =========================================================
+   15. DRAFT ICON
+========================================================= */
+
+.draft-icon {
+    width: 48px;
+    height: 48px;
+
+    flex-shrink: 0;
+
+    border-radius: 15px;
+
+    background: var(--primary);
+
+    color: #ffffff;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-shadow:
+        0 8px 20px rgba(17, 29, 72, .16);
+}
+
+.draft-icon .material-symbols-outlined {
+    font-size: 24px;
+}
+
+
+/* =========================================================
+   16. DRAFT TITLE
+========================================================= */
+
+.draft-header h2 {
+    margin: 0;
+
+    color: var(--primary);
+
+    font-family: "Manrope", sans-serif;
+
+    font-size: 20px;
+
+    font-weight: 800;
+
+    line-height: 1.2;
+}
+
+.draft-header p {
+    margin-top: 4px;
+
+    color: var(--text-soft);
+
+    font-family: "DM Sans", sans-serif;
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   17. READY BADGE
+========================================================= */
+
+.draft-ready {
+    padding: 8px 11px;
+
+    border-radius: 9px;
+
+    background: var(--green-soft);
+
+    color: var(--green);
+
+    font-family: "DM Sans", sans-serif;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 5px;
+}
+
+.draft-ready .material-symbols-outlined {
+    font-size: 16px;
+}
+
+
+/* =========================================================
+   18. OFFICIAL LETTER
+========================================================= */
+
+.official-draft {
+    padding: 45px 8% 40px;
+
+    color: #292923;
+
+    background: var(--surface);
+
+    font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+    font-size: 15px;
+
+    line-height: 1.85;
+}
+
+.official-draft p {
+    margin-bottom: 22px;
+}
+
+.draft-date {
+    text-align: right;
+
+    color: #55534c;
+}
+
+
+/* =========================================================
+   19. SUBJECT BOX
+========================================================= */
+
+.draft-subject {
+    margin: 28px 0;
+
+    padding: 16px 18px;
+
+    background: var(--surface-soft);
+
+    border-left: 4px solid var(--secondary);
+
+    border-radius: 0 12px 12px 0;
+
+    color: var(--text);
+
+    font-family: "DM Sans", sans-serif;
+
+    font-size: 13px;
+
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   20. SECTION HEADINGS
+========================================================= */
+
+.official-draft h3,
+.draft-section-title {
+    margin: 32px 0 15px;
+
+    color: var(--primary);
+
+    font-family: "Manrope", sans-serif;
+
+    font-size: 17px;
+
+    font-weight: 800;
+
+    line-height: 1.3;
+}
+
+
+/* =========================================================
+   21. COMPLAINT DETAILS
+========================================================= */
+
+.complaint-details-box {
+    margin: 25px 0 30px;
+
+    padding: 22px;
+
+    background: #faf9f5;
+
+    border: 1px solid var(--border);
+
+    border-radius: 16px;
+
+    font-family: "DM Sans", sans-serif;
+}
+
+.complaint-details-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 0 25px;
+}
+
+.full-row {
+    grid-column: 1 / -1;
+}
+
+.complaint-detail-row {
+    min-height: 55px;
+
+    padding: 12px 0;
+
+    border-bottom: 1px solid #ebe7de;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    gap: 5px;
+}
+
+.complaint-detail-row span {
+    color: var(--text-soft);
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    text-transform: uppercase;
+
+    letter-spacing: .8px;
+}
+
+.complaint-detail-row strong {
+    color: var(--text);
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   22. EVIDENCE
+========================================================= */
+
+.evidence-section {
+    margin-top: 35px;
+}
+
+.evidence-heading {
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin-bottom: 14px;
+}
+
+.evidence-heading .material-symbols-outlined {
+    color: var(--secondary);
+
+    font-size: 21px;
+}
+
+.evidence-heading h3 {
+    margin: 0;
+
+    color: var(--primary);
+
+    font-family: "Manrope", sans-serif;
+
+    font-size: 17px;
+
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   23. EVIDENCE TABLE
+========================================================= */
+
+.evidence-table-wrapper {
+    width: 100%;
+
+    overflow-x: auto;
+
+    border: 1px solid var(--border);
+
+    border-radius: 14px;
+}
+
+.evidence-table {
+    width: 100%;
+
+    min-width: 700px;
+
+    border-collapse: collapse;
+
+    font-family: "DM Sans", sans-serif;
+
+    font-size: 11px;
+}
+
+.evidence-table thead {
+    background: var(--surface-soft);
+}
+
+.evidence-table th {
+    padding: 13px 15px;
+
+    color: var(--primary);
+
+    text-align: left;
+
+    font-size: 9px;
+
+    font-weight: 800;
+
+    letter-spacing: .7px;
+
+    text-transform: uppercase;
+}
+
+.evidence-table td {
+    padding: 13px 15px;
+
+    color: var(--text-soft);
+
+    border-top: 1px solid #ebe7de;
+
+    vertical-align: middle;
+}
+
+.evidence-table td strong {
+    color: var(--text);
+
+    font-size: 11px;
+}
+
+.evidence-id {
+    color: var(--secondary);
+
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   24. PHOTO LINK
+========================================================= */
+
+.photo-link {
+    width: 30px;
+    height: 30px;
+
+    border-radius: 8px;
+
+    background: var(--blue-soft);
+
+    color: #526c8c;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    text-decoration: none;
+
+    transition: .2s ease;
+}
+
+.photo-link:hover {
+    transform: translateY(-2px);
+
+    background: #dfe7f0;
+}
+
+.photo-link .material-symbols-outlined {
+    font-size: 17px;
+}
+
+
+/* =========================================================
+   25. EMPTY EVIDENCE
+========================================================= */
+
+.empty-evidence {
+    padding: 18px;
+
+    background: var(--surface-soft);
+
+    border: 1px solid var(--border);
+
+    border-radius: 12px;
+
+    color: var(--text-soft);
+
+    font-family: "DM Sans", sans-serif;
+
+    font-size: 12px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+}
+
+.empty-evidence .material-symbols-outlined {
+    color: var(--secondary);
+}
+
+
+/* =========================================================
+   26. CLOSING
+========================================================= */
+
+.draft-closing {
+    margin-top: 36px;
+}
+
+.signature {
+    margin-top: 45px;
+}
+
+
+/* =========================================================
+   27. ACTION BAR
+========================================================= */
+
+.draft-actions {
+    padding: 20px 28px;
+
+    background: var(--surface-soft);
+
+    border-top: 1px solid var(--border);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+}
+
+.draft-actions-left,
+.draft-actions-right {
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+}
+
+
+/* =========================================================
+   28. BUTTONS
+========================================================= */
+
+.fssai-button {
+    min-height: 42px;
+
+    padding: 0 16px;
+
+    border: none;
+
+    border-radius: 11px;
+
+    font-family: "DM Sans", sans-serif;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    text-decoration: none;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 7px;
+
+    cursor: pointer;
+
+    transition:
+        transform .25s ease,
+        background .25s ease,
+        box-shadow .25s ease;
+}
+
+.fssai-button:hover {
+    transform: translateY(-2px);
+}
+
+.fssai-button .material-symbols-outlined {
+    font-size: 18px;
+}
+
+
+/* secondary */
+
+.fssai-button.secondary {
+    background: #ffffff;
+
+    color: var(--primary);
+
+    border: 1px solid var(--border);
+}
+
+.fssai-button.secondary:hover {
+    background: var(--surface-dark);
+}
+
+
+/* primary */
+
+.fssai-button.primary {
+    background: var(--primary);
+
+    color: #ffffff;
+
+    box-shadow:
+        0 8px 20px rgba(17, 29, 72, .16);
+}
+
+.fssai-button.primary:hover {
+    background: var(--primary-light);
+}
+
+
+/* =========================================================
+   29. INFO CARD
+========================================================= */
+
+.fssai-info-card {
+    position: relative;
+
+    z-index: 3;
+
+    margin-top: 22px;
+
+    padding: 20px 22px;
+
+    background: var(--purple-soft);
+
+    border: 1px solid rgba(103, 83, 159, .16);
+
+    border-radius: 16px;
+
+    display: flex;
+
+    gap: 14px;
+
+    align-items: flex-start;
+}
+
+.fssai-info-icon {
+    width: 38px;
+    height: 38px;
+
+    flex-shrink: 0;
+
+    border-radius: 11px;
+
+    background: #ffffff;
+
+    color: var(--secondary);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+}
+
+.fssai-info-icon .material-symbols-outlined {
+    font-size: 20px;
+}
+
+.fssai-info-card h3 {
+    margin: 0;
+
+    color: var(--primary);
+
+    font-family: "Manrope", sans-serif;
+
+    font-size: 13px;
+
+    font-weight: 800;
+}
+
+.fssai-info-card p {
+    margin-top: 5px;
+
+    color: var(--text-soft);
+
+    font-family: "DM Sans", sans-serif;
+
+    font-size: 11px;
+
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   30. BACK ACTION
+========================================================= */
+
+.fssai-back-action {
+    display: flex;
+
+    justify-content: center;
+
+    margin-top: 28px;
+}
+
+
+/* =========================================================
+   31. VERIFYIN SIDEBAR
+   EXACT SAME BRANDING AS SCAN PAGE
+========================================================= */
+
+.sidebar-header {
+    min-height: 104px;
+
+    padding: 22px 22px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+}
+
+.sidebar-brand-link {
+    display: block;
+
+    text-decoration: none;
+
+    min-width: 0;
+}
+
+.sidebar-brand {
+    display: flex;
+
+    align-items: center;
+
+    gap: 14px;
+
+    min-width: 0;
+}
+
+
+/* =========================================================
+   32. LOGO ICON
+========================================================= */
+
+.brand-icon {
+    width: 52px;
+    height: 52px;
+
+    flex-shrink: 0;
+
+    border-radius: 18px;
+
+    background: #f4f0df;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+}
+
+.brand-icon .material-symbols-outlined {
+    color: #26375e;
+
+    font-size: 29px;
+
+    font-variation-settings:
+        "FILL" 0,
+        "wght" 600,
+        "GRAD" 0,
+        "opsz" 28;
+}
+
+
+/* =========================================================
+   33. LOGO TEXT
+========================================================= */
+
+.brand-text {
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    min-width: 0;
+}
+
+.brand-name {
+    color: #f5f2e8;
+
+    font-family:
+        Georgia,
+        "Times New Roman",
+        serif;
+
+    font-size: 31px;
+
+    font-weight: 500;
+
+    line-height: 1;
+
+    letter-spacing: -1.2px;
+
+    white-space: nowrap;
+}
+
+.brand-name span {
+    color: #cbb47a;
+}
+
+.brand-tagline {
+    margin-top: 8px;
+
+    color: #b8bdcb;
+
+    font-family: "Manrope", sans-serif;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing: 1px;
+
+    line-height: 1.15;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   34. REMOVE OLD LOGO CONFLICTS
+========================================================= */
+
+.verifyin-logo {
+    display: none;
+}
+
+.logo-verify,
+.logo-in {
+    all: unset;
+}
+
+
+/* =========================================================
+   35. TOAST
+========================================================= */
+
+.toast {
+    position: fixed;
+
+    left: 50%;
+    bottom: 28px;
+
+    z-index: 3000;
+
+    padding: 12px 18px;
+
+    border-radius: 10px;
+
+    background: var(--primary);
+
+    color: #ffffff;
+
+    font-family: "DM Sans", sans-serif;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    box-shadow:
+        0 12px 30px rgba(17, 29, 72, .22);
+
+    opacity: 0;
+
+    transform:
+        translateX(-50%)
+        translateY(90px);
+
+    transition:
+        opacity .3s ease,
+        transform .3s ease;
+
+    pointer-events: none;
+}
+
+.toast.show {
+    opacity: 1;
+
+    transform:
+        translateX(-50%)
+        translateY(0);
+}
+
+
+/* =========================================================
+   36. TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+
+    .fssai-content {
+        max-width: 100%;
+    }
+
+    .fssai-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fssai-heading {
+        display: block;
+    }
+
+    .fssai-heading-icon {
+        margin-top: 15px;
+    }
+
+    .sidebar-header {
+        min-height: 90px;
+    }
+}
+
+
+/* =========================================================
+   37. MOBILE
+========================================================= */
+
+@media (max-width: 640px) {
+
+    .fssai-content {
+        padding-bottom: 40px;
+    }
+
+    .fssai-heading h1 {
+        font-size: 29px;
+    }
+
+    .fssai-heading p {
+        font-size: 12px;
+    }
+
+    .summary-card {
+        min-height: 125px;
+
+        padding: 18px;
+    }
+
+    .fssai-draft-card {
+        border-radius: 18px;
+    }
+
+    .draft-header {
+        padding: 20px;
+
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+    .official-draft {
+        padding: 28px 20px;
+
+        font-size: 14px;
+    }
+
+    .complaint-details-box {
+        padding: 17px;
+    }
+
+    .complaint-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .full-row {
+        grid-column: auto;
+    }
+
+    .draft-actions {
+        padding: 16px;
+
+        align-items: stretch;
+
+        flex-direction: column;
+    }
+
+    .draft-actions-left,
+    .draft-actions-right {
+        width: 100%;
+
+        flex-direction: column;
+    }
+
+    .fssai-button {
+        width: 100%;
+    }
+
+    .brand-icon {
+        width: 50px;
+        height: 50px;
+
+        border-radius: 17px;
+    }
+
+    .brand-name {
+        font-size: 28px;
+    }
+
+    .brand-tagline {
+        font-size: 9px;
+    }
+}
+
+
+/* =========================================================
+   38. PRINT
+========================================================= */
+
+@media print {
+
+    .sidebar,
+    .topbar,
+    .breadcrumb,
+    .draft-actions,
+    .fssai-info-card,
+    .doodle-layer {
+        display: none !important;
+    }
+
+    .main {
+        margin-left: 0 !important;
+    }
+
+    .content {
+        padding: 0 !important;
+    }
+
+    .fssai-draft-card {
+        border: none;
+
+        box-shadow: none;
+    }
+
+    .official-draft {
+        padding: 20px !important;
+    }
+}

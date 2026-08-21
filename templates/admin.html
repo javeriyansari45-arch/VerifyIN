@@ -574,6 +574,230 @@
 
             font-size: 11px;
         }
+        /* =====================================================
+       REPEAT COMPLAINT ALERTS
+       ===================================================== */
+       .repeat-alerts-section {
+        margin-bottom: 30px;
+    }
+    .repeat-alerts-header {
+        margin-bottom: 16px;
+    }
+    
+    .repeat-alerts-header h2 {
+        font-family: "Cormorant Garamond", serif;
+        
+        font-size: 32px;
+        
+        color: #172033;
+    }
+    .repeat-alerts-header p {
+        margin-top: 5px;
+        color: #737b87;
+        font-size: 13px;
+    }
+    .repeat-alerts-grid {
+        display: grid;
+        grid-template-columns:
+        repeat(auto-fit, minmax(320px, 1fr));
+        gap: 18px;
+    }
+    .repeat-alert-card {
+        background: #ffffff;
+        border: 1px solid #e4ded3;
+        border-radius: 18px;
+        padding: 22px;
+        min-height: auto;
+        box-shadow:
+        0 10px 30px rgba(23, 32, 51, 0.05);
+        transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+    .repeat-alert-card:hover {
+        transform: translateY(-3px);
+        box-shadow:
+        0 16px 40px rgba(23, 32, 51, 0.09);
+    }
+    .repeat-alert-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
+    .alert-warning {
+        width: 42px;
+
+        height: 42px;
+
+        border-radius: 12px;
+
+        background: #f5f1e9;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        font-size: 22px;
+    }
+    .risk-level {
+        padding: 7px 12px;
+
+        border-radius: 20px;
+
+        background: #e5dccb;
+
+        color: #172033;
+
+        font-size: 10px;
+
+        font-weight: 700;
+
+        text-transform: uppercase;
+
+        letter-spacing: 0.8px;
+    }
+    .repeat-alert-card h3 {
+        font-size: 21px;
+
+        font-weight: 700;
+
+        color: #172033;
+
+        margin-bottom: 8px;
+    }
+
+    .repeat-product {
+        color: #737b87;
+
+        font-size: 13px;
+
+        line-height: 1.6;
+    }
+
+    .repeat-product strong {
+        color: #172033;
+    }
+    .repeat-count-box {
+        margin-top: 18px;
+
+        padding: 14px 16px;
+
+        border-radius: 12px;
+
+        background: #faf8f4;
+
+        border: 1px solid #eee9e0;
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 10px;
+    }
+    .repeat-count-number {
+        font-family: "Cormorant Garamond", serif;
+
+        font-size: 32px;
+
+        font-weight: 700;
+
+        color: #172033;
+
+        line-height: 1;
+    }
+
+    .repeat-count-text {
+        color: #737b87;
+
+        font-size: 12px;
+
+       font-weight: 500;
+    }
+    .view-repeat-btn {
+        width: 100%;
+
+        margin-top: 16px;
+
+        padding: 11px 16px;
+
+        border: none;
+
+        border-radius: 9px;
+
+        background: #172033;
+
+        color: #ffffff;
+
+        font-family: inherit;
+
+        font-size: 12px;
+
+        font-weight: 700;
+
+        cursor: pointer;
+
+        transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+    }
+    .generate-draft-btn {
+        width: 100%;
+
+        margin-top: 10px;
+
+        padding: 11px 16px;
+ 
+        border: 1px solid #d9d2c6;
+
+        border-radius: 9px;
+
+        background: #ffffff;
+
+        color: #172033;
+
+        font-family: inherit;
+
+        font-size: 12px;
+
+        font-weight: 700;
+
+        cursor: pointer;
+        
+        transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+    }
+
+    .generate-draft-btn:hover {
+        background: #f5f1e9;
+
+        transform: translateY(-1px);
+    }
+
+    .view-repeat-btn:hover {
+        background: #283650;
+
+        transform: translateY(-1px);
+    }
+    .no-repeat-alerts {
+        background: #ffffff;
+
+        border: 1px solid #e4ded3;
+
+        border-radius: 16px;
+
+        padding: 25px;
+
+        text-align: center;
+
+        color: #737b87;
+
+        font-size: 13px;
+    }
+       
 
 
         /* =====================================================
@@ -793,6 +1017,124 @@
         </div>
 
     </section>
+    <!-- ========================================= -->
+<!-- REPEAT COMPLAINT ALERTS -->
+<!-- ========================================= -->
+
+<section class="repeat-alerts-section">
+
+    <div class="section-header">
+
+        <div>
+
+            <h2>
+                Repeat Complaint Alerts
+            </h2>
+
+            <p>
+                Complaint patterns detected across shops
+                and products
+            </p>
+
+        </div>
+
+    </div>
+
+
+    {% if repeat_complaints %}
+
+        <div class="repeat-alerts-grid">
+
+            {% for complaint in repeat_complaints %}
+
+                <div class="repeat-alert-card">
+
+                    <div class="repeat-alert-top">
+
+                        <span class="alert-warning">
+                            ⚠
+                        </span>
+
+                        <span class="risk-level">
+                            {{ complaint.risk_level }}
+                        </span>
+
+                    </div>
+
+
+                    <h3>
+                        {{ complaint.shop_name }}
+                    </h3>
+
+
+                    <p class="repeat-product">
+
+                        Product:
+
+                        <strong>
+                            {{ complaint.product_name }}
+                        </strong>
+
+                    </p>
+
+
+                    <div class="complaint-count">
+
+                        <span class="count-number">
+                            {{ complaint.complaint_count }}
+                        </span>
+
+                        <span class="count-text">
+                            similar complaints
+                        </span>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        class="view-repeat-btn"
+                        onclick="viewRepeatComplaints(
+                            '{{ complaint.shop_name }}',
+                            '{{ complaint.product_name }}'
+                        )"
+                    >
+
+                        View Complaints
+
+                    </button>
+                    
+                    <button
+                        type="button"
+                        class="generate-draft-btn"
+                        onclick="generateFSSAIComplaint(
+                            '{{ complaint.shop_name }}',
+                            '{{ complaint.product_name }}'
+                        )"
+                    >
+                        Generate FSSAI Draft
+                    
+                    </button>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+    {% else %}
+
+        <div class="no-repeat-alerts">
+
+            No repeat complaint patterns detected.
+
+        </div>
+
+    {% endif %}
+
+</section>
+    
 
 
 
@@ -1192,6 +1534,10 @@
         function () {
 
 
+            /* =================================================
+               GET ELEMENTS
+            ================================================= */
+
             const searchInput =
                 document.getElementById(
                     "complaintSearch"
@@ -1223,12 +1569,15 @@
             ================================================= */
 
             let pending = 0;
+
             let investigating = 0;
+
             let resolved = 0;
 
 
             rows.forEach(
                 function (row) {
+
 
                     const statusElement =
                         row.querySelector(
@@ -1237,7 +1586,9 @@
 
 
                     if (!statusElement) {
+
                         return;
+
                     }
 
 
@@ -1278,27 +1629,60 @@
             );
 
 
-            document.getElementById(
-                "pendingCount"
-            ).textContent = pending;
+            const pendingCount =
+                document.getElementById(
+                    "pendingCount"
+                );
 
 
-            document.getElementById(
-                "investigatingCount"
-            ).textContent = investigating;
+            const investigatingCount =
+                document.getElementById(
+                    "investigatingCount"
+                );
 
 
-            document.getElementById(
-                "resolvedCount"
-            ).textContent = resolved;
+            const resolvedCount =
+                document.getElementById(
+                    "resolvedCount"
+                );
 
+
+            if (pendingCount) {
+
+                pendingCount.textContent =
+                    pending;
+
+            }
+
+
+            if (investigatingCount) {
+
+                investigatingCount.textContent =
+                    investigating;
+
+            }
+
+
+            if (resolvedCount) {
+
+                resolvedCount.textContent =
+                    resolved;
+
+            }
 
 
             /* =================================================
-               SEARCH
+               SEARCH FILTER
             ================================================= */
 
             function filterComplaints() {
+
+
+                if (!searchInput) {
+
+                    return;
+
+                }
 
 
                 const query =
@@ -1347,42 +1731,228 @@
                 );
 
 
-                visibleCount.textContent =
-                    visible;
+                if (visibleCount) {
 
-
-                if (
-                    visible === 0 &&
-                    rows.length > 0
-                ) {
-
-                    emptyState.style.display =
-                        "block";
+                    visibleCount.textContent =
+                        visible;
 
                 }
 
-                else {
 
-                    emptyState.style.display =
-                        "none";
+                if (emptyState) {
+
+                    if (
+                        visible === 0 &&
+                        rows.length > 0
+                    ) {
+
+                        emptyState.style.display =
+                            "block";
+
+                    }
+
+                    else {
+
+                        emptyState.style.display =
+                            "none";
+
+                    }
 
                 }
 
             }
 
 
-            searchInput.addEventListener(
-                "input",
-                filterComplaints
+            if (searchInput) {
+
+                searchInput.addEventListener(
+                    "input",
+                    filterComplaints
+                );
+
+            }
+
+        }
+    );
+
+
+    /* =================================================
+       VIEW REPEAT COMPLAINTS
+    ================================================= */
+
+    function viewRepeatComplaints(
+        shopName,
+        productName
+    ) {
+
+
+        const rows =
+            Array.from(
+                document.querySelectorAll(
+                    ".complaint-row"
+                )
             );
 
 
+        const visibleCount =
+            document.getElementById(
+                "visibleCount"
+            );
+
+
+        const searchInput =
+            document.getElementById(
+                "complaintSearch"
+            );
+
+
+        const emptyState =
+            document.getElementById(
+                "emptyState"
+            );
+
+
+        let visible = 0;
+
+
+        rows.forEach(
+            function (row) {
+
+
+                const searchText =
+                    (
+                        row.dataset.search ||
+                        ""
+                    )
+                    .toLowerCase();
+
+
+                const shop =
+                    shopName
+                        .toLowerCase();
+
+
+                const product =
+                    productName
+                        .toLowerCase();
+
+
+                if (
+                    searchText.includes(
+                        shop
+                    )
+                    &&
+                    searchText.includes(
+                        product
+                    )
+                ) {
+
+                    row.style.display =
+                        "";
+
+                    visible++;
+
+                }
+
+                else {
+
+                    row.style.display =
+                        "none";
+
+                }
+
+            }
+        );
+
+
+        if (visibleCount) {
+
+            visibleCount.textContent =
+                visible;
+
         }
 
-    );
+
+        if (searchInput) {
+
+            searchInput.value =
+                shopName
+                + " + "
+                + productName;
+
+        }
+
+
+        if (emptyState) {
+
+            if (visible === 0) {
+
+                emptyState.style.display =
+                    "block";
+
+            }
+
+            else {
+
+                emptyState.style.display =
+                    "none";
+
+            }
+
+        }
+
+
+        const toolbar =
+            document.querySelector(
+                ".toolbar"
+            );
+
+
+        if (toolbar) {
+
+            toolbar.scrollIntoView({
+
+                behavior:
+                    "smooth",
+
+                block:
+                    "start"
+
+            });
+
+        }
+
+    }
+
+
+    /* =================================================
+       GENERATE FSSAI COMPLAINT DRAFT
+    ================================================= */
+
+    function generateFSSAIComplaint(
+        shopName,
+        productName
+    ) {
+
+
+        const url =
+            "/admin/generate-fssai-draft"
+            + "?shop_name="
+            + encodeURIComponent(
+                shopName
+            )
+            + "&product_name="
+            + encodeURIComponent(
+                productName
+            );
+
+
+        window.location.href =
+            url;
+
+    }
 
 </script>
-
 
 </body>
 </html>

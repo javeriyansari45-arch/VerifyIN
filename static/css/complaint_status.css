@@ -1,0 +1,667 @@
+/* =========================================
+   COMPLAINT STATUS PAGE
+========================================= */
+
+/* PAGE CONTAINER */
+
+.complaint-status-page {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+    max-width: 1050px;
+}
+
+
+/* =========================================
+   REMOVE DUPLICATE BACKGROUND DECORATION
+========================================= */
+
+/*
+   The large duplicate circle is inherited from
+   the general page styles in scan.css.
+
+   This removes the right-side decoration only
+   on the Complaint Status page.
+*/
+
+body:has(.complaint-status-page) .content::after {
+    display: none !important;
+}
+
+
+/*
+   Remove page-specific pseudo elements if any
+   are added later.
+*/
+
+.complaint-status-page::before,
+.complaint-status-page::after {
+    display: none !important;
+}
+
+
+/* =========================================
+   PAGE HEADING
+========================================= */
+
+.complaint-status-page .page-heading {
+    margin-bottom: 32px;
+}
+
+
+.complaint-status-page .page-heading h1 {
+    margin: 10px 0 12px;
+
+    font-family: "Manrope", sans-serif;
+    font-size: clamp(34px, 4vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+
+    letter-spacing: -1.5px;
+
+    color: var(--text);
+}
+
+
+.complaint-status-page .page-heading p {
+    max-width: 720px;
+
+    margin: 0;
+
+    font-size: 15px;
+    line-height: 1.6;
+
+    color: var(--muted);
+}
+
+
+/* =========================================
+   COMPLAINT TRACKING CARD
+========================================= */
+
+.complaint-track-card {
+    width: 100%;
+    max-width: 850px;
+
+    padding: 32px;
+
+    box-sizing: border-box;
+
+    background: #ffffff;
+
+    border: 1px solid var(--border);
+
+    border-radius: 20px;
+
+    box-shadow:
+        0 12px 35px rgba(25, 35, 60, 0.06);
+}
+
+
+/* =========================================
+   CARD HEADER
+========================================= */
+
+.track-card-header {
+    display: flex;
+    align-items: center;
+
+    gap: 16px;
+
+    padding-bottom: 24px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+
+.track-icon {
+    width: 54px;
+    height: 54px;
+
+    min-width: 54px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 15px;
+
+    background: rgba(38, 63, 115, 0.08);
+
+    color: #263f75;
+}
+
+
+.track-icon .material-symbols-outlined {
+    font-size: 25px;
+}
+
+
+.track-card-header h2 {
+    margin: 0 0 5px;
+
+    font-family: "Manrope", sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+
+    color: #202c48;
+}
+
+
+.track-card-header p {
+    margin: 0;
+
+    font-size: 14px;
+    line-height: 1.5;
+
+    color: #6b7280;
+}
+
+
+/* =========================================
+   COMPLAINT FORM
+========================================= */
+
+.complaint-track-form {
+    width: 100%;
+
+    margin-top: 26px;
+}
+
+
+.complaint-track-form label {
+    display: block;
+
+    margin-bottom: 10px;
+
+    font-family: "DM Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+
+    color: #26324a;
+}
+
+
+/* INPUT + BUTTON */
+
+.complaint-input-row {
+    width: 100%;
+
+    display: flex;
+    align-items: stretch;
+
+    gap: 14px;
+}
+
+
+.complaint-input-box {
+    position: relative;
+
+    flex: 1;
+
+    min-width: 0;
+}
+
+
+/* INPUT ICON */
+
+.complaint-input-box > .material-symbols-outlined {
+    position: absolute;
+
+    top: 50%;
+    left: 18px;
+
+    transform: translateY(-50%);
+
+    font-size: 20px;
+
+    color: #718096;
+
+    pointer-events: none;
+}
+
+
+/* INPUT */
+
+.complaint-input-box input {
+    display: block;
+
+    width: 100%;
+    height: 54px;
+
+    padding: 0 18px 0 50px;
+
+    box-sizing: border-box;
+
+    border: 1px solid #d8dde7;
+
+    border-radius: 12px;
+
+    background: #fafbfc;
+
+    font-family: "DM Sans", sans-serif;
+    font-size: 14px;
+
+    color: #202c48;
+
+    outline: none;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+.complaint-input-box input::placeholder {
+    color: #8b94a3;
+}
+
+
+.complaint-input-box input:hover {
+    border-color: #bfc7d5;
+}
+
+
+.complaint-input-box input:focus {
+    border-color: #314a85;
+
+    background: #ffffff;
+
+    box-shadow:
+        0 0 0 4px rgba(49, 74, 133, 0.10);
+}
+
+
+/* =========================================
+   CHECK STATUS BUTTON
+========================================= */
+
+.complaint-status-btn {
+    height: 54px;
+
+    min-width: 190px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+
+    padding: 0 24px;
+
+    border: none;
+
+    border-radius: 12px;
+
+    background: #263f75;
+
+    color: #ffffff;
+
+    font-family: "DM Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+
+    appearance: none;
+
+    box-shadow:
+        0 6px 14px rgba(38, 63, 117, 0.14);
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+.complaint-status-btn:hover {
+    background: #1e315e;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 10px 22px rgba(38, 63, 117, 0.22);
+}
+
+
+.complaint-status-btn:active {
+    transform: translateY(0);
+}
+
+
+.complaint-status-btn .material-symbols-outlined {
+    font-size: 18px;
+}
+
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.complaint-error {
+    width: 100%;
+    max-width: 850px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    margin-bottom: 20px;
+
+    padding: 14px 16px;
+
+    box-sizing: border-box;
+
+    background: #fff4f4;
+
+    border: 1px solid #f1caca;
+
+    border-radius: 12px;
+
+    color: #b42318;
+
+    font-size: 13px;
+}
+
+
+.complaint-error .material-symbols-outlined {
+    font-size: 20px;
+}
+
+
+/* =========================================
+   RESULT CARD
+========================================= */
+
+.complaint-result-card {
+    width: 100%;
+    max-width: 850px;
+
+    margin-top: 24px;
+
+    padding: 30px;
+
+    box-sizing: border-box;
+
+    background: #ffffff;
+
+    border: 1px solid var(--border);
+
+    border-radius: 20px;
+
+    box-shadow:
+        0 12px 35px rgba(25, 35, 60, 0.06);
+}
+
+
+/* RESULT HEADER */
+
+.complaint-result-header {
+    display: flex;
+    align-items: center;
+
+    gap: 16px;
+
+    padding-bottom: 24px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+
+.result-main-icon {
+    width: 54px;
+    height: 54px;
+
+    min-width: 54px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 15px;
+
+    background: rgba(38, 63, 115, 0.08);
+
+    color: #263f75;
+}
+
+
+.result-main-icon .material-symbols-outlined {
+    font-size: 25px;
+}
+
+
+.complaint-result-title {
+    flex: 1;
+
+    min-width: 0;
+}
+
+
+.complaint-result-title h2 {
+    margin: 5px 0;
+
+    font-family: "Manrope", sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+
+    color: #202c48;
+}
+
+
+.complaint-result-title p {
+    margin: 0;
+
+    font-size: 12px;
+
+    color: #6b7280;
+}
+
+
+/* =========================================
+   STATUS TAG
+========================================= */
+
+.complaint-status-tag {
+    padding: 8px 14px;
+
+    border-radius: 20px;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+
+.complaint-status-tag.resolved {
+    color: #177245;
+
+    background: #eaf8f0;
+}
+
+
+.complaint-status-tag.escalated {
+    color: #b42318;
+
+    background: #fff0ef;
+}
+
+
+.complaint-status-tag.pending {
+    color: #a56000;
+
+    background: #fff6df;
+}
+
+
+/* =========================================
+   COMPLAINT DETAILS
+========================================= */
+
+.complaint-details-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 14px;
+
+    margin-top: 24px;
+}
+
+
+.complaint-detail-box {
+    display: flex;
+    align-items: center;
+
+    gap: 14px;
+
+    min-height: 84px;
+
+    padding: 16px;
+
+    box-sizing: border-box;
+
+    background: #fafbfc;
+
+    border: 1px solid #e6e9ef;
+
+    border-radius: 14px;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+.complaint-detail-box:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 8px 18px rgba(25, 35, 60, 0.05);
+}
+
+
+.complaint-detail-box > .material-symbols-outlined {
+    width: 40px;
+    height: 40px;
+
+    min-width: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 11px;
+
+    background: rgba(38, 63, 115, 0.08);
+
+    color: #263f75;
+
+    font-size: 20px;
+}
+
+
+.complaint-detail-box small {
+    display: block;
+
+    margin-bottom: 5px;
+
+    font-size: 11px;
+
+    color: #7a8497;
+}
+
+
+.complaint-detail-box strong {
+    display: block;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    color: #26324a;
+
+    word-break: break-word;
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 700px) {
+
+    .complaint-status-page .page-heading h1 {
+        font-size: 36px;
+    }
+
+
+    .complaint-track-card,
+    .complaint-result-card {
+        padding: 22px;
+
+        border-radius: 18px;
+    }
+
+
+    .complaint-input-row {
+        flex-direction: column;
+    }
+
+
+    .complaint-status-btn {
+        width: 100%;
+
+        min-width: 0;
+    }
+
+
+    .complaint-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+
+    .complaint-result-header {
+        flex-wrap: wrap;
+    }
+
+
+    .complaint-status-tag {
+        margin-left: 70px;
+    }
+
+}
+
+
+@media (max-width: 480px) {
+
+    .track-card-header {
+        align-items: flex-start;
+    }
+
+
+    .track-icon {
+        width: 48px;
+        height: 48px;
+
+        min-width: 48px;
+    }
+
+
+    .track-card-header h2 {
+        font-size: 19px;
+    }
+
+
+    .complaint-status-page .page-heading h1 {
+        font-size: 32px;
+    }
+
+}

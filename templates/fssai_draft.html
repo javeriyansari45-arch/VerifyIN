@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>FSSAI Complaint Draft | VerifyIN</title>
+
+
+    <!-- GOOGLE FONTS -->
+
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+
+    <!-- MATERIAL SYMBOLS -->
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+        rel="stylesheet"
+    >
+
+
+    <!-- SHARED SCAN PAGE CSS -->
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/scan.css') }}"
+    >
+
+
+    <!-- FSSAI PAGE CSS -->
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/fssai_draft.css') }}"
+    >
+    
+
+</head>
+
+
+<body>
+
+
+<div class="app">
+
+
+    <!-- =====================================================
+         SIDEBAR
+    ====================================================== -->
+
+    <aside
+        class="sidebar"
+        id="sidebar"
+    >
+
+
+        <!-- SIDEBAR HEADER -->
+
+        <div class="sidebar-header">
+
+
+            <!-- VERIFYIN BRAND -->
+
+            <a
+                href="{{ url_for('home') }}"
+                class="sidebar-brand-link"
+            >
+
+
+                <div class="sidebar-brand">
+
+
+                    <!-- LOGO ICON -->
+
+                    <div class="brand-icon">
+
+                        <span class="material-symbols-outlined">
+                            verified_user
+                        </span>
+
+                    </div>
+
+
+                    <!-- BRAND TEXT -->
+
+                    <div class="brand-text">
+
+
+                        <div class="brand-name">
+
+                            Verify<span>IN</span>
+
+                        </div>
+
+
+                        <div class="brand-tagline">
+
+                            FOOD SAFETY. PEOPLE FIRST.
+
+                        </div>
+
+
+                    </div>
+
+
+                </div>
+
+
+            </a>
+
+
+            <!-- MOBILE CLOSE BUTTON -->
+
+            <button
+                type="button"
+                class="sidebar-close"
+                id="sidebarClose"
+                aria-label="Close menu"
+            >
+
+                <span class="material-symbols-outlined">
+                    close
+                </span>
+
+            </button>
+
+
+        </div>
+
+
+        <!-- NAVIGATION -->
+
+        <nav class="sidebar-nav">
+
+
+            <a
+                href="/admin"
+                class="nav-item"
+            >
+
+                <span class="material-symbols-outlined">
+                    dashboard
+                </span>
+
+                <span>
+                    Dashboard
+                </span>
+
+            </a>
+
+
+            <a
+                href="/admin"
+                class="nav-item"
+            >
+
+                <span class="material-symbols-outlined">
+                    report
+                </span>
+
+                <span>
+                    Complaints
+                </span>
+
+            </a>
+
+
+            <a
+                href="{{ url_for('home') }}"
+                class="nav-item"
+            >
+
+                <span class="material-symbols-outlined">
+                    qr_code_scanner
+                </span>
+
+                <span>
+                    Product Scanner
+                </span>
+
+            </a>
+
+
+            <a
+                href="/admin"
+                class="nav-item active"
+            >
+
+                <span class="material-symbols-outlined">
+                    description
+                </span>
+
+                <span>
+                    FSSAI Drafts
+                </span>
+
+            </a>
+
+
+        </nav>
+
+
+        <!-- SIDEBAR FOOTER -->
+
+        <div class="sidebar-bottom">
+
+
+            <a
+                href="/admin"
+                class="nav-item"
+            >
+
+                <span class="material-symbols-outlined">
+                    arrow_back
+                </span>
+
+                <span>
+                    Back to Admin
+                </span>
+
+            </a>
+
+
+        </div>
+
+
+    </aside>
+
+
+
+    <!-- =====================================================
+         MAIN PAGE
+    ====================================================== -->
+
+    <main class="main">
+
+
+        <!-- TOP BAR -->
+
+        <header class="topbar">
+
+
+            <div class="topbar-left">
+
+
+                <button
+                    type="button"
+                    class="menu-button"
+                    id="menuButton"
+                    aria-label="Open menu"
+                >
+
+                    <span class="material-symbols-outlined">
+                        menu
+                    </span>
+
+                </button>
+
+
+                <div class="breadcrumb">
+
+
+                    <span>
+                        Admin
+                    </span>
+
+
+                    <span class="material-symbols-outlined">
+                        chevron_right
+                    </span>
+
+
+                    <strong>
+                        FSSAI Complaint Draft
+                    </strong>
+
+
+                </div>
+
+
+            </div>
+
+
+            <div class="topbar-right">
+
+
+                <div class="admin-badge">
+
+
+                    <span class="material-symbols-outlined">
+                        admin_panel_settings
+                    </span>
+
+
+                    Admin Panel
+
+
+                </div>
+
+
+            </div>
+
+
+        </header>
+
+
+
+        <!-- PAGE CONTENT -->
+
+        <div class="content">
+
+
+            <div class="fssai-content">
+
+
+                <!-- =============================================
+                     PAGE HEADING
+                ============================================== -->
+
+                <section class="fssai-heading">
+
+
+                    <div>
+
+
+                        <p class="page-kicker">
+
+                            COMPLAINT AGGREGATION
+
+                        </p>
+
+
+                        <h1>
+
+                            FSSAI Complaint Draft
+
+                        </h1>
+
+
+                        <p>
+
+                            This report aggregates
+                            {{ complaint_count }}
+                            matching complaint{{ "s" if complaint_count != 1 else "" }}
+                            related to the same shop and product.
+
+                        </p>
+
+
+                    </div>
+
+
+                    <div class="fssai-heading-icon">
+
+
+                        <span class="material-symbols-outlined">
+                            description
+                        </span>
+
+
+                    </div>
+
+
+                </section>
+
+
+
+                <!-- =============================================
+                     SUMMARY CARDS
+                ============================================== -->
+
+                <section class="fssai-summary-grid">
+
+
+                    <!-- SHOP -->
+
+                    <div class="summary-card">
+
+
+                        <div class="summary-card-icon">
+
+
+                            <span class="material-symbols-outlined">
+                                store
+                            </span>
+
+
+                        </div>
+
+
+                        <span class="summary-label">
+
+                            Reported Shop
+
+                        </span>
+
+
+                        <strong class="summary-value">
+
+                            {{ shop_name }}
+
+                        </strong>
+
+
+                    </div>
+
+
+
+                    <!-- PRODUCT -->
+
+                    <div class="summary-card">
+
+
+                        <div class="summary-card-icon">
+
+
+                            <span class="material-symbols-outlined">
+                                inventory_2
+                            </span>
+
+
+                        </div>
+
+
+                        <span class="summary-label">
+
+                            Reported Product
+
+                        </span>
+
+
+                        <strong class="summary-value">
+
+                            {{ product_name }}
+
+                        </strong>
+
+
+                    </div>
+
+
+
+                    <!-- RISK -->
+
+                    <div class="summary-card">
+
+
+                        <div class="summary-card-icon">
+
+
+                            <span class="material-symbols-outlined">
+                                warning
+                            </span>
+
+
+                        </div>
+
+
+                        <span class="summary-label">
+
+                            Risk Assessment
+
+                        </span>
+
+
+                        <strong class="summary-value">
+
+                            {{ complaint_count }}
+                            Complaint{{ "s" if complaint_count != 1 else "" }}
+
+                        </strong>
+
+
+                        {% set risk_class = "low" %}
+
+                        {% if risk_level == "Medium Risk" %}
+                            {% set risk_class = "medium" %}
+                        {% elif risk_level == "High Risk" %}
+                            {% set risk_class = "high" %}
+                        {% elif risk_level == "Critical Risk" %}
+                            {% set risk_class = "critical" %}
+                        {% endif %}
+
+
+                        <span class="risk-pill {{ risk_class }}">
+
+                            {{ risk_level }}
+
+                        </span>
+
+
+                    </div>
+
+
+                </section>
+
+
+
+                <!-- =============================================
+                     FSSAI DRAFT CARD
+                ============================================== -->
+
+                <section class="fssai-draft-card">
+
+
+                    <!-- CARD HEADER -->
+
+                    <div class="draft-header">
+
+
+                        <div class="draft-header-left">
+
+
+                            <div class="draft-icon">
+
+
+                                <span class="material-symbols-outlined">
+                                    description
+                                </span>
+
+
+                            </div>
+
+
+                            <div>
+
+
+                                <h2>
+
+                                    Official Complaint Draft
+
+                                </h2>
+
+
+                                <p>
+
+                                    Aggregated complaint report prepared by VerifyIN
+
+                                </p>
+
+
+                            </div>
+
+
+                        </div>
+
+
+                        <div class="draft-ready">
+
+
+                            <span class="material-symbols-outlined">
+                                check_circle
+                            </span>
+
+
+                            Draft Ready
+
+
+                        </div>
+
+
+                    </div>
+
+
+
+                    <!-- OFFICIAL LETTER -->
+
+                    <article
+                        class="official-draft"
+                        id="complaintContent"
+                    >
+
+
+                        <p class="draft-date">
+
+
+                            <strong>
+
+                                Date:
+
+                            </strong>
+
+
+                            <span id="currentDate">
+
+                                --
+
+                            </span>
+
+
+                        </p>
+
+
+
+                        <p>
+
+
+                            <strong>
+
+                                To,
+
+                            </strong>
+
+
+                            <br>
+
+
+                            The Designated Officer / Food Safety Officer
+
+
+                            <br>
+
+
+                            Food Safety and Standards Authority of India
+
+
+                            <br>
+
+
+                            FSSAI
+
+
+                        </p>
+
+
+
+                        <!-- SUBJECT -->
+
+                        <div class="draft-subject">
+
+
+                            <strong>
+
+                                Subject:
+
+                            </strong>
+
+
+                            Request for investigation regarding multiple consumer
+                            complaints concerning
+
+
+                            <strong>
+
+                                {{ product_name }}
+
+                            </strong>
+
+
+                            reported at
+
+
+                            <strong>
+
+                                {{ shop_name }}
+
+                            </strong>
+
+
+                        </div>
+
+
+
+                        <p>
+
+                            Respected Sir/Madam,
+
+                        </p>
+
+
+
+                        <p>
+
+                            This complaint draft has been prepared based on
+                            multiple consumer complaints recorded through the
+                            VerifyIN platform. The complaints relate to the
+                            same reported shop and product.
+
+                        </p>
+
+
+
+                        <p>
+
+                            A total of
+
+
+                            <strong>
+
+                                {{ complaint_count }}
+
+                            </strong>
+
+
+                            complaint{{ "s" if complaint_count != 1 else "" }}
+                            have been recorded concerning
+
+
+                            <strong>
+
+                                {{ product_name }}
+
+                            </strong>
+
+
+                            at
+
+
+                            <strong>
+
+                                {{ shop_name }}
+
+                            </strong>.
+
+
+                        </p>
+
+
+
+                        <!-- AGGREGATED DETAILS -->
+
+                        <div class="complaint-details-box">
+
+
+                            <h3>
+
+                                Aggregated Complaint Details
+
+                            </h3>
+
+
+                            <div class="complaint-details-grid">
+
+
+                                <div class="complaint-detail-row">
+
+
+                                    <span>
+
+                                        Reported Shop
+
+                                    </span>
+
+
+                                    <strong>
+
+                                        {{ shop_name }}
+
+                                    </strong>
+
+
+                                </div>
+
+
+
+                                <div class="complaint-detail-row">
+
+
+                                    <span>
+
+                                        Reported Product
+
+                                    </span>
+
+
+                                    <strong>
+
+                                        {{ product_name }}
+
+                                    </strong>
+
+
+                                </div>
+
+
+
+                                <div class="complaint-detail-row">
+
+
+                                    <span>
+
+                                        Total Matching Complaints
+
+                                    </span>
+
+
+                                    <strong>
+
+                                        {{ complaint_count }}
+
+                                    </strong>
+
+
+                                </div>
+
+
+
+                                <div class="complaint-detail-row">
+
+
+                                    <span>
+
+                                        Risk Level
+
+                                    </span>
+
+
+                                    <strong>
+
+                                        {{ risk_level }}
+
+                                    </strong>
+
+
+                                </div>
+
+
+
+                                <div class="complaint-detail-row full-row">
+
+
+                                    <span>
+
+                                        Complaint References
+
+                                    </span>
+
+
+                                    <strong>
+
+                                        {% if complaint_ids %}
+
+                                            {{ complaint_ids | join(", ") }}
+
+                                        {% else %}
+
+                                            No matching references found
+
+                                        {% endif %}
+
+                                    </strong>
+
+
+                                </div>
+
+
+                            </div>
+
+
+                        </div>
+
+
+
+                        <!-- INVESTIGATION REQUEST -->
+
+                        <h3 class="draft-section-title">
+
+                            Request for Investigation
+
+                        </h3>
+
+
+
+                        <p>
+
+                            Considering the number of matching complaints associated
+                            with the reported shop and product, we request the
+                            concerned food safety authority to review the available
+                            complaint records and investigate whether any violation
+                            of applicable food safety standards has occurred.
+
+                        </p>
+
+
+
+                        <p>
+
+                            The available records include complaint references,
+                            reported locations, expiry information, submission
+                            dates and uploaded photographic evidence where available.
+
+                        </p>
+
+
+
+                        <!-- EVIDENCE -->
+
+                        <section class="evidence-section">
+
+
+                            <div class="evidence-heading">
+
+
+                                <span class="material-symbols-outlined">
+                                    folder_open
+                                </span>
+
+
+                                <h3>
+
+                                    Supporting Complaint Records
+
+                                </h3>
+
+
+                            </div>
+
+
+                            {% if complaints %}
+
+
+                                <div class="evidence-table-wrapper">
+
+
+                                    <table class="evidence-table">
+
+
+                                        <thead>
+
+
+                                            <tr>
+
+
+                                                <th>
+
+                                                    Complaint ID
+
+                                                </th>
+
+
+                                                <th>
+
+                                                    Location
+
+                                                </th>
+
+
+                                                <th>
+
+                                                    Expiry Date
+
+                                                </th>
+
+
+                                                <th>
+
+                                                    Reported On
+
+                                                </th>
+
+
+                                                <th>
+
+                                                    Evidence
+
+                                                </th>
+
+
+                                            </tr>
+
+
+                                        </thead>
+
+
+                                        <tbody>
+
+
+                                            {% for complaint in complaints %}
+
+
+                                                <tr>
+
+
+                                                    <td>
+
+
+                                                        <strong class="evidence-id">
+
+                                                            {{ complaint.complaint_id }}
+
+                                                        </strong>
+
+
+                                                    </td>
+
+
+                                                    <td>
+
+                                                        {{ complaint.location or "Not provided" }}
+
+                                                    </td>
+
+
+                                                    <td>
+
+                                                        {{ complaint.expiry_date or "Not provided" }}
+
+                                                    </td>
+
+
+                                                    <td>
+
+
+                                                        {% if complaint.created_at %}
+
+                                                            {{ complaint.created_at }}
+
+                                                        {% else %}
+
+                                                            Not available
+
+                                                        {% endif %}
+
+
+                                                    </td>
+
+
+                                                    <td>
+
+
+                                                        {% if complaint.photo_url %}
+
+
+                                                            <a
+                                                                href="{{ complaint.photo_url }}"
+                                                                target="_blank"
+                                                                rel="noopener"
+                                                                class="photo-link"
+                                                                title="View uploaded evidence"
+                                                            >
+
+
+                                                                <span class="material-symbols-outlined">
+                                                                    image
+                                                                </span>
+
+
+                                                            </a>
+
+
+                                                        {% else %}
+
+                                                            No photo
+
+                                                        {% endif %}
+
+
+                                                    </td>
+
+
+                                                </tr>
+
+
+                                            {% endfor %}
+
+
+                                        </tbody>
+
+
+                                    </table>
+
+
+                                </div>
+
+
+                            {% else %}
+
+
+                                <div class="empty-evidence">
+
+
+                                    <span class="material-symbols-outlined">
+                                        info
+                                    </span>
+
+
+                                    No matching complaint records were found.
+
+                                </div>
+
+
+                            {% endif %}
+
+
+                        </section>
+
+
+
+                        <!-- CLOSING -->
+
+                        <p class="draft-closing">
+
+                            We request the concerned authority to review the
+                            available information and supporting evidence and
+                            take appropriate action if a violation of food safety
+                            standards is established.
+
+                        </p>
+
+
+
+                        <p>
+
+                            This document is an aggregated summary generated
+                            from complaints recorded through VerifyIN. It should
+                            be reviewed by the appropriate authority before any
+                            regulatory action is taken.
+
+                        </p>
+
+
+
+                        <p class="signature">
+
+
+                            Yours faithfully,
+
+
+                            <br><br>
+
+
+                            <strong>
+
+                                VerifyIN Complaint Monitoring System
+
+                            </strong>
+
+
+                            <br>
+
+
+                            Automated Aggregated Complaint Report
+
+
+                        </p>
+
+
+                    </article>
+
+
+
+                    <!-- ACTIONS -->
+
+                    <div class="draft-actions">
+
+
+                        <div class="draft-actions-left">
+
+
+                            <button
+                                type="button"
+                                class="fssai-button secondary"
+                                id="copyButton"
+                            >
+
+
+                                <span class="material-symbols-outlined">
+                                    content_copy
+                                </span>
+
+
+                                Copy Draft
+
+
+                            </button>
+
+
+
+                            <button
+                                type="button"
+                                class="fssai-button secondary"
+                                id="printButton"
+                            >
+
+
+                                <span class="material-symbols-outlined">
+                                    print
+                                </span>
+
+
+                                Print Draft
+
+
+                            </button>
+
+
+                        </div>
+
+
+                        <div class="draft-actions-right">
+
+
+                            <button
+                                type="button"
+                                class="fssai-button primary"
+                                id="downloadButton"
+                            >
+
+
+                                <span class="material-symbols-outlined">
+                                    download
+                                </span>
+
+
+                                Download Report
+
+
+                            </button>
+
+
+                        </div>
+
+
+                    </div>
+
+
+                </section>
+
+
+
+                <!-- INFORMATION CARD -->
+
+                <section class="fssai-info-card">
+
+
+                    <div class="fssai-info-icon">
+
+
+                        <span class="material-symbols-outlined">
+                            info
+                        </span>
+
+
+                    </div>
+
+
+                    <div>
+
+
+                        <h3>
+
+                            Administrative Review Required
+
+                        </h3>
+
+
+                        <p>
+
+                            This draft groups matching complaints using the selected
+                            shop name and product name. VerifyIN should not
+                            automatically submit this document to FSSAI. An
+                            authorized administrator should review the complaints
+                            and supporting evidence before submission.
+
+                        </p>
+
+
+                    </div>
+
+
+                </section>
+
+
+
+                <!-- BACK BUTTON -->
+
+                <div class="fssai-back-action">
+
+
+                    <a
+                        href="/admin"
+                        class="fssai-button primary"
+                    >
+
+
+                        <span class="material-symbols-outlined">
+                            arrow_back
+                        </span>
+
+
+                        Back to Admin Dashboard
+
+
+                    </a>
+
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+    </main>
+
+
+</div>
+
+
+
+<!-- MOBILE SIDEBAR OVERLAY -->
+
+<div
+    class="sidebar-overlay"
+    id="sidebarOverlay"
+></div>
+
+
+
+<!-- TOAST -->
+
+<div
+    class="toast"
+    id="toast"
+>
+
+    <span id="toastMessage">
+
+        Copied successfully
+
+    </span>
+
+</div>
+
+
+
+<!-- JAVASCRIPT -->
+
+<script
+    src="{{ url_for('static', filename='js/fssai_draft.js') }}"
+></script>
+
+
+</body>
+
+</html>
