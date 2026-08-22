@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VerifyIN - Community Safety Map</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/scan.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/report.css') }}">
+</head>
+
+<body class="reports-page">
+    <div class="doodle-layer" aria-hidden="true">
+        <span class="doodle doodle-1">✦</span>
+        <span class="doodle doodle-2">⌁</span>
+        <span class="doodle doodle-3">✿</span>
+        <span class="doodle doodle-4">◌</span>
+        <span class="doodle doodle-5">♡</span>
+        <span class="doodle doodle-6">✧</span>
+    </div>
+
+    <div class="app">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="brand-logo"><span class="material-symbols-outlined">verified_user</span></div>
+                <div class="brand-text">
+                    <div class="brand-name">Verify<span>IN</span></div>
+                    <div class="brand-tagline">Food Safety, Everyone's Right</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('home') }}" class="nav-item"><span class="material-symbols-outlined">home</span><span>Home</span></a>
+                <a href="{{ url_for('scan') }}" class="nav-item"><span class="material-symbols-outlined">qr_code_scanner</span><span>Scan Product</span></a>
+                <a href="{{ url_for('ingredient_check') }}" class="nav-item"><span class="material-symbols-outlined">biotech</span><span>Ingredient Check</span></a>
+                <a href="{{ url_for('complaint') }}" class="nav-item"><span class="material-symbols-outlined">report_problem</span><span>Complaints</span></a>
+                <a href="{{ url_for('reports') }}" class="nav-item active"><span class="material-symbols-outlined">map</span><span>Safety Map</span></a>
+            </nav>
+
+            <div class="sidebar-info">
+                <h3>Community alerts</h3>
+                <p>See locality-level patterns from reviewed food-safety reports.</p>
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <button class="mobile-menu" id="mobileMenuBtn" type="button" aria-label="Open menu"><span class="material-symbols-outlined">menu</span></button>
+                <div class="search-box"><span class="material-symbols-outlined">search</span><input type="text" id="globalSearch" placeholder="Search locations and complaint IDs..."></div>
+                <div class="top-actions"><a href="{{ url_for('complaint') }}" class="report-complaint-link"><span class="material-symbols-outlined">add</span>File a complaint</a></div>
+            </header>
+
+            <div class="content">
+                <div class="reports-content">
+                    <div class="breadcrumb"><a href="{{ url_for('home') }}">Home</a><span class="material-symbols-outlined">chevron_right</span><strong>Community Safety Map</strong></div>
+
+                    <div class="page-heading">
+                        <div>
+                            <span class="section-eyebrow">COMMUNITY FOOD SAFETY</span>
+                            <h1>Safety Alerts Map</h1>
+                            <p>Explore locality-level alert patterns based on reviewed reports. Report volume is not a finding of wrongdoing or an official safety determination.</p>
+                        </div>
+                        <div class="reviewed-chip"><span class="material-symbols-outlined">verified</span>Reviewed reports only</div>
+                    </div>
+
+                    <div class="privacy-notice"><span class="material-symbols-outlined">privacy_tip</span><p>For privacy and fairness, this map never displays complainant details, complaint descriptions, photos, or exact shop addresses.</p></div>
+
+                    <section class="map-card card">
+                        <div class="map-card-header">
+                            <div class="map-title-group">
+                                <div class="section-icon map-section-icon"><span class="material-symbols-outlined">public</span></div>
+                                <div><h2>Reviewed reports by locality</h2><p>Click an alert area to see its report volume and latest reviewed report date.</p></div>
+                            </div>
+                            <div class="map-count">{{ safety_alerts|length }} mapped localities</div>
+                        </div>
+
+                        {% if safety_alerts %}
+                        <div id="safetyMap" aria-label="Community food-safety alerts map"></div>
+                        {% else %}
+                        <div class="empty-map">
+                            <div><div class="empty-map-icon"><span class="material-symbols-outlined">map</span></div><h3>No mapped alerts yet</h3><p>Alerts appear after an administrator reviews a complaint and its locality has coordinates.</p></div>
+                        </div>
+                        {% endif %}
+
+                        <div class="map-footer">
+                            <div class="legend">
+                                <span class="legend-item"><i class="legend-dot monitor"></i>Monitor: 1–2 reports</span>
+                                <span class="legend-item"><i class="legend-dot multiple"></i>Multiple reports: 3–5</span>
+                                <span class="legend-item"><i class="legend-dot high"></i>High report volume: 6+ reports</span>
+                            </div>
+                            <span class="map-disclaimer">Map data is refreshed as reports are reviewed.</span>
+                        </div>
+                    </section>
+
+                    <section class="history-card card">
+                        <div class="history-card-header">
+                            <div class="map-title-group">
+                                <div class="section-icon history-section-icon"><span class="material-symbols-outlined">history</span></div>
+                                <div><h2>Recent complaint submissions</h2><p>A private summary of recently submitted complaint records.</p></div>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table id="complaintHistoryTable">
+                                <thead><tr><th>Complaint ID</th><th>Shop</th><th>Product</th></tr></thead>
+                                <tbody>
+                                    {% for complaint in complaint_history %}
+                                    <tr><td><span class="complaint-id">{{ complaint.complaint_id }}</span></td><td>{{ complaint.shop_name or 'Not specified' }}</td><td>{{ complaint.product_name or 'Not specified' }}</td></tr>
+                                    {% else %}
+                                    <tr><td colspan="3" class="empty-row">No complaints have been submitted yet.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    {% if safety_alerts %}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        const alerts = {{ safety_alerts | tojson }};
+        const map = L.map("safetyMap").setView([20.5937, 78.9629], 5);
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
+
+        function escapeHtml(value) {
+            return String(value).replace(/[&<>'"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[character]));
+        }
+
+        const bounds = [];
+        alerts.forEach(alert => {
+            // A compact locality-level alert area. Report count changes the
+            // popup and colour, not the geographical size of the alert.
+            const radius = 850;
+            const circle = L.circle([alert.latitude, alert.longitude], { color: alert.alert_color, fillColor: alert.alert_color, fillOpacity: 0.30, radius, weight: 2 }).addTo(map);
+            circle.bindPopup(`<strong>${escapeHtml(alert.location)}</strong><br>${alert.report_count} reviewed report${alert.report_count === 1 ? "" : "s"}<br>${escapeHtml(alert.alert_level)}<br><small>Latest report: ${escapeHtml(alert.latest_report_at)}</small>`);
+            bounds.push([alert.latitude, alert.longitude]);
+        });
+
+        if (bounds.length === 1) map.setView(bounds[0], 13);
+        else if (bounds.length > 1) map.fitBounds(bounds, { padding: [40, 40] });
+    </script>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/scan.js') }}"></script>
+</body>
+</html>

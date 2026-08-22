@@ -1,0 +1,118 @@
+/* =========================================================
+   VERIFYIN COMMUNITY SAFETY MAP
+   Uses the shared visual system from scan.css
+========================================================= */
+
+.reports-content { position: relative; z-index: 2; }
+
+.report-complaint-link {
+    min-height: 42px; display: inline-flex; align-items: center; gap: 7px; padding: 0 14px;
+    color: #fff; background: var(--primary); border-radius: 11px; box-shadow: 0 7px 18px rgba(17,29,72,.16);
+    font-family: "DM Sans", sans-serif; font-size: 12px; font-weight: 700; text-decoration: none;
+    transition: transform .25s ease, background .25s ease;
+}
+.report-complaint-link:hover { background: var(--primary-light); transform: translateY(-2px); }
+.report-complaint-link .material-symbols-outlined { font-size: 18px; }
+
+.reviewed-chip {
+    display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px;
+    color: var(--green); background: var(--green-soft); border: 1px solid rgba(63,118,88,.15); border-radius: 11px;
+    font-family: "DM Sans", sans-serif; font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+.reviewed-chip .material-symbols-outlined { font-size: 17px; }
+
+.privacy-notice {
+    display: flex; align-items: flex-start; gap: 11px; margin-bottom: 22px; padding: 14px 16px;
+    color: #715624; background: var(--yellow-soft); border: 1px solid rgba(168,121,53,.20); border-radius: 14px;
+}
+.privacy-notice .material-symbols-outlined { flex: 0 0 auto; color: var(--yellow); font-size: 20px; }
+.privacy-notice p { margin: 0; font-family: "DM Sans", sans-serif; font-size: 12px; line-height: 1.6; }
+
+.map-card, .history-card { position: relative; z-index: 2; overflow: hidden; }
+.map-card::before {
+    content: ""; position: absolute; top: -80px; right: -80px; width: 180px; height: 180px;
+    pointer-events: none; background: rgba(175,194,210,.24); border-radius: 50%;
+}
+
+.map-card-header, .history-card-header {
+    position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    padding: 24px 26px; border-bottom: 1px solid #ebe7de;
+}
+.map-title-group { display: flex; align-items: center; gap: 13px; }
+.section-icon {
+    width: 43px; height: 43px; flex: 0 0 43px; display: grid; place-items: center; border-radius: 13px;
+}
+.section-icon .material-symbols-outlined { font-size: 21px; }
+.map-section-icon { color: var(--secondary); background: var(--purple-soft); }
+.history-section-icon { color: #526c8c; background: var(--blue-soft); }
+
+.map-card h2, .history-card h2 {
+    color: var(--primary); font-family: "Manrope", sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -.4px;
+}
+.map-card-header p, .history-card-header p {
+    margin-top: 4px; color: var(--text-soft); font-family: "DM Sans", sans-serif; font-size: 12px; line-height: 1.5;
+}
+.map-count {
+    padding: 7px 10px; color: var(--secondary); background: var(--purple-soft); border-radius: 9px;
+    font-family: "DM Sans", sans-serif; font-size: 10px; font-weight: 800; white-space: nowrap;
+}
+
+#safetyMap { position: relative; z-index: 1; height: 520px; background: var(--surface-soft); }
+.leaflet-container { font-family: "DM Sans", sans-serif; }
+.leaflet-popup-content-wrapper { border: 1px solid var(--border); border-radius: 13px; box-shadow: var(--shadow-card); }
+.leaflet-popup-content { min-width: 170px; color: var(--text); font-size: 12px; line-height: 1.6; }
+.leaflet-popup-content strong { color: var(--primary); font-family: "Manrope", sans-serif; font-size: 13px; }
+
+.empty-map {
+    min-height: 400px; padding: 42px 26px; display: grid; place-items: center; text-align: center;
+    background: radial-gradient(circle at 80% 18%, rgba(175,194,210,.28), transparent 26%), var(--surface-soft);
+}
+.empty-map > div { max-width: 350px; }
+.empty-map-icon {
+    width: 58px; height: 58px; display: grid; place-items: center; margin: 0 auto 13px;
+    color: var(--secondary); background: var(--purple-soft); border-radius: 17px;
+}
+.empty-map-icon .material-symbols-outlined { font-size: 28px; }
+.empty-map h3 { color: var(--primary); font-family: "Manrope", sans-serif; font-size: 17px; font-weight: 800; }
+.empty-map p { margin: 7px 0 0; color: var(--text-soft); font-family: "DM Sans", sans-serif; font-size: 12px; line-height: 1.6; }
+
+.map-footer {
+    position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 16px 26px; background: #fffefa; border-top: 1px solid #ebe7de;
+}
+.legend { display: flex; flex-wrap: wrap; gap: 13px; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; color: var(--text-soft); font-size: 10px; font-weight: 600; }
+.legend-dot { width: 9px; height: 9px; border-radius: 50%; }
+.legend-dot.monitor { background: #9a6700; } .legend-dot.multiple { background: #c76a00; } .legend-dot.high { background: #b42318; }
+.map-disclaimer { color: #99978f; font-size: 10px; text-align: right; }
+
+.history-card { margin-top: 23px; }
+.table-wrap { overflow-x: auto; }
+#complaintHistoryTable { width: 100%; min-width: 620px; border-collapse: collapse; }
+#complaintHistoryTable th, #complaintHistoryTable td { padding: 16px 26px; text-align: left; border-bottom: 1px solid #ebe7de; }
+#complaintHistoryTable th { color: #8b897f; font-size: 10px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+#complaintHistoryTable td { color: var(--text-soft); font-size: 12px; }
+#complaintHistoryTable tbody tr { transition: background .2s ease; }
+#complaintHistoryTable tbody tr:hover { background: #fcfaf5; }
+#complaintHistoryTable tbody tr:last-child td { border-bottom: none; }
+.complaint-id { color: var(--primary); font-size: 11px; font-weight: 800; letter-spacing: .2px; }
+.empty-row { padding: 32px !important; color: var(--text-soft) !important; text-align: center !important; }
+
+@media (max-width: 900px) {
+    .map-footer { align-items: flex-start; flex-direction: column; }
+    .map-disclaimer { text-align: left; }
+}
+
+@media (max-width: 640px) {
+    .report-complaint-link { width: 42px; padding: 0; justify-content: center; font-size: 0; }
+    .report-complaint-link .material-symbols-outlined { font-size: 20px; }
+    .page-heading { display: block; }
+    .reviewed-chip { width: fit-content; margin-top: 14px; }
+    .map-card-header, .history-card-header { align-items: flex-start; padding: 20px; }
+    .map-count { margin-left: 56px; }
+    #safetyMap { height: 380px; }
+    .map-footer { padding: 15px 20px; }
+    .legend { gap: 9px 12px; }
+    .empty-map { min-height: 380px; }
+    #complaintHistoryTable th, #complaintHistoryTable td { padding: 14px 18px; }
+}

@@ -2,8 +2,6 @@
    COMPLAINT STATUS PAGE
 ========================================= */
 
-/* PAGE CONTAINER */
-
 .complaint-status-page {
     position: relative;
     z-index: 2;
@@ -13,27 +11,11 @@
 }
 
 
-/* =========================================
-   REMOVE DUPLICATE BACKGROUND DECORATION
-========================================= */
-
-/*
-   The large duplicate circle is inherited from
-   the general page styles in scan.css.
-
-   This removes the right-side decoration only
-   on the Complaint Status page.
-*/
+/* Remove inherited right-side decoration */
 
 body:has(.complaint-status-page) .content::after {
     display: none !important;
 }
-
-
-/*
-   Remove page-specific pseudo elements if any
-   are added later.
-*/
 
 .complaint-status-page::before,
 .complaint-status-page::after {
@@ -49,30 +31,27 @@ body:has(.complaint-status-page) .content::after {
     margin-bottom: 32px;
 }
 
-
 .complaint-status-page .page-heading h1 {
     margin: 10px 0 12px;
+
+    color: var(--text);
 
     font-family: "Manrope", sans-serif;
     font-size: clamp(34px, 4vw, 52px);
     font-weight: 800;
     line-height: 1.1;
-
     letter-spacing: -1.5px;
-
-    color: var(--text);
 }
-
 
 .complaint-status-page .page-heading p {
     max-width: 720px;
-
     margin: 0;
 
+    color: var(--muted);
+
+    font-family: "DM Sans", sans-serif;
     font-size: 15px;
     line-height: 1.6;
-
-    color: var(--muted);
 }
 
 
@@ -89,13 +68,10 @@ body:has(.complaint-status-page) .content::after {
     box-sizing: border-box;
 
     background: #ffffff;
-
     border: 1px solid var(--border);
-
     border-radius: 20px;
 
-    box-shadow:
-        0 12px 35px rgba(25, 35, 60, 0.06);
+    box-shadow: 0 12px 35px rgba(25, 35, 60, 0.06);
 }
 
 
@@ -114,48 +90,44 @@ body:has(.complaint-status-page) .content::after {
     border-bottom: 1px solid var(--border);
 }
 
-
 .track-icon {
     width: 54px;
     height: 54px;
-
     min-width: 54px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    border-radius: 15px;
+    color: #263f75;
 
     background: rgba(38, 63, 115, 0.08);
-
-    color: #263f75;
+    border-radius: 15px;
 }
-
 
 .track-icon .material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
     font-size: 25px;
 }
-
 
 .track-card-header h2 {
     margin: 0 0 5px;
 
+    color: #202c48;
+
     font-family: "Manrope", sans-serif;
     font-size: 22px;
     font-weight: 800;
-
-    color: #202c48;
 }
-
 
 .track-card-header p {
     margin: 0;
 
+    color: #6b7280;
+
+    font-family: "DM Sans", sans-serif;
     font-size: 14px;
     line-height: 1.5;
-
-    color: #6b7280;
 }
 
 
@@ -165,64 +137,50 @@ body:has(.complaint-status-page) .content::after {
 
 .complaint-track-form {
     width: 100%;
-
     margin-top: 26px;
 }
 
-
 .complaint-track-form label {
     display: block;
-
     margin-bottom: 10px;
+
+    color: #26324a;
 
     font-family: "DM Sans", sans-serif;
     font-size: 13px;
     font-weight: 700;
-
-    color: #26324a;
 }
 
-
-/* INPUT + BUTTON */
-
 .complaint-input-row {
-    width: 100%;
-
     display: flex;
     align-items: stretch;
 
+    width: 100%;
+
     gap: 14px;
 }
-
 
 .complaint-input-box {
     position: relative;
 
     flex: 1;
-
     min-width: 0;
 }
 
-
-/* INPUT ICON */
-
 .complaint-input-box > .material-symbols-outlined {
     position: absolute;
-
     top: 50%;
     left: 18px;
 
     transform: translateY(-50%);
 
-    font-size: 20px;
-
     color: #718096;
+
+    font-family: "Material Symbols Outlined";
+    font-size: 20px;
 
     pointer-events: none;
 }
-
-
-/* INPUT */
 
 .complaint-input-box input {
     display: block;
@@ -234,16 +192,14 @@ body:has(.complaint-status-page) .content::after {
 
     box-sizing: border-box;
 
-    border: 1px solid #d8dde7;
-
-    border-radius: 12px;
+    color: #202c48;
 
     background: #fafbfc;
+    border: 1px solid #d8dde7;
+    border-radius: 12px;
 
     font-family: "DM Sans", sans-serif;
     font-size: 14px;
-
-    color: #202c48;
 
     outline: none;
 
@@ -253,24 +209,19 @@ body:has(.complaint-status-page) .content::after {
         box-shadow 0.2s ease;
 }
 
-
 .complaint-input-box input::placeholder {
     color: #8b94a3;
 }
-
 
 .complaint-input-box input:hover {
     border-color: #bfc7d5;
 }
 
-
 .complaint-input-box input:focus {
+    background: #ffffff;
     border-color: #314a85;
 
-    background: #ffffff;
-
-    box-shadow:
-        0 0 0 4px rgba(49, 74, 133, 0.10);
+    box-shadow: 0 0 0 4px rgba(49, 74, 133, 0.10);
 }
 
 
@@ -280,7 +231,6 @@ body:has(.complaint-status-page) .content::after {
 
 .complaint-status-btn {
     height: 54px;
-
     min-width: 190px;
 
     display: inline-flex;
@@ -288,29 +238,24 @@ body:has(.complaint-status-page) .content::after {
     justify-content: center;
 
     gap: 9px;
-
     padding: 0 24px;
 
-    border: none;
+    color: #ffffff;
 
-    border-radius: 12px;
+    appearance: none;
+    cursor: pointer;
 
     background: #263f75;
+    border: none;
+    border-radius: 12px;
 
-    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(38, 63, 117, 0.14);
 
     font-family: "DM Sans", sans-serif;
     font-size: 14px;
     font-weight: 700;
 
-    cursor: pointer;
-
     white-space: nowrap;
-
-    appearance: none;
-
-    box-shadow:
-        0 6px 14px rgba(38, 63, 117, 0.14);
 
     transition:
         background 0.2s ease,
@@ -318,23 +263,20 @@ body:has(.complaint-status-page) .content::after {
         box-shadow 0.2s ease;
 }
 
-
 .complaint-status-btn:hover {
     background: #1e315e;
 
+    box-shadow: 0 10px 22px rgba(38, 63, 117, 0.22);
+
     transform: translateY(-2px);
-
-    box-shadow:
-        0 10px 22px rgba(38, 63, 117, 0.22);
 }
-
 
 .complaint-status-btn:active {
     transform: translateY(0);
 }
 
-
 .complaint-status-btn .material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
     font-size: 18px;
 }
 
@@ -351,26 +293,23 @@ body:has(.complaint-status-page) .content::after {
     align-items: center;
 
     gap: 10px;
-
     margin-bottom: 20px;
-
     padding: 14px 16px;
 
     box-sizing: border-box;
 
-    background: #fff4f4;
-
-    border: 1px solid #f1caca;
-
-    border-radius: 12px;
-
     color: #b42318;
 
+    background: #fff4f4;
+    border: 1px solid #f1caca;
+    border-radius: 12px;
+
+    font-family: "DM Sans", sans-serif;
     font-size: 13px;
 }
 
-
 .complaint-error .material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
     font-size: 20px;
 }
 
@@ -384,83 +323,69 @@ body:has(.complaint-status-page) .content::after {
     max-width: 850px;
 
     margin-top: 24px;
-
     padding: 30px;
 
     box-sizing: border-box;
 
     background: #ffffff;
-
     border: 1px solid var(--border);
-
     border-radius: 20px;
 
-    box-shadow:
-        0 12px 35px rgba(25, 35, 60, 0.06);
+    box-shadow: 0 12px 35px rgba(25, 35, 60, 0.06);
 }
-
-
-/* RESULT HEADER */
 
 .complaint-result-header {
     display: flex;
     align-items: center;
 
     gap: 16px;
-
     padding-bottom: 24px;
 
     border-bottom: 1px solid var(--border);
 }
 
-
 .result-main-icon {
     width: 54px;
     height: 54px;
-
     min-width: 54px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    border-radius: 15px;
+    color: #263f75;
 
     background: rgba(38, 63, 115, 0.08);
-
-    color: #263f75;
+    border-radius: 15px;
 }
 
-
 .result-main-icon .material-symbols-outlined {
+    font-family: "Material Symbols Outlined";
     font-size: 25px;
 }
 
-
 .complaint-result-title {
     flex: 1;
-
     min-width: 0;
 }
-
 
 .complaint-result-title h2 {
     margin: 5px 0;
 
+    color: #202c48;
+
     font-family: "Manrope", sans-serif;
     font-size: 20px;
     font-weight: 800;
-
-    color: #202c48;
 }
-
 
 .complaint-result-title p {
     margin: 0;
 
-    font-size: 12px;
-
     color: #6b7280;
+
+    font-family: "DM Sans", sans-serif;
+    font-size: 12px;
 }
 
 
@@ -473,30 +398,25 @@ body:has(.complaint-status-page) .content::after {
 
     border-radius: 20px;
 
+    font-family: "DM Sans", sans-serif;
     font-size: 11px;
     font-weight: 700;
 
     white-space: nowrap;
 }
 
-
 .complaint-status-tag.resolved {
     color: #177245;
-
     background: #eaf8f0;
 }
 
-
 .complaint-status-tag.escalated {
     color: #b42318;
-
     background: #fff0ef;
 }
 
-
 .complaint-status-tag.pending {
     color: #a56000;
-
     background: #fff6df;
 }
 
@@ -508,31 +428,25 @@ body:has(.complaint-status-page) .content::after {
 .complaint-details-grid {
     display: grid;
 
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 
     gap: 14px;
-
     margin-top: 24px;
 }
-
 
 .complaint-detail-box {
     display: flex;
     align-items: center;
 
-    gap: 14px;
-
     min-height: 84px;
 
+    gap: 14px;
     padding: 16px;
 
     box-sizing: border-box;
 
     background: #fafbfc;
-
     border: 1px solid #e6e9ef;
-
     border-radius: 14px;
 
     transition:
@@ -540,55 +454,94 @@ body:has(.complaint-status-page) .content::after {
         box-shadow 0.2s ease;
 }
 
-
 .complaint-detail-box:hover {
+    box-shadow: 0 8px 18px rgba(25, 35, 60, 0.05);
     transform: translateY(-2px);
-
-    box-shadow:
-        0 8px 18px rgba(25, 35, 60, 0.05);
 }
-
 
 .complaint-detail-box > .material-symbols-outlined {
     width: 40px;
     height: 40px;
-
     min-width: 40px;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
-    border-radius: 11px;
-
-    background: rgba(38, 63, 115, 0.08);
-
     color: #263f75;
 
+    background: rgba(38, 63, 115, 0.08);
+    border-radius: 11px;
+
+    font-family: "Material Symbols Outlined";
     font-size: 20px;
 }
 
+.complaint-detail-box > div {
+    min-width: 0;
+}
 
 .complaint-detail-box small {
     display: block;
-
     margin-bottom: 5px;
 
-    font-size: 11px;
-
     color: #7a8497;
-}
 
+    font-family: "DM Sans", sans-serif;
+    font-size: 11px;
+}
 
 .complaint-detail-box strong {
     display: block;
 
+    color: #26324a;
+
+    font-family: "DM Sans", sans-serif;
     font-size: 13px;
     font-weight: 700;
 
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   COMPLAINT DESCRIPTION
+========================================= */
+
+.complaint-details-grid .complaint-detail-box.complaint-description-box {
+    grid-column: 1 / -1;
+
+    align-items: flex-start;
+
+    min-height: 100px;
+}
+
+.complaint-details-grid .complaint-detail-box.complaint-description-box > div {
+    width: 100%;
+    min-width: 0;
+}
+
+.complaint-details-grid .complaint-detail-box.complaint-description-box
+.complaint-description-text {
+    display: block;
+
+    margin: 4px 0 0;
+    padding: 0;
+
     color: #26324a;
 
-    word-break: break-word;
+    /* Same font style as Bhiwandi and Pending */
+    font-family: "DM Sans", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0;
+
+    text-align: left;
+    text-transform: none;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
 
@@ -597,71 +550,58 @@ body:has(.complaint-status-page) .content::after {
 ========================================= */
 
 @media (max-width: 700px) {
-
     .complaint-status-page .page-heading h1 {
         font-size: 36px;
     }
 
-
     .complaint-track-card,
     .complaint-result-card {
         padding: 22px;
-
         border-radius: 18px;
     }
-
 
     .complaint-input-row {
         flex-direction: column;
     }
 
-
     .complaint-status-btn {
         width: 100%;
-
         min-width: 0;
     }
-
 
     .complaint-details-grid {
         grid-template-columns: 1fr;
     }
 
-
     .complaint-result-header {
         flex-wrap: wrap;
     }
 
-
     .complaint-status-tag {
         margin-left: 70px;
     }
-
 }
 
-
 @media (max-width: 480px) {
-
     .track-card-header {
         align-items: flex-start;
     }
 
-
     .track-icon {
         width: 48px;
         height: 48px;
-
         min-width: 48px;
     }
-
 
     .track-card-header h2 {
         font-size: 19px;
     }
 
-
     .complaint-status-page .page-heading h1 {
         font-size: 32px;
     }
 
+    .complaint-status-tag {
+        margin-left: 0;
+    }
 }

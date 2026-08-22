@@ -9,16 +9,26 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
 
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1"
-          rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1"
+        rel="stylesheet"
+    >
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/complaint.css') }}">
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/complaint_status.css') }}">
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/complaint.css') }}"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/complaint_status.css') }}"
+    >
+
     
 </head>
 
@@ -32,6 +42,7 @@
             <div class="brand-logo">
                 <span class="material-symbols-outlined">verified_user</span>
             </div>
+
             <div class="brand-text">
                 <div class="brand-name">Verify<span>IN</span></div>
                 <div class="brand-tagline">Food Safety, Everyone's Right</div>
@@ -43,18 +54,22 @@
                 <span class="material-symbols-outlined">home</span>
                 <span>Home</span>
             </a>
+
             <a href="{{ url_for('scan') }}" class="nav-item">
                 <span class="material-symbols-outlined">qr_code_scanner</span>
                 <span>Scan Product</span>
             </a>
+
             <a href="{{ url_for('ingredient_check') }}" class="nav-item">
                 <span class="material-symbols-outlined">biotech</span>
                 <span>Ingredient Check</span>
             </a>
+
             <a href="{{ url_for('complaint') }}" class="nav-item">
                 <span class="material-symbols-outlined">report_problem</span>
                 <span>My Complaints</span>
             </a>
+
             <a href="{{ url_for('reports') }}" class="nav-item">
                 <span class="material-symbols-outlined">analytics</span>
                 <span>Reports</span>
@@ -63,261 +78,211 @@
 
     </aside>
 
-
     <main class="main">
 
         <header class="topbar">
-            <button class="mobile-menu" id="mobileMenuBtn">
+            <button class="mobile-menu" id="mobileMenuBtn" type="button">
                 <span class="material-symbols-outlined">menu</span>
             </button>
+
             <div class="search-box">
                 <span class="material-symbols-outlined">search</span>
                 <input type="text" placeholder="Search..." id="globalSearch">
             </div>
         </header>
 
+        <div class="content complaint-status-page">
 
-        <div class="content">
-            <div class="content complaint-status-page">
-
-    <div class="breadcrumb">
-        <a href="{{ url_for('home') }}">Home</a>
-
-        <span class="material-symbols-outlined">
-            chevron_right
-        </span>
-
-        <strong>Complaint Status</strong>
-    </div>
-
-
-    <div class="page-heading">
-
-        <div>
-
-            <span class="section-eyebrow">
-                COMPLAINT TRACKER
-            </span>
-
-            <h1>Check Complaint Status</h1>
-
-            <p>
-                Track your submitted complaint using the unique complaint ID
-                provided after submission.
-            </p>
-
-        </div>
-
-    </div>
-
-
-    {% if error %}
-    <div class="complaint-error">
-
-        <span class="material-symbols-outlined">
-            error
-        </span>
-
-        <span>{{ error }}</span>
-
-    </div>
-    {% endif %}
-
-
-    <!-- COMPLAINT ID CARD -->
-
-    <div class="complaint-track-card">
-
-        <div class="track-card-header">
-
-            <div class="track-icon">
+            <div class="breadcrumb">
+                <a href="{{ url_for('home') }}">Home</a>
 
                 <span class="material-symbols-outlined">
-                    manage_search
+                    chevron_right
                 </span>
 
+                <strong>Complaint Status</strong>
             </div>
 
+            <div class="page-heading">
+                <div>
+                    <span class="section-eyebrow">COMPLAINT TRACKER</span>
 
-            <div>
+                    <h1>Check Complaint Status</h1>
 
-                <h2>Track your complaint</h2>
-
-                <p>
-                    Enter the complaint ID you received when your report
-                    was successfully submitted.
-                </p>
-
+                    <p>
+                        Track your submitted complaint using the unique complaint ID
+                        provided after submission.
+                    </p>
+                </div>
             </div>
 
-        </div>
+            {% if error %}
+            <div class="complaint-error">
+                <span class="material-symbols-outlined">error</span>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
 
+            <div class="complaint-track-card">
 
-        <form
-            class="complaint-track-form"
-            action="{{ url_for('complaint_status') }}"
-            method="GET"
-        >
+                <div class="track-card-header">
+                    <div class="track-icon">
+                        <span class="material-symbols-outlined">
+                            manage_search
+                        </span>
+                    </div>
 
-            <label for="complaint_id">
-                Complaint ID
-            </label>
+                    <div>
+                        <h2>Track your complaint</h2>
 
-
-            <div class="complaint-input-row">
-
-
-                <div class="complaint-input-box">
-
-                    <span class="material-symbols-outlined">
-                        confirmation_number
-                    </span>
-
-                    <input
-                        type="text"
-                        id="complaint_id"
-                        name="complaint_id"
-                        value="{{ complaint_id }}"
-                        placeholder="VRF-8X3K9P"
-                        required
-                    >
-
+                        <p>
+                            Enter the complaint ID you received when your report
+                            was successfully submitted.
+                        </p>
+                    </div>
                 </div>
 
-
-                <button
-                    type="submit"
-                    class="complaint-status-btn"
+                <form
+                    class="complaint-track-form"
+                    action="{{ url_for('complaint_status') }}"
+                    method="GET"
                 >
+                    <label for="complaint_id">Complaint ID</label>
 
-                    Check Status
+                    <div class="complaint-input-row">
 
-                    <span class="material-symbols-outlined">
-                        arrow_forward
-                    </span>
+                        <div class="complaint-input-box">
+                            <span class="material-symbols-outlined">
+                                confirmation_number
+                            </span>
 
-                </button>
+                            <input
+                                type="text"
+                                id="complaint_id"
+                                name="complaint_id"
+                                value="{{ complaint_id }}"
+                                placeholder="VRF-8X3K9P"
+                                required
+                            >
+                        </div>
 
+                        <button type="submit" class="complaint-status-btn">
+                            Check Status
+                            <span class="material-symbols-outlined">
+                                arrow_forward
+                            </span>
+                        </button>
 
-            </div>
-
-        </form>
-
-    </div>
-
-
-    <!-- RESULT -->
-
-    {% if result %}
-
-    <div class="complaint-result-card">
-
-
-        <div class="complaint-result-header">
-
-
-            <div class="result-main-icon">
-
-                <span class="material-symbols-outlined">
-                    report_problem
-                </span>
+                    </div>
+                </form>
 
             </div>
 
+            {% if result %}
 
-            <div class="complaint-result-title">
+            <div class="complaint-result-card">
 
-                <span class="section-eyebrow">
-                    COMPLAINT {{ result.complaint_id }}
-                </span>
+                <div class="complaint-result-header">
 
-                <h2>
-                    {{ result.shop_name }}
-                </h2>
+                    <div class="result-main-icon">
+                        <span class="material-symbols-outlined">
+                            report_problem
+                        </span>
+                    </div>
 
-                <p>
-                    Filed
-                    {{ result.created_at.strftime('%d %b %Y, %I:%M %p')
-                    if result.created_at else '' }}
-                </p>
+                    <div class="complaint-result-title">
+                        <span class="section-eyebrow">
+                            COMPLAINT {{ result.complaint_id }}
+                        </span>
 
-            </div>
+                        <h2>{{ result.shop_name }}</h2>
 
+                        <p>
+                            Filed
+                            {{ result.created_at.strftime('%d %b %Y, %I:%M %p')
+                            if result.created_at else '' }}
+                        </p>
+                    </div>
 
-            <div class="complaint-status-tag
-                {% if result.status == 'Resolved' %}
-                    resolved
-                {% elif result.status == 'Escalated' %}
-                    escalated
-                {% else %}
-                    pending
-                {% endif %}
-            ">
-
-                {{ result.status }}
-
-            </div>
-
-
-        </div>
-
-
-        <div class="complaint-details-grid">
-
-
-            <div class="complaint-detail-box">
-
-                <span class="material-symbols-outlined">
-                    inventory_2
-                </span>
-
-                <div>
-
-                    <small>Product</small>
-
-                    <strong>
-                        {{ result.product_name or "Not specified" }}
-                    </strong>
+                    <div class="complaint-status-tag
+                        {% if result.status == 'Resolved' %}
+                            resolved
+                        {% elif result.status == 'Escalated' %}
+                            escalated
+                        {% else %}
+                            pending
+                        {% endif %}
+                    ">
+                        {{ result.status }}
+                    </div>
 
                 </div>
 
-            </div>
+                <div class="complaint-details-grid">
 
+                    <div class="complaint-detail-box">
+                        <span class="material-symbols-outlined">
+                            inventory_2
+                        </span>
 
-            <div class="complaint-detail-box">
+                        <div>
+                            <small>Product</small>
+                            <strong>{{ result.product_name or "Not specified" }}</strong>
+                        </div>
+                    </div>
 
-                <span class="material-symbols-outlined">
-                    location_on
-                </span>
+                    {% if result.complaint_description %}
+                    <div class="complaint-detail-box complaint-description-box">
+                        <span class="material-symbols-outlined">
+                            description
+                        </span>
 
-                <div>
+                        <div>
+                            <small>Complaint Description</small>
 
-                    <small>Location</small>
+                            <p class="complaint-description-text">
+                                {{ result.complaint_description }}
+                            </p>
+                        </div>
+                    </div>
+                    {% endif %}
 
-                    <strong>
-                        {{ result.location or "Not specified" }}
-                    </strong>
+                    <div class="complaint-detail-box">
+                        <span class="material-symbols-outlined">
+                            location_on
+                        </span>
 
-                </div>
+                        <div>
+                            <small>Location</small>
+                            <strong>{{ result.location or "Not specified" }}</strong>
+                        </div>
+                    </div>
 
-            </div>
+                    {% if result.expiry_date %}
+                    <div class="complaint-detail-box">
+                        <span class="material-symbols-outlined">
+                            calendar_month
+                        </span>
 
+                        <div>
+                            <small>Product Expiry Date</small>
+                            <strong>
+                                {{ result.expiry_date.strftime('%d %b %Y') }}
+                            </strong>
+                        </div>
+                    </div>
+                    {% endif %}
 
-            {% if result.expiry_date %}
+                    <div class="complaint-detail-box">
+                        <span class="material-symbols-outlined">
+                            info
+                        </span>
 
-            <div class="complaint-detail-box">
-
-                <span class="material-symbols-outlined">
-                    calendar_month
-                </span>
-
-                <div>
-
-                    <small>Product Expiry Date</small>
-
-                    <strong>
-                        {{ result.expiry_date.strftime('%d %b %Y') }}
-                    </strong>
+                        <div>
+                            <small>Current Status</small>
+                            <strong>{{ result.status }}</strong>
+                        </div>
+                    </div>
 
                 </div>
 
@@ -325,36 +290,11 @@
 
             {% endif %}
 
-
-            <div class="complaint-detail-box">
-
-                <span class="material-symbols-outlined">
-                    info
-                </span>
-
-                <div>
-
-                    <small>Current Status</small>
-
-                    <strong>
-                        {{ result.status }}
-                    </strong>
-
-                </div>
-
-            </div>
-
-
         </div>
 
-    </div>
-
-    {% endif %}
+    </main>
 
 </div>
-
-
-
 
 <script src="{{ url_for('static', filename='js/scan.js') }}"></script>
 

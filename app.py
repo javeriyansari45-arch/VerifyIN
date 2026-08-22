@@ -1792,6 +1792,8 @@ def reports():
 
     cur = mysql.connection.cursor()
 
+    alert_rows = []
+
     cur.execute(
         """
         SELECT
@@ -1836,6 +1838,30 @@ def reports():
 
     complaint_rows = cur.fetchall()
 
+    # Only show complaints that have moved beyond the initial Pending state.
+    # This keeps unreviewed reports off the public-facing safety map.
+    cur.execute(
+        """
+        SELECT
+            MIN(location) AS location,
+            COUNT(*) AS report_count,
+            MAX(created_at) AS latest_report_at,
+            AVG(latitude) AS latitude,
+            AVG(longitude) AS longitude
+        FROM complaints
+        WHERE
+            status IN ('Under Review', 'Investigating', 'Escalated', 'Resolved')
+            AND location IS NOT NULL
+            AND TRIM(location) <> ''
+            AND latitude IS NOT NULL
+            AND longitude IS NOT NULL
+        GROUP BY LOWER(TRIM(location))
+        ORDER BY report_count DESC, latest_report_at DESC
+        """
+    )
+
+    alert_rows = cur.fetchall()
+
     cur.close()
 
     scan_history = [
@@ -1873,11 +1899,43 @@ def reports():
         for r in complaint_rows
     ]
 
+    safety_alerts = []
+
+    for row in alert_rows:
+
+        report_count = row[1]
+
+        if report_count >= 6:
+            alert_level = "High report volume"
+            alert_color = "#b42318"
+
+        elif report_count >= 3:
+            alert_level = "Multiple reports"
+            alert_color = "#c76a00"
+
+        else:
+            alert_level = "Monitor"
+            alert_color = "#9a6700"
+
+        safety_alerts.append({
+            "location": row[0],
+            "report_count": report_count,
+            "latest_report_at": (
+                row[2].strftime("%d %b %Y")
+                if row[2] else "Not available"
+            ),
+            "latitude": float(row[3]),
+            "longitude": float(row[4]),
+            "alert_level": alert_level,
+            "alert_color": alert_color
+        })
+
     return render_template(
         "reports.html",
         scan_history=scan_history,
         ingredient_history=ingredient_history,
-        complaint_history=complaint_history
+        complaint_history=complaint_history,
+        safety_alerts=safety_alerts
     )
 
 
@@ -2089,6 +2147,10 @@ def complaint():
 
     product_name = request.form.get(
         "product_name",
+        ""
+    ).strip()
+    complaint_description = request.form.get(
+        "complaint_description",
         ""
     ).strip()
 
@@ -2328,12 +2390,14 @@ def complaint():
                 shop_name,
                 location,
                 product_name,
+                complaint_description,
                 expiry_date,
                 photo_url,
                 status
             )
             VALUES
             (
+                %s,
                 %s,
                 %s,
                 %s,
@@ -2350,6 +2414,7 @@ def complaint():
                 shop_name,
                 location,
                 normalized_product_name,
+                complaint_description,
                 expiry_date,
                 photo_url,
                 "Pending"
@@ -2420,13 +2485,11 @@ def complaint():
         # -------------------------------------------------
         # OTHER DATABASE ERROR
         # -------------------------------------------------
-
+    
+        #=== COMPLAINT INSERT ERROR === #   
         return render_template(
             "complaint.html",
-            error=(
-                "Could not submit complaint. "
-                "Please try again."
-            )
+            error=f"Could not submit complaint. Please try again. ({error})"
         )
 
     finally:
@@ -2564,6 +2627,8 @@ def complaint_status():
                 location,
                 product_name,
                 expiry_date,
+                complaint_description,
+                photo_url,
                 status,
                 created_at
             FROM complaints
@@ -2633,8 +2698,10 @@ def complaint_status():
         "location": result[2],
         "product_name": result[3],
         "expiry_date": result[4],
-        "status": result[5],
-        "created_at": result[6]
+        "complaint_description": result[5],
+        "photo_url": result[6],
+        "status": result[7],
+        "created_at": result[8]
     }
 
     # =====================================================
@@ -3326,6 +3393,7 @@ def admin_dashboard():
                 shop_name,
                 location,
                 product_name,
+                complaint_description,
                 expiry_date,
                 photo_url,
                 status,
@@ -3406,16 +3474,18 @@ def admin_dashboard():
 
             "product_name": row[4],
 
-            "expiry_date": row[5],
+            "complaint_description": row[5],
 
-            "photo_url": row[6],
+            "expiry_date": row[6],
+
+            "photo_url": row[7],
 
             "status": (
-                row[7]
+                row[8]
                 or "Pending"
             ),
 
-            "created_at": row[8]
+            "created_at": row[9]
 
         })
 
