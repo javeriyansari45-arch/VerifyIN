@@ -1,6 +1,6 @@
 from urllib import response
 
-from flask import Flask, render_template, request, redirect, session
+from flask import Flask, render_template, request, redirect, session, make_response
 from flask_mysqldb import MySQL
 
 import cloudinary
@@ -14,6 +14,7 @@ import os
 import base64
 import uuid
 import hashlib
+import requests
 
 from groq import Groq
 from dotenv import load_dotenv
@@ -66,6 +67,82 @@ app.config["MYSQL_PASSWORD"] = os.environ.get(
 app.config["MYSQL_DB"] = "verifyin"
 
 mysql = MySQL(app)
+
+
+# =========================================================
+# ANONYMOUS VISITOR TRACKING
+# =========================================================
+
+VISITOR_COOKIE_NAME = "verifyin_visitor_id"
+
+
+def ensure_visitor_table():
+    """
+    Creates the anonymous visitor table if it does not already exist.
+
+    No name, email, phone number, or account is stored.
+    One browser receives one random anonymous ID.
+    """
+
+    cur = mysql.connection.cursor()
+
+    try:
+
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS website_visitors (
+                id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                visitor_id VARCHAR(64) NOT NULL UNIQUE,
+                first_seen TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
+
+        mysql.connection.commit()
+
+    finally:
+
+        cur.close()
+
+
+def register_anonymous_visitor():
+    """
+    Returns an anonymous browser ID and whether a new cookie is required.
+    """
+
+    ensure_visitor_table()
+
+    visitor_id = request.cookies.get(
+        VISITOR_COOKIE_NAME
+    )
+
+    new_visitor = False
+
+    if not visitor_id:
+
+        visitor_id = uuid.uuid4().hex
+        new_visitor = True
+
+        cur = mysql.connection.cursor()
+
+        try:
+
+            cur.execute(
+                """
+                INSERT IGNORE INTO website_visitors
+                (visitor_id)
+                VALUES (%s)
+                """,
+                (visitor_id,)
+            )
+
+            mysql.connection.commit()
+
+        finally:
+
+            cur.close()
+
+    return visitor_id, new_visitor
 
 
 # =========================================================
@@ -1702,59 +1779,106 @@ Ingredients: <comma separated ingredients or Not found>
 @app.route("/")
 def home():
 
+    visitor_id, new_visitor = (
+        register_anonymous_visitor()
+    )
+
     cur = mysql.connection.cursor()
 
-    cur.execute(
-        "SELECT COUNT(*) FROM scans"
-    )
+    try:
 
-    products_checked = cur.fetchone()[0]
-
-    cur.execute(
-        """
-        SELECT COALESCE(
-            SUM(ingredient_count),
-            0
+        # Total successful product scans.
+        cur.execute(
+            "SELECT COUNT(*) FROM scans"
         )
-        FROM scans
-        """
-    )
 
-    ingredients_reviewed = cur.fetchone()[0]
+        products_checked = cur.fetchone()[0]
 
-    cur.execute(
-        "SELECT COUNT(*) FROM complaints"
-    )
+        # Ingredient checks from both VerifyIN features:
+        # 1. Product scans that successfully found ingredients.
+        # 2. The separate manual ingredient-check page.
+        cur.execute(
+            """
+            SELECT COUNT(*)
+            FROM scans
+            WHERE ingredients IS NOT NULL
+              AND TRIM(ingredients) <> ''
+              AND LOWER(TRIM(ingredients))
+                  NOT IN (
+                      'not found',
+                      'not visible',
+                      'not clearly visible'
+                  )
+            """
+        )
 
-    reports_submitted = cur.fetchone()[0]
+        scan_ingredient_checks = cur.fetchone()[0]
 
-    cur.execute(
-        """
-        SELECT COUNT(*)
-        FROM scans
-        WHERE status = 'EXPIRED'
-           OR risky_count > 0
-        """
-    )
+        cur.execute(
+            """
+            SELECT COUNT(*)
+            FROM ingredient_checks
+            """
+        )
 
-    safety_alerts = cur.fetchone()[0]
+        manual_ingredient_checks = cur.fetchone()[0]
 
-    cur.execute(
-        """
-        SELECT
-            product_name,
-            image_url,
-            status,
-            created_at
-        FROM scans
-        ORDER BY created_at DESC
-        LIMIT 4
-        """
-    )
+        ingredient_checks = (
+            scan_ingredient_checks
+            + manual_ingredient_checks
+        )
 
-    rows = cur.fetchall()
+        # Existing complaint records.
+        cur.execute(
+            "SELECT COUNT(*) FROM complaints"
+        )
 
-    cur.close()
+        reports_submitted = cur.fetchone()[0]
+        print("PRODUCTS:", products_checked)
+        print("INGREDIENTS:", ingredient_checks)
+        print("COMPLAINTS:", reports_submitted)
+
+        # Unique anonymous browsers that have visited VerifyIN.
+        cur.execute(
+            """
+            SELECT COUNT(*)
+            FROM website_visitors
+            """
+        )
+
+        people_reached = cur.fetchone()[0]
+
+        # Keep the existing safety alert value available
+        # for other templates or sections.
+        cur.execute(
+            """
+            SELECT COUNT(*)
+            FROM scans
+            WHERE status = 'EXPIRED'
+               OR risky_count > 0
+            """
+        )
+
+        safety_alerts = cur.fetchone()[0]
+
+        cur.execute(
+            """
+            SELECT
+                product_name,
+                image_url,
+                status,
+                created_at
+            FROM scans
+            ORDER BY created_at DESC
+            LIMIT 4
+            """
+        )
+
+        rows = cur.fetchall()
+
+    finally:
+
+        cur.close()
 
     recent_scans = []
 
@@ -1773,14 +1897,32 @@ def home():
             "scanned_at": row[3]
         })
 
-    return render_template(
-        "home.html",
-        products_checked=products_checked,
-        ingredients_reviewed=ingredients_reviewed,
-        reports_submitted=reports_submitted,
-        safety_alerts=safety_alerts,
-        recent_scans=recent_scans
+    response = make_response(
+        render_template(
+            "home.html",
+            products_checked=products_checked,
+            ingredient_checks=ingredient_checks,
+            ingredients_reviewed=ingredient_checks,
+            reports_submitted=reports_submitted,
+            people_reached=people_reached,
+            total_users=people_reached,
+            safety_alerts=safety_alerts,
+            recent_scans=recent_scans
+        )
     )
+
+    if new_visitor:
+
+        response.set_cookie(
+            VISITOR_COOKIE_NAME,
+            visitor_id,
+            max_age=60 * 60 * 24 * 365,
+            httponly=True,
+            samesite="Lax",
+            secure=False
+        )
+
+    return response
 
 
 # =========================================================
@@ -2144,6 +2286,41 @@ def complaint():
         "location",
         ""
     ).strip()
+
+    latitude = None
+    longitude = None
+
+    try:
+
+        search_query = f"{shop_name}, {location}, India"
+
+        response = requests.get(
+
+            "https://nominatim.openstreetmap.org/search",
+
+            params={
+                "q": search_query,
+                "format": "json",
+                "limit": 1
+                },
+            headers={
+                "User-Agent": "VerifyIN-FoodSafety"
+            },
+            timeout=10
+        )
+
+        results = response.json()
+
+        if results:
+
+            latitude = float(results[0]["lat"])
+            longitude = float(results[0]["lon"])
+    except Exception as error:
+
+        print(
+            "SHOP LOCATION ERROR:",
+            repr(error)
+        )
 
     product_name = request.form.get(
         "product_name",

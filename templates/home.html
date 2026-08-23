@@ -228,6 +228,26 @@
                         </span>
 
                     </a>
+                    <a href="{{ url_for('ingredient_check') }}" class="btn-primary">
+                        
+                        <span class="material-symbols-outlined">
+                            
+                            science
+                        
+                        </span>
+                        
+                        Check Ingredients
+                        
+                        <span class="material-symbols-outlined">
+                        
+                            arrow_forward
+                        
+                        </span>
+                    </a>
+                    
+                    
+                    
+
 
 
                     <button class="btn-secondary"
@@ -536,7 +556,7 @@
                                 inventory_2
                             </span>
 
-                            <strong>0</strong>
+                            <strong>{{ products_checked }}</strong>
 
                             <span>
                                 Products Checked
@@ -551,7 +571,7 @@
                                 science
                             </span>
 
-                            <strong>0</strong>
+                            <strong>{{ ingredient_checks }}</strong>
 
                             <span>
                                 Ingredients Reviewed
@@ -566,7 +586,7 @@
                                 report
                             </span>
 
-                            <strong>0</strong>
+                            <strong>{{ reports_submitted }}</strong>
 
                             <span>
                                 Reports Submitted
@@ -581,7 +601,7 @@
                                 warning
                             </span>
 
-                            <strong>7</strong>
+                            <strong>{{ safety_alerts }}</strong>
 
                             <span>
                                 Safety Alerts
