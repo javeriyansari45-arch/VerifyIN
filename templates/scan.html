@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>VerifyIN - Product Scan Result</title>
+    <link rel="icon" type="image/x-icon"
+      href="{{ url_for('static', filename='images/favicon/favicon.ico') }}">
 
     <!-- Google Fonts -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,8 +56,7 @@
                     Verify<span>IN</span>
                 </div>
                 <div class="brand-tagline">
-                    FOOD SAFETY, EVERYONE'S<br>
-                    RIGHT
+                    FOOD SAFETY, EVERYONE'S RIGHT
                 </div>
             </div>
         </div>
@@ -80,7 +81,7 @@
             </a>    
             <a href="#" class="nav-item">
                 <span class="material-symbols-outlined">analytics</span>
-                <span>Reports</span>
+                <span>Safety Map</span>
             </a>
         </nav>
 
@@ -119,9 +120,8 @@
             <div class="breadcrumb">
                 <a href="{{ url_for('home') }}">Home</a>
                 <span class="material-symbols-outlined">chevron_right</span>
-                <span>Scan Product</span>
-                <span class="material-symbols-outlined">chevron_right</span>
-                <strong>Result</strong>
+                <span><strong>Scan Product</strong></span>
+               
             </div>
 
             <div class="page-heading">

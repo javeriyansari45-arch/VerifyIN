@@ -1,6 +1,4 @@
-from urllib import response
-
-from flask import Flask, render_template, request, redirect, session, make_response
+from flask import (Flask, render_template, request, redirect, session, make_response, jsonify)
 from flask_mysqldb import MySQL
 
 import cloudinary
@@ -214,6 +212,7 @@ RISKY_INGREDIENTS = {
         "code": "INS 211",
         "risk": "High",
         "banned_in": [],
+        "aliases": ["e211"],
         "note": (
             "May trigger allergic reactions in sensitive individuals; "
             "restricted combination with ascorbic acid."
@@ -241,6 +240,7 @@ RISKY_INGREDIENTS = {
             "China",
             "Brazil"
         ],
+        "aliases": ["e924"],
         "note": (
             "Banned as a food additive in several countries; "
             "linked to carcinogenic potential in animal studies."
@@ -724,7 +724,7 @@ RISKY_INGREDIENTS = {
         "code": "INS 1520",
         "risk": "Moderate",
         "banned_in": [],
-        "aliases": [],
+        "aliases": ["e1520"],
         "note": (
             "High intake may affect sensitive individuals."
         )
@@ -1934,7 +1934,9 @@ def reports():
 
     cur = mysql.connection.cursor()
 
-    alert_rows = []
+    # =========================================================
+    # SCAN HISTORY
+    # =========================================================
 
     cur.execute(
         """
@@ -1951,6 +1953,11 @@ def reports():
 
     scan_rows = cur.fetchall()
 
+
+    # =========================================================
+    # INGREDIENT HISTORY
+    # =========================================================
+
     cur.execute(
         """
         SELECT
@@ -1966,6 +1973,11 @@ def reports():
 
     ingredient_rows = cur.fetchall()
 
+
+    # =========================================================
+    # COMPLAINT HISTORY
+    # =========================================================
+
     cur.execute(
         """
         SELECT
@@ -1980,106 +1992,189 @@ def reports():
 
     complaint_rows = cur.fetchall()
 
-    # Only show complaints that have moved beyond the initial Pending state.
-    # This keeps unreviewed reports off the public-facing safety map.
+
+    # =========================================================
+    # SAFETY MAP ALERTS
+    #
+    # Each shop gets one marker.
+    # The marker coordinates come from an actual latest complaint
+    # record, not MIN() or AVG() coordinates.
+    # =========================================================
+
     cur.execute(
         """
         SELECT
-            MIN(location) AS location,
-            COUNT(*) AS report_count,
-            MAX(created_at) AS latest_report_at,
-            AVG(latitude) AS latitude,
-            AVG(longitude) AS longitude
-        FROM complaints
-        WHERE
-            status IN ('Under Review', 'Investigating', 'Escalated', 'Resolved')
-            AND location IS NOT NULL
-            AND TRIM(location) <> ''
-            AND latitude IS NOT NULL
-            AND longitude IS NOT NULL
-        GROUP BY LOWER(TRIM(location))
-        ORDER BY report_count DESC, latest_report_at DESC
+            c.shop_name,
+            c.location,
+            grouped.report_count,
+            grouped.latest_report_at,
+            c.latitude,
+            c.longitude
+
+        FROM complaints c
+
+        INNER JOIN (
+
+            SELECT
+                LOWER(TRIM(shop_name)) AS shop_key,
+                LOWER(TRIM(location)) AS location_key,
+
+                COUNT(*) AS report_count,
+
+                MAX(created_at) AS latest_report_at,
+
+                MAX(id) AS latest_complaint_id
+
+            FROM complaints
+
+            WHERE
+                status IN (
+                    'Pending',
+                    'Under Review',
+                    'Investigating',
+                    'Escalated',
+                    'Action Taken',
+                    'Resolved'
+                )
+
+                AND shop_name IS NOT NULL
+                AND TRIM(shop_name) <> ''
+
+                AND location IS NOT NULL
+                AND TRIM(location) <> ''
+
+                AND latitude IS NOT NULL
+                AND longitude IS NOT NULL
+
+            GROUP BY
+                LOWER(TRIM(shop_name)),
+                LOWER(TRIM(location))
+
+        ) AS grouped
+
+            ON c.id = grouped.latest_complaint_id
+
+        ORDER BY
+            grouped.report_count DESC,
+            grouped.latest_report_at DESC
         """
     )
-
     alert_rows = cur.fetchall()
+    print("MAP ALERT ROWS:", alert_rows)
 
     cur.close()
 
-    scan_history = [
 
+    # =========================================================
+    # FORMAT SCAN HISTORY
+    # =========================================================
+
+    scan_history = [
         {
             "product_name": r[0],
             "status": r[1],
             "risk_score": r[2],
             "created_at": r[3]
         }
-
         for r in scan_rows
     ]
 
-    ingredient_history = [
 
+    # =========================================================
+    # FORMAT INGREDIENT HISTORY
+    # =========================================================
+
+    ingredient_history = [
         {
             "ingredients_text": r[0],
             "source": r[1],
             "risky_count": r[2],
             "created_at": r[3]
         }
-
         for r in ingredient_rows
     ]
 
-    complaint_history = [
 
+    # =========================================================
+    # FORMAT COMPLAINT HISTORY
+    # =========================================================
+
+    complaint_history = [
         {
             "complaint_id": r[0],
             "shop_name": r[1],
             "product_name": r[2]
         }
-
         for r in complaint_rows
     ]
+
+
+    # =========================================================
+    # CREATE MAP ALERT DATA
+    # =========================================================
 
     safety_alerts = []
 
     for row in alert_rows:
 
-        report_count = row[1]
+        report_count = int(row[2] or 0)
 
         if report_count >= 6:
+
             alert_level = "High report volume"
             alert_color = "#b42318"
 
         elif report_count >= 3:
+
             alert_level = "Multiple reports"
             alert_color = "#c76a00"
 
         else:
+
             alert_level = "Monitor"
             alert_color = "#9a6700"
 
+
         safety_alerts.append({
-            "location": row[0],
+
+            "shop_name": row[0],
+
+            "location": row[1],
+
             "report_count": report_count,
+
             "latest_report_at": (
-                row[2].strftime("%d %b %Y")
-                if row[2] else "Not available"
+                row[3].strftime("%d %b %Y")
+                if row[3]
+                else "Not available"
             ),
-            "latitude": float(row[3]),
-            "longitude": float(row[4]),
+
+            "latitude": float(row[4]),
+
+            "longitude": float(row[5]),
+
             "alert_level": alert_level,
+
             "alert_color": alert_color
         })
 
+
+    # =========================================================
+    # RENDER PAGE
+    # =========================================================
+
     return render_template(
+
         "reports.html",
+
         scan_history=scan_history,
+
         ingredient_history=ingredient_history,
+
         complaint_history=complaint_history,
+
         safety_alerts=safety_alerts
     )
-
 
 # =========================================================
 # INGREDIENT CHECK
@@ -2111,13 +2206,73 @@ def ingredient_check():
 
         if photo and photo.filename:
 
-            if not ingredients_raw:
+            if not allowed_file(photo.filename):
 
                 error = (
-                    "Image upload is received, but image "
-                    "ingredient extraction is not connected "
-                    "yet. Please paste the ingredient list manually."
+                    "Unsupported file type. "
+                    "Use jpg, jpeg, png, or webp."
                 )
+
+            else:
+
+                try:
+
+                    image_data = base64.b64encode(
+                        photo.read()
+                    ).decode()
+
+                    vision_result = call_vision_model(
+                        image_data
+                    )
+
+                    if (
+                        vision_result.strip()
+                        == "NO_PRODUCT_LABEL_DETECTED"
+                    ):
+
+                        error = (
+                            "No ingredient list detected in this "
+                            "image. Please photograph the panel "
+                            "showing the ingredients, or paste "
+                            "them manually."
+                        )
+
+                    else:
+
+                        extracted = (
+                            extract_ingredients_from_result(
+                                vision_result
+                            )
+                        )
+
+                        if (
+                            not extracted
+                            or extracted == "Not found"
+                        ):
+
+                            error = (
+                                "Could not read an ingredient "
+                                "list from this image. Please "
+                                "paste the ingredients manually."
+                            )
+
+                        else:
+
+                            ingredients_raw = extracted
+
+                except Exception as e:
+
+                    print(
+                        "=== INGREDIENT IMAGE SCAN ERROR ==="
+                    )
+
+                    print(repr(e))
+
+                    error = (
+                        "Could not process this image right "
+                        "now. Please paste the ingredient "
+                        "list manually."
+                    )
 
         if (
             not ingredients_raw
@@ -2252,7 +2407,6 @@ def get_anonymous_consumer_id():
 
     return consumer_id
 
-
 # =========================================================
 # COMPLAINT
 # =========================================================
@@ -2287,40 +2441,37 @@ def complaint():
         ""
     ).strip()
 
-    latitude = None
-    longitude = None
+    latitude_raw = request.form.get(
+        "latitude",
+        ""
+    ).strip()
+
+    longitude_raw = request.form.get(
+        "longitude",
+        ""
+    ).strip()
 
     try:
+        if not latitude_raw or not longitude_raw:
+            return render_template(
+                "complaint.html",
+                error=(
+                    "Please selct the exact shop location "
+                    "on the map before submitting."
+                )
+            )
+        latitude=float(latitude_raw)
+        longitude=float(longitude_raw)
 
-        search_query = f"{shop_name}, {location}, India"
-
-        response = requests.get(
-
-            "https://nominatim.openstreetmap.org/search",
-
-            params={
-                "q": search_query,
-                "format": "json",
-                "limit": 1
-                },
-            headers={
-                "User-Agent": "VerifyIN-FoodSafety"
-            },
-            timeout=10
+    except ValueError:
+        return render_template(
+            "complaint.html",
+            error=(
+                "Invalid map coordinates. "
+                "Please select the location again. "
+            )
         )
 
-        results = response.json()
-
-        if results:
-
-            latitude = float(results[0]["lat"])
-            longitude = float(results[0]["lon"])
-    except Exception as error:
-
-        print(
-            "SHOP LOCATION ERROR:",
-            repr(error)
-        )
 
     product_name = request.form.get(
         "product_name",
@@ -2558,7 +2709,12 @@ def complaint():
 
         cur = mysql.connection.cursor()
 
-        cur.execute(
+        print("FORM LOCATION:", location)
+        print("FORM LATITUDE:", latitude)
+        print("FORM LONGITUDE:", longitude)
+
+
+        cur.execute (
             """
             INSERT INTO complaints
             (
@@ -2566,6 +2722,8 @@ def complaint():
                 consumer_id,
                 shop_name,
                 location,
+                latitude,
+                longitude,
                 product_name,
                 complaint_description,
                 expiry_date,
@@ -2582,6 +2740,8 @@ def complaint():
                 %s,
                 %s,
                 %s,
+                %s,
+                %s,
                 %s
             )
             """,
@@ -2590,6 +2750,8 @@ def complaint():
                 consumer_id,
                 shop_name,
                 location,
+                latitude,
+                longitude,
                 normalized_product_name,
                 complaint_description,
                 expiry_date,
@@ -4063,7 +4225,75 @@ def admin_logout():
         "/admin/login"
     )
 
+@app.route("/search-location")
+def search_location():
 
+    query = request.args.get(
+        "q",
+        ""
+    ).strip()
+
+    print(
+        "LOCATION SEARCH QUERY:",
+        query
+    )
+
+    if not query:
+
+        print(
+            "EMPTY LOCATION QUERY"
+        )
+
+        return jsonify([])
+
+    try:
+
+        response = requests.get(
+            "https://nominatim.openstreetmap.org/search",
+            params={
+                "q": query,
+                "format": "json",
+                "limit": 5,
+                "addressdetails": 1
+            },
+            headers={
+                "User-Agent":
+                    "VerifyIN-FoodSafety/1.0"
+            },
+            timeout=15
+        )
+
+        print(
+            "NOMINATIM STATUS:",
+            response.status_code
+        )
+
+        print(
+            "NOMINATIM RESPONSE:",
+            response.text[:1000]
+        )
+
+        response.raise_for_status()
+
+        results = response.json()
+
+        print(
+            "NOMINATIM RESULTS COUNT:",
+            len(results)
+        )
+
+        return jsonify(
+            results
+        )
+
+    except Exception as error:
+
+        print(
+            "LOCATION SEARCH ERROR:",
+            repr(error)
+        )
+
+        return jsonify([])
 
 # =========================================================
 # RUN APPLICATION

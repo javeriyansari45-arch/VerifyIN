@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
     ===================================================== */
 
     requestAnimationFrame(function () {
-        document.body.classList.add("page-loaded");
+        document.body.classList.add("page-ready");
     });
 
 
@@ -838,7 +838,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
                 document.body.classList.add(
-                    "page-loaded"
+                    "page-ready"
                 );
 
             }

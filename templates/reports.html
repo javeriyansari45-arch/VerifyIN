@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VerifyIN - Community Safety Map</title>
+    <link rel="icon" type="image/x-icon"
+      href="{{ url_for('static', filename='images/favicon/favicon.ico') }}">
 
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/scan.css') }}">
@@ -26,7 +28,7 @@
                 <div class="brand-logo"><span class="material-symbols-outlined">verified_user</span></div>
                 <div class="brand-text">
                     <div class="brand-name">Verify<span>IN</span></div>
-                    <div class="brand-tagline">Food Safety, Everyone's Right</div>
+                    <div class="brand-tagline">FOOD SAFETY. EVERYONE'S RIGHT</div>
                 </div>
             </div>
 
@@ -119,31 +121,84 @@
     </div>
 
     {% if safety_alerts %}
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+
     <script>
         const alerts = {{ safety_alerts | tojson }};
-        const map = L.map("safetyMap").setView([20.5937, 78.9629], 5);
-        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap contributors" }).addTo(map);
+
+        const map = L.map("safetyMap", {
+            zoomAnimation: true,
+            zoomAnimationThreshold: 4
+        }).setView([20.5937, 78.9629], 5);
+
+        L.tileLayer(
+            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+                maxZoom: 19,
+                attribution: "&copy; OpenStreetMap contributors"
+            }
+        ).addTo(map);
 
         function escapeHtml(value) {
-            return String(value).replace(/[&<>'"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[character]));
+            return String(value).replace(
+                /[&<>'"]/g,
+                character => ({
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    "'": "&#39;",
+                    '"': "&quot;"
+                }[character])
+            );
         }
 
         const bounds = [];
         alerts.forEach(alert => {
-            // A compact locality-level alert area. Report count changes the
-            // popup and colour, not the geographical size of the alert.
-            const radius = 850;
-            const circle = L.circle([alert.latitude, alert.longitude], { color: alert.alert_color, fillColor: alert.alert_color, fillOpacity: 0.30, radius, weight: 2 }).addTo(map);
-            circle.bindPopup(`<strong>${escapeHtml(alert.location)}</strong><br>${alert.report_count} reviewed report${alert.report_count === 1 ? "" : "s"}<br>${escapeHtml(alert.alert_level)}<br><small>Latest report: ${escapeHtml(alert.latest_report_at)}</small>`);
-            bounds.push([alert.latitude, alert.longitude]);
-        });
+            
+            const marker = L.circleMarker(
+                [alert.latitude, alert.longitude],
+                {
+                    radius: 6,
+                    color: "#b42318",
+                    fillColor: "#d92d20",
+                    fillOpacity: 0.9,
+                    weight: 2
+                }
+            ).addTo(map);
 
-        if (bounds.length === 1) map.setView(bounds[0], 13);
-        else if (bounds.length > 1) map.fitBounds(bounds, { padding: [40, 40] });
+            marker.bindPopup(`
+                <strong>${escapeHtml(alert.location)}</strong><br>
+                ${alert.report_count} reviewed report${alert.report_count === 1 ? "" : "s"}<br>
+                ${escapeHtml(alert.alert_level)}<br>
+               <small>Latest report: ${escapeHtml(alert.latest_report_at)}</small>
+               `);
+
+               bounds.push([alert.latitude, alert.longitude]);
+            });
+
+            if (bounds.length === 1) {
+                
+                map.setView(bounds[0], 15, {
+                    animate: true,
+                    duration: 0.8
+               });
+
+            } else if (bounds.length > 1) {
+
+                map.fitBounds(bounds, {
+                    padding: [80, 80],
+                    maxZoom: 15,
+                    animate: true,
+                    duration: 0.8
+                });
+
+            }
     </script>
     {% endif %}
 
-    <script src="{{ url_for('static', filename='js/scan.js') }}"></script>
+<script src="{{ url_for('static', filename='js/scan.js') }}"></script>
+
 </body>
 </html>

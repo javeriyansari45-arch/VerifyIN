@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>VerifyIN - Food Safety Home Page</title>
+    <link rel="icon" type="image/x-icon"
+      href="{{ url_for('static', filename='images/favicon/favicon.ico') }}">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,7 +51,7 @@
             </div>
 
             <div class="brand-tagline">
-                Food Safety. People First.
+                Food Safety. Everyone's Right.
             </div>
         </div>
 
@@ -68,19 +70,19 @@
             <span>Scan Product</span>
         </a>
 
-        <a href="#" class="nav-item">
+        <a href="{{ url_for('ingredient_check') }}" class="nav-item">
             <span class="material-symbols-outlined">biotech</span>
             <span>Ingredient Check</span>
         </a>
 
-        <a href="#" class="nav-item">
+        <a href="{{ url_for('complaint') }}" class="nav-item">
             <span class="material-symbols-outlined">report_problem</span>
             <span>Complaints</span>
         </a>
 
-        <a href="#" class="nav-item">
+        <a href="{{ url_for('reports') }}" class="nav-item">
             <span class="material-symbols-outlined">analytics</span>
-            <span>Reports</span>
+            <span>Safety Map</span>
         </a>
 
     </nav>
@@ -88,10 +90,10 @@
 
     <div class="sidebar-bottom">
 
-        <button class="report-button" type="button">
+        <a href="{{ url_for('complaint') }}" class="report-button">
             <span class="material-symbols-outlined">campaign</span>
             Report an Issue
-        </button>
+        </a>
 
     </div>
 
@@ -250,8 +252,8 @@
 
 
 
-                    <button class="btn-secondary"
-                            type="button">
+                    <a href="{{ url_for('complaint') }}"
+                       class="btn-secondary">
 
                         <span class="material-symbols-outlined">
                             campaign
@@ -259,7 +261,7 @@
 
                         Report an Issue
 
-                    </button>
+                    </a>
 
                 </div>
 
@@ -451,7 +453,7 @@
                 </a>
 
 
-                <a href="#" class="action-card">
+                <a href="{{ url_for('ingredient_check') }}" class="action-card">
 
                     <div class="action-icon purple">
 
@@ -481,7 +483,7 @@
                 </a>
 
 
-                <a href="#" class="action-card">
+                <a href="{{ url_for('complaint') }}" class="action-card">
 
                     <div class="action-icon orange">
 
@@ -632,7 +634,7 @@
 
                         </div>
 
-                        <a href="#">
+                        <a href="{{ url_for('reports') }}">
                             View all
                         </a>
 
@@ -920,7 +922,7 @@
                                 unsafe products and ingredients.
                             </p>
 
-                            <a href="#">
+                            <a href="{{ url_for('reports') }}">
                                 View alerts
 
                                 <span class="material-symbols-outlined">
