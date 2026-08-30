@@ -2649,9 +2649,6 @@ def complaint():
     # SAME CONSUMER
     # + SAME PRODUCT
     # + SAME SHOP
-    # + SAME LOCATION
-    # + WITHIN 30 MINUTES
-    #
     # =====================================================
 
     cur = None
@@ -2674,18 +2671,12 @@ def complaint():
                 AND LOWER(TRIM(shop_name))
                     = LOWER(TRIM(%s))
 
-                AND LOWER(TRIM(location))
-                    = LOWER(TRIM(%s))
-
-                AND created_at >= NOW() - INTERVAL 30 MINUTE
-
             LIMIT 1
             """,
             (
                 consumer_id,
                 normalized_product_name,
                 shop_name,
-                location
             )
         )
 
@@ -4361,6 +4352,10 @@ def admin_logout():
 # SEARCH SHOP / LOCATION
 # =========================================================
 
+# =========================================================
+# SEARCH SHOP / LOCATION
+# =========================================================
+
 @app.route("/search-location")
 def search_location():
 
@@ -4374,23 +4369,214 @@ def search_location():
         ""
     ).strip()
 
-    print("SHOP:", shop_name)
-    print("LOCATION:", location)
+
+    print("\n")
+    print("=" * 80)
+    print("SHOP SEARCH:", shop_name)
+    print("LOCATION SEARCH:", location)
+    print("=" * 80)
+
+
+    # =====================================================
+    # VALIDATION
+    # =====================================================
 
     if not shop_name and not location:
+
+        print(
+            "ERROR: Shop name and location are empty."
+        )
+
         return jsonify([])
+
+
+    # =====================================================
+    # BUILD SEARCH QUERIES
+    # =====================================================
 
     search_queries = []
 
+
+    # -----------------------------------------------------
+    # QUERY 1
+    # Exact shop + complete address
+    # -----------------------------------------------------
+
     if shop_name and location:
+
         search_queries.append(
             f"{shop_name}, {location}, India"
         )
 
+
+    # -----------------------------------------------------
+    # QUERY 2
+    # Complete address only
+    # -----------------------------------------------------
+
     if location:
+
         search_queries.append(
             f"{location}, India"
         )
+
+
+    # -----------------------------------------------------
+    # SPLIT ADDRESS INTO PARTS
+    # -----------------------------------------------------
+
+    location_parts = [
+
+        part.strip()
+
+        for part in location.split(",")
+
+        if part.strip()
+
+    ]
+
+
+    print(
+        "LOCATION PARTS:",
+        location_parts
+    )
+
+
+    # =====================================================
+    # EXTRACT IMPORTANT LOCALITY INFORMATION
+    # =====================================================
+
+    state_name = "Maharashtra"
+
+    city_name = ""
+    locality_name = ""
+
+
+    for part in location_parts:
+
+        part_lower = part.lower()
+
+
+        # -------------------------------------------------
+        # CITY
+        # -------------------------------------------------
+
+        if part_lower in [
+            "kalyan",
+            "dombivli",
+            "bhiwandi",
+            "thane",
+            "mumbai"
+        ]:
+
+            city_name = part
+
+
+        # -------------------------------------------------
+        # LOCALITY
+        # -------------------------------------------------
+
+        if part_lower in [
+            "khadakpada",
+            "gandhar nagar",
+            "ambivali"
+        ]:
+
+            locality_name = part
+
+
+    # -----------------------------------------------------
+    # If locality was not detected,
+    # use the third-last / nearby address component
+    # -----------------------------------------------------
+
+    if not locality_name:
+
+        if len(location_parts) >= 3:
+
+            possible_locality = (
+                location_parts[-3]
+            )
+
+            if len(possible_locality) >= 3:
+
+                locality_name = (
+                    possible_locality
+                )
+
+
+    print(
+        "DETECTED CITY:",
+        city_name
+    )
+
+    print(
+        "DETECTED LOCALITY:",
+        locality_name
+    )
+
+
+    # =====================================================
+    # QUERY 3
+    # Locality + city + state
+    # =====================================================
+
+    if (
+        locality_name
+        and
+        city_name
+    ):
+
+        search_queries.append(
+
+            f"{locality_name}, "
+            f"{city_name}, "
+            f"{state_name}, India"
+
+        )
+
+
+    # =====================================================
+    # QUERY 4
+    # City + state
+    # =====================================================
+
+    if city_name:
+
+        search_queries.append(
+
+            f"{city_name}, "
+            f"{state_name}, India"
+
+        )
+
+
+    # =====================================================
+    # QUERY 5
+    # SHOP + LOCALITY + CITY
+    # =====================================================
+
+    if (
+        shop_name
+        and
+        locality_name
+        and
+        city_name
+    ):
+
+        search_queries.append(
+
+            f"{shop_name}, "
+            f"{locality_name}, "
+            f"{city_name}, "
+            f"{state_name}, India"
+
+        )
+
+
+    # =====================================================
+    # REMOVE DUPLICATE QUERIES
+    # =====================================================
 
     search_queries = list(
         dict.fromkeys(
@@ -4398,88 +4584,444 @@ def search_location():
         )
     )
 
+
+    print(
+        "SEARCH QUERIES:",
+        search_queries
+    )
+
+
+    # =====================================================
+    # SEARCH NOMINATIM
+    # =====================================================
+
     try:
 
         all_results = []
 
+
         for search_query in search_queries:
 
+            print("\n")
             print(
                 "NOMINATIM QUERY:",
                 search_query
             )
+
 
             response = requests.get(
 
                 "https://nominatim.openstreetmap.org/search",
 
                 params={
-                    "q": search_query,
-                    "format": "json",
-                    "limit": 10,
-                    "addressdetails": 1,
-                    "countrycodes": "in"
+
+                    "q":
+                        search_query,
+
+                    "format":
+                        "json",
+
+                    "limit":
+                        10,
+
+                    "addressdetails":
+                        1,
+
+                    "countrycodes":
+                        "in"
+
                 },
 
                 headers={
+
                     "User-Agent":
                         "VerifyIN-FoodSafety/1.0"
+
                 },
 
                 timeout=15
+
             )
+
 
             print(
                 "NOMINATIM STATUS:",
                 response.status_code
             )
 
+
             response.raise_for_status()
+
 
             results = response.json()
 
+
+            print(
+                "RESULT COUNT:",
+                len(results)
+            )
+
+
             if results:
+
                 all_results.extend(
                     results
                 )
 
+
+        # =================================================
+        # REMOVE DUPLICATE COORDINATES
+        # =================================================
+
         unique_results = []
 
-        seen = set()
+        seen_coordinates = set()
+
 
         for result in all_results:
 
-            key = (
-                result.get("lat"),
-                result.get("lon"),
-                result.get("display_name")
+            latitude = result.get(
+                "lat"
             )
 
-            if key not in seen:
+            longitude = result.get(
+                "lon"
+            )
 
-                seen.add(key)
 
-                unique_results.append(
-                    result
-                )
+            if not latitude or not longitude:
+
+                continue
+
+
+            coordinate_key = (
+                latitude,
+                longitude
+            )
+
+
+            if coordinate_key in seen_coordinates:
+
+                continue
+
+
+            seen_coordinates.add(
+                coordinate_key
+            )
+
+
+            unique_results.append(
+                result
+            )
+
 
         print(
-            "FINAL RESULTS:",
-            unique_results
+            "\nUNIQUE RESULT COUNT:",
+            len(unique_results)
         )
 
-        return jsonify(
-            unique_results[:10]
+
+        # =================================================
+        # FIRST PRIORITY:
+        # FIND ACTUAL SHOP / STORE POI
+        # =================================================
+
+        shop_result = None
+
+
+        normalized_shop = (
+            shop_name
+            .lower()
+            .strip()
         )
+
+
+        if normalized_shop:
+
+            # Remove punctuation for comparison
+
+            normalized_shop_clean = "".join(
+
+                character
+
+                for character
+                in normalized_shop
+
+                if character.isalnum()
+
+            )
+
+
+            for result in unique_results:
+
+                result_name = str(
+
+                    result.get(
+                        "name",
+                        ""
+                    )
+
+                ).lower().strip()
+
+
+                result_display = str(
+
+                    result.get(
+                        "display_name",
+                        ""
+                    )
+
+                ).lower()
+
+
+                result_name_clean = "".join(
+
+                    character
+
+                    for character
+                    in result_name
+
+                    if character.isalnum()
+
+                )
+
+
+                # -----------------------------------------
+                # Exact / partial shop name match
+                # -----------------------------------------
+
+                if (
+
+                    result_name_clean
+                    and
+
+                    (
+                        result_name_clean
+                        ==
+                        normalized_shop_clean
+
+                        or
+
+                        normalized_shop_clean
+                        in
+                        result_name_clean
+
+                        or
+
+                        result_name_clean
+                        in
+                        normalized_shop_clean
+                    )
+
+                ):
+
+                    shop_result = result
+
+                    break
+
+
+                # -----------------------------------------
+                # Shop name inside display name
+                # -----------------------------------------
+
+                if (
+
+                    normalized_shop_clean
+                    and
+
+                    normalized_shop_clean
+                    in
+                    "".join(
+
+                        character
+
+                        for character
+                        in result_display
+
+                        if character.isalnum()
+
+                    )
+
+                ):
+
+                    shop_result = result
+
+                    break
+
+
+        # =================================================
+        # ACTUAL SHOP FOUND
+        # =================================================
+
+        if shop_result:
+
+            print(
+                "\nEXACT SHOP RESULT FOUND:"
+            )
+
+            print(
+                shop_result
+            )
+
+
+            return jsonify(
+                [
+                    shop_result
+                ]
+            )
+
+
+        # =================================================
+        # SHOP NOT FOUND
+        #
+        # IMPORTANT:
+        # Do NOT pretend a locality is the shop.
+        # Return the best locality only so JavaScript
+        # can move the map near the address.
+        # =================================================
+
+        location_result = None
+
+
+        # -------------------------------------------------
+        # Prefer locality / neighbourhood
+        # -------------------------------------------------
+
+        preferred_types = [
+
+            "neighbourhood",
+            "quarter",
+            "suburb",
+            "village",
+            "town",
+            "city"
+
+        ]
+
+
+        for preferred_type in preferred_types:
+
+            for result in unique_results:
+
+                result_type = str(
+
+                    result.get(
+                        "type",
+                        ""
+                    )
+
+                ).lower()
+
+
+                if result_type == preferred_type:
+
+                    location_result = result
+
+                    break
+
+
+            if location_result:
+
+                break
+
+
+        # =================================================
+        # FALLBACK:
+        # ANY RESULT WITH VALID COORDINATES
+        # =================================================
+
+        if location_result is None:
+
+            for result in unique_results:
+
+                if (
+
+                    result.get("lat")
+                    and
+                    result.get("lon")
+
+                ):
+
+                    location_result = result
+
+                    break
+
+
+        # =================================================
+        # NOTHING FOUND
+        # =================================================
+
+        if location_result is None:
+
+            print(
+                "\nNO LOCATION FOUND"
+            )
+
+            print(
+                "=" * 80
+            )
+
+            return jsonify([])
+
+
+        # =================================================
+        # RETURN LOCALITY
+        # =================================================
+
+        print(
+            "\nEXACT SHOP NOT FOUND."
+        )
+
+        print(
+            "BEST LOCALITY RESULT:",
+            location_result
+        )
+
+
+        print(
+            "=" * 80
+        )
+
+
+        return jsonify(
+            [
+                location_result
+            ]
+        )
+
+
+    # =====================================================
+    # ERROR HANDLING
+    # =====================================================
+
+    except requests.exceptions.RequestException as error:
+
+        print(
+            "\nNOMINATIM REQUEST ERROR:",
+            repr(error)
+        )
+
+        print(
+            "=" * 80
+        )
+
+        return jsonify([])
+
 
     except Exception as error:
 
         print(
-            "LOCATION SEARCH ERROR:",
+            "\nLOCATION SEARCH ERROR:",
             repr(error)
         )
 
+        print(
+            "=" * 80
+        )
+
         return jsonify([])
+
+    
 # =========================================================
 # RUN APPLICATION
 # =========================================================
