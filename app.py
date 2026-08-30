@@ -1926,104 +1926,104 @@ def home():
 
 
 # =========================================================
-# REPORTS
+# REPORTS / SAFETY MAP
 # =========================================================
 
 @app.route("/reports")
 def reports():
 
-    cur = mysql.connection.cursor()
+    cur = None
 
-    # =========================================================
-    # SCAN HISTORY
-    # =========================================================
+    try:
 
-    cur.execute(
-        """
-        SELECT
-            product_name,
-            status,
-            risk_score,
-            created_at
-        FROM scans
-        ORDER BY created_at DESC
-        LIMIT 15
-        """
-    )
+        cur = mysql.connection.cursor()
 
-    scan_rows = cur.fetchall()
+        # =====================================================
+        # SCAN HISTORY
+        # =====================================================
 
-
-    # =========================================================
-    # INGREDIENT HISTORY
-    # =========================================================
-
-    cur.execute(
-        """
-        SELECT
-            ingredients_text,
-            source,
-            risky_count,
-            created_at
-        FROM ingredient_checks
-        ORDER BY created_at DESC
-        LIMIT 15
-        """
-    )
-
-    ingredient_rows = cur.fetchall()
-
-
-    # =========================================================
-    # COMPLAINT HISTORY
-    # =========================================================
-
-    cur.execute(
-        """
-        SELECT
-            complaint_id,
-            shop_name,
-            product_name
-        FROM complaints
-        ORDER BY id DESC
-        LIMIT 15
-        """
-    )
-
-    complaint_rows = cur.fetchall()
-
-
-    # =========================================================
-    # SAFETY MAP ALERTS
-    #
-    # Each shop gets one marker.
-    # The marker coordinates come from an actual latest complaint
-    # record, not MIN() or AVG() coordinates.
-    # =========================================================
-
-    cur.execute(
-        """
-        SELECT
-            c.shop_name,
-            c.location,
-            grouped.report_count,
-            grouped.latest_report_at,
-            c.latitude,
-            c.longitude
-
-        FROM complaints c
-
-        INNER JOIN (
-
+        cur.execute(
+            """
             SELECT
-                LOWER(TRIM(shop_name)) AS shop_key,
-                LOWER(TRIM(location)) AS location_key,
+                product_name,
+                status,
+                risk_score,
+                created_at
+            FROM scans
+            ORDER BY created_at DESC
+            LIMIT 15
+            """
+        )
 
-                COUNT(*) AS report_count,
+        scan_rows = cur.fetchall()
 
-                MAX(created_at) AS latest_report_at,
 
-                MAX(id) AS latest_complaint_id
+        # =====================================================
+        # INGREDIENT HISTORY
+        # =====================================================
+
+        cur.execute(
+            """
+            SELECT
+                ingredients_text,
+                source,
+                risky_count,
+                created_at
+            FROM ingredient_checks
+            ORDER BY created_at DESC
+            LIMIT 15
+            """
+        )
+
+        ingredient_rows = cur.fetchall()
+
+
+        # =====================================================
+        # COMPLAINT HISTORY
+        # =====================================================
+
+        cur.execute(
+            """
+            SELECT
+                complaint_id,
+                shop_name,
+                product_name
+            FROM complaints
+            ORDER BY id DESC
+            LIMIT 15
+            """
+        )
+
+        complaint_rows = cur.fetchall()
+
+
+        # =====================================================
+        # SAFETY MAP
+        #
+        # IMPORTANT:
+        # ONE MARKER = ONE COMPLAINT LOCATION
+        #
+        # We DO NOT:
+        # - group by locality
+        # - average coordinates
+        # - use a locality centre
+        #
+        # Every complaint uses the exact latitude/longitude
+        # that was stored when the complaint was submitted.
+        # =====================================================
+
+        cur.execute(
+            """
+            SELECT
+                id,
+                complaint_id,
+                shop_name,
+                location,
+                product_name,
+                status,
+                created_at,
+                latitude,
+                longitude
 
             FROM complaints
 
@@ -2037,32 +2037,59 @@ def reports():
                     'Resolved'
                 )
 
-                AND shop_name IS NOT NULL
-                AND TRIM(shop_name) <> ''
-
-                AND location IS NOT NULL
-                AND TRIM(location) <> ''
-
                 AND latitude IS NOT NULL
                 AND longitude IS NOT NULL
 
-            GROUP BY
-                LOWER(TRIM(shop_name)),
-                LOWER(TRIM(location))
+            ORDER BY created_at DESC
+            """
+        )
 
-        ) AS grouped
+        alert_rows = cur.fetchall()
 
-            ON c.id = grouped.latest_complaint_id
+        print(
+            "================================================"
+        )
+        print(
+            "MAP COMPLAINT COUNT:",
+            len(alert_rows)
+        )
+        print(
+            "MAP ALERT ROWS:",
+            alert_rows
+        )
+        print(
+            "================================================"
+        )
 
-        ORDER BY
-            grouped.report_count DESC,
-            grouped.latest_report_at DESC
-        """
-    )
-    alert_rows = cur.fetchall()
-    print("MAP ALERT ROWS:", alert_rows)
 
-    cur.close()
+    except Exception as error:
+
+        print(
+            "=== REPORTS DATABASE ERROR ==="
+        )
+
+        print(
+            repr(error)
+        )
+
+        return render_template(
+            "reports.html",
+            scan_history=[],
+            ingredient_history=[],
+            complaint_history=[],
+            safety_alerts=[],
+            error="Could not load the safety map."
+        )
+
+
+    finally:
+
+        if cur:
+
+            try:
+                cur.close()
+            except Exception:
+                pass
 
 
     # =========================================================
@@ -2070,13 +2097,15 @@ def reports():
     # =========================================================
 
     scan_history = [
+
         {
-            "product_name": r[0],
-            "status": r[1],
-            "risk_score": r[2],
-            "created_at": r[3]
+            "product_name": row[0],
+            "status": row[1],
+            "risk_score": row[2],
+            "created_at": row[3]
         }
-        for r in scan_rows
+
+        for row in scan_rows
     ]
 
 
@@ -2085,13 +2114,15 @@ def reports():
     # =========================================================
 
     ingredient_history = [
+
         {
-            "ingredients_text": r[0],
-            "source": r[1],
-            "risky_count": r[2],
-            "created_at": r[3]
+            "ingredients_text": row[0],
+            "source": row[1],
+            "risky_count": row[2],
+            "created_at": row[3]
         }
-        for r in ingredient_rows
+
+        for row in ingredient_rows
     ]
 
 
@@ -2100,67 +2131,105 @@ def reports():
     # =========================================================
 
     complaint_history = [
+
         {
-            "complaint_id": r[0],
-            "shop_name": r[1],
-            "product_name": r[2]
+            "complaint_id": row[0],
+            "shop_name": row[1],
+            "product_name": row[2]
         }
-        for r in complaint_rows
+
+        for row in complaint_rows
     ]
 
 
     # =========================================================
-    # CREATE MAP ALERT DATA
+    # CREATE MAP DATA
     # =========================================================
 
     safety_alerts = []
 
+
     for row in alert_rows:
 
-        report_count = int(row[2] or 0)
+        complaint_database_id = row[0]
+        complaint_id = row[1]
+        shop_name = row[2] or "Unknown shop"
+        location = row[3] or "Location unavailable"
+        product_name = row[4] or "Unknown product"
+        status = row[5] or "Pending"
+        created_at = row[6]
+        latitude = row[7]
+        longitude = row[8]
 
-        if report_count >= 6:
 
-            alert_level = "High report volume"
-            alert_color = "#b42318"
+        # -----------------------------------------------------
+        # MARKER TYPE / LEVEL
+        # -----------------------------------------------------
 
-        elif report_count >= 3:
+        # One complaint = one marker.
+        # The status is shown in the popup.
 
-            alert_level = "Multiple reports"
-            alert_color = "#c76a00"
+        if status == "Resolved":
+
+            alert_level = "Resolved"
+
+        elif status in (
+            "Under Review",
+            "Investigating",
+            "Escalated",
+            "Action Taken"
+        ):
+
+            alert_level = "Reviewed"
 
         else:
 
-            alert_level = "Monitor"
-            alert_color = "#9a6700"
+            alert_level = "Pending"
 
 
         safety_alerts.append({
 
-            "shop_name": row[0],
+            "database_id":
+                complaint_database_id,
 
-            "location": row[1],
+            "complaint_id":
+                complaint_id,
 
-            "report_count": report_count,
+            "shop_name":
+                shop_name,
 
-            "latest_report_at": (
-                row[3].strftime("%d %b %Y")
-                if row[3]
-                else "Not available"
-            ),
+            "location":
+                location,
 
-            "latitude": float(row[4]),
+            "product_name":
+                product_name,
 
-            "longitude": float(row[5]),
+            "status":
+                status,
 
-            "alert_level": alert_level,
+            "alert_level":
+                alert_level,
 
-            "alert_color": alert_color
+            "reported_at":
+                (
+                    created_at.strftime("%d %b %Y")
+                    if created_at
+                    else "Not available"
+                ),
+
+            # IMPORTANT:
+            # USE STORED COMPLAINT COORDINATES DIRECTLY
+
+            "latitude":
+                float(latitude),
+
+            "longitude":
+                float(longitude)
         })
 
 
     # =========================================================
-    # RENDER PAGE
+    # RENDER REPORTS PAGE
     # =========================================================
 
     return render_template(
@@ -2175,6 +2244,7 @@ def reports():
 
         safety_alerts=safety_alerts
     )
+
 
 # =========================================================
 # INGREDIENT CHECK
@@ -2427,6 +2497,7 @@ def complaint():
             "complaint.html"
         )
 
+
     # =====================================================
     # FORM DATA
     # =====================================================
@@ -2451,32 +2522,46 @@ def complaint():
         ""
     ).strip()
 
+
+    # =====================================================
+    # VALIDATE MAP LOCATION
+    # =====================================================
+
     try:
+
         if not latitude_raw or not longitude_raw:
+
             return render_template(
                 "complaint.html",
                 error=(
-                    "Please selct the exact shop location "
+                    "Please select the exact shop location "
                     "on the map before submitting."
                 )
             )
-        latitude=float(latitude_raw)
-        longitude=float(longitude_raw)
+
+        latitude = float(latitude_raw)
+        longitude = float(longitude_raw)
 
     except ValueError:
+
         return render_template(
             "complaint.html",
             error=(
                 "Invalid map coordinates. "
-                "Please select the location again. "
+                "Please select the location again."
             )
         )
 
+
+    # =====================================================
+    # PRODUCT + COMPLAINT DATA
+    # =====================================================
 
     product_name = request.form.get(
         "product_name",
         ""
     ).strip()
+
     complaint_description = request.form.get(
         "complaint_description",
         ""
@@ -2486,6 +2571,7 @@ def complaint():
         "expiry_date",
         ""
     ).strip()
+
 
     # =====================================================
     # REQUIRED FIELDS
@@ -2501,6 +2587,7 @@ def complaint():
             "complaint.html",
             error="Please fill in all required fields."
         )
+
 
     # =====================================================
     # NORMALIZE PRODUCT NAME
@@ -2518,6 +2605,7 @@ def complaint():
             "complaint.html",
             error="Please enter a valid product name."
         )
+
 
     # =====================================================
     # PARSE EXPIRY DATE
@@ -2540,6 +2628,7 @@ def complaint():
                 error="Invalid expiry date."
             )
 
+
     # =====================================================
     # GET / CREATE ANONYMOUS CONSUMER ID
     # =====================================================
@@ -2551,11 +2640,22 @@ def complaint():
         consumer_id
     )
 
+
     # =====================================================
-    # CHECK SAME CONSUMER + SAME PRODUCT
+    # CHECK DUPLICATE COMPLAINT
+    #
+    # DUPLICATE ONLY IF:
+    #
+    # SAME CONSUMER
+    # + SAME PRODUCT
+    # + SAME SHOP
+    # + SAME LOCATION
+    # + WITHIN 30 MINUTES
+    #
     # =====================================================
 
     cur = None
+    duplicate = None
 
     try:
 
@@ -2567,13 +2667,25 @@ def complaint():
             FROM complaints
             WHERE
                 consumer_id = %s
+
                 AND LOWER(TRIM(product_name))
                     = LOWER(TRIM(%s))
+
+                AND LOWER(TRIM(shop_name))
+                    = LOWER(TRIM(%s))
+
+                AND LOWER(TRIM(location))
+                    = LOWER(TRIM(%s))
+
+                AND created_at >= NOW() - INTERVAL 30 MINUTE
+
             LIMIT 1
             """,
             (
                 consumer_id,
-                normalized_product_name
+                normalized_product_name,
+                shop_name,
+                location
             )
         )
 
@@ -2603,8 +2715,10 @@ def complaint():
 
             try:
                 cur.close()
+
             except Exception:
                 pass
+
 
     # =====================================================
     # DUPLICATE FOUND
@@ -2623,10 +2737,11 @@ def complaint():
             "complaint.html",
             error=(
                 "You have already submitted a complaint "
-                "for this product. "
+                "for this product at this shop recently. "
                 f"Complaint ID: {existing_complaint_id}"
             )
         )
+
 
     # =====================================================
     # CLOUDINARY PHOTO
@@ -2655,6 +2770,7 @@ def complaint():
                         "Use JPG, JPEG, PNG, or WEBP."
                     )
                 )
+
 
             # -------------------------------------------------
             # UPLOAD TO CLOUDINARY
@@ -2690,6 +2806,7 @@ def complaint():
                     )
                 )
 
+
     # =====================================================
     # GENERATE COMPLAINT ID
     # =====================================================
@@ -2698,6 +2815,7 @@ def complaint():
         "VRF-"
         + uuid.uuid4().hex[:10].upper()
     )
+
 
     # =====================================================
     # INSERT COMPLAINT
@@ -2709,12 +2827,23 @@ def complaint():
 
         cur = mysql.connection.cursor()
 
-        print("FORM LOCATION:", location)
-        print("FORM LATITUDE:", latitude)
-        print("FORM LONGITUDE:", longitude)
+        print(
+            "FORM LOCATION:",
+            location
+        )
+
+        print(
+            "FORM LATITUDE:",
+            latitude
+        )
+
+        print(
+            "FORM LONGITUDE:",
+            longitude
+        )
 
 
-        cur.execute (
+        cur.execute(
             """
             INSERT INTO complaints
             (
@@ -2760,7 +2889,9 @@ def complaint():
             )
         )
 
+
         mysql.connection.commit()
+
 
         print(
             "================================================"
@@ -2782,8 +2913,19 @@ def complaint():
         )
 
         print(
+            "SHOP:",
+            shop_name
+        )
+
+        print(
+            "LOCATION:",
+            location
+        )
+
+        print(
             "================================================"
         )
+
 
     except Exception as error:
 
@@ -2796,49 +2938,37 @@ def complaint():
         )
 
         try:
+
             mysql.connection.rollback()
+
         except Exception:
             pass
 
-        error_text = str(error).lower()
-
-        # -------------------------------------------------
-        # MYSQL UNIQUE CONSTRAINT
-        # -------------------------------------------------
-
-        if (
-            "unique_consumer_product"
-            in error_text
-            or "duplicate entry"
-            in error_text
-        ):
-
-            return render_template(
-                "complaint.html",
-                error=(
-                    "You have already submitted a complaint "
-                    "for this product."
-                )
-            )
 
         # -------------------------------------------------
         # OTHER DATABASE ERROR
         # -------------------------------------------------
-    
-        #=== COMPLAINT INSERT ERROR === #   
+
         return render_template(
             "complaint.html",
-            error=f"Could not submit complaint. Please try again. ({error})"
+            error=(
+                "Could not submit complaint. "
+                "Please try again."
+            )
         )
+
 
     finally:
 
         if cur:
 
             try:
+
                 cur.close()
+
             except Exception:
                 pass
+
 
     # =====================================================
     # STORE COMPLAINT ID IN SESSION
@@ -2848,6 +2978,7 @@ def complaint():
         "submitted_complaint_id"
     ] = complaint_id
 
+
     # =====================================================
     # CREATE REDIRECT RESPONSE
     # =====================================================
@@ -2856,13 +2987,14 @@ def complaint():
         "/complaint-submitted"
     )
 
+
     # =====================================================
     # SAVE ANONYMOUS CONSUMER ID IN BROWSER COOKIE
-    # =====================================================
     #
-    # This is what allows the same browser to be recognized
+    # This allows the same browser to be recognized
     # when the user comes back later.
     #
+    # =====================================================
 
     response.set_cookie(
         "verifyin_consumer_id",
@@ -2873,16 +3005,12 @@ def complaint():
         secure=False
     )
 
+
     # =====================================================
     # RETURN RESPONSE
     # =====================================================
 
     return response
-
-
-# =========================================================
-# COMPLAINT SUBMITTED
-# =========================================================
 
 # =========================================================
 # COMPLAINT SUBMITTED
@@ -4225,65 +4353,123 @@ def admin_logout():
         "/admin/login"
     )
 
+# =========================================================
+# LOCATION SEARCH
+# =========================================================
+
+# =========================================================
+# SEARCH SHOP / LOCATION
+# =========================================================
+
 @app.route("/search-location")
 def search_location():
 
-    query = request.args.get(
-        "q",
+    shop_name = request.args.get(
+        "shop",
         ""
     ).strip()
 
-    print(
-        "LOCATION SEARCH QUERY:",
-        query
-    )
+    location = request.args.get(
+        "location",
+        ""
+    ).strip()
 
-    if not query:
+    print("SHOP:", shop_name)
+    print("LOCATION:", location)
 
-        print(
-            "EMPTY LOCATION QUERY"
+    if not shop_name and not location:
+        return jsonify([])
+
+    search_queries = []
+
+    if shop_name and location:
+        search_queries.append(
+            f"{shop_name}, {location}, India"
         )
 
-        return jsonify([])
+    if location:
+        search_queries.append(
+            f"{location}, India"
+        )
+
+    search_queries = list(
+        dict.fromkeys(
+            search_queries
+        )
+    )
 
     try:
 
-        response = requests.get(
-            "https://nominatim.openstreetmap.org/search",
-            params={
-                "q": query,
-                "format": "json",
-                "limit": 5,
-                "addressdetails": 1
-            },
-            headers={
-                "User-Agent":
-                    "VerifyIN-FoodSafety/1.0"
-            },
-            timeout=15
-        )
+        all_results = []
+
+        for search_query in search_queries:
+
+            print(
+                "NOMINATIM QUERY:",
+                search_query
+            )
+
+            response = requests.get(
+
+                "https://nominatim.openstreetmap.org/search",
+
+                params={
+                    "q": search_query,
+                    "format": "json",
+                    "limit": 10,
+                    "addressdetails": 1,
+                    "countrycodes": "in"
+                },
+
+                headers={
+                    "User-Agent":
+                        "VerifyIN-FoodSafety/1.0"
+                },
+
+                timeout=15
+            )
+
+            print(
+                "NOMINATIM STATUS:",
+                response.status_code
+            )
+
+            response.raise_for_status()
+
+            results = response.json()
+
+            if results:
+                all_results.extend(
+                    results
+                )
+
+        unique_results = []
+
+        seen = set()
+
+        for result in all_results:
+
+            key = (
+                result.get("lat"),
+                result.get("lon"),
+                result.get("display_name")
+            )
+
+            if key not in seen:
+
+                seen.add(key)
+
+                unique_results.append(
+                    result
+                )
 
         print(
-            "NOMINATIM STATUS:",
-            response.status_code
-        )
-
-        print(
-            "NOMINATIM RESPONSE:",
-            response.text[:1000]
-        )
-
-        response.raise_for_status()
-
-        results = response.json()
-
-        print(
-            "NOMINATIM RESULTS COUNT:",
-            len(results)
+            "FINAL RESULTS:",
+            unique_results
         )
 
         return jsonify(
-            results
+            unique_results[:10]
         )
 
     except Exception as error:
@@ -4294,7 +4480,6 @@ def search_location():
         )
 
         return jsonify([])
-
 # =========================================================
 # RUN APPLICATION
 # =========================================================

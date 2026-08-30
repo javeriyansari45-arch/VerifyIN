@@ -121,84 +121,205 @@
     </div>
 
     {% if safety_alerts %}
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-        crossorigin=""></script>
 
-    <script>
-        const alerts = {{ safety_alerts | tojson }};
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+></script>
 
-        const map = L.map("safetyMap", {
-            zoomAnimation: true,
-            zoomAnimationThreshold: 4
-        }).setView([20.5937, 78.9629], 5);
+<script>
 
-        L.tileLayer(
-            "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-            {
-                maxZoom: 19,
-                attribution: "&copy; OpenStreetMap contributors"
-            }
-        ).addTo(map);
+    const alerts = {{ safety_alerts | tojson }};
 
-        function escapeHtml(value) {
-            return String(value).replace(
-                /[&<>'"]/g,
-                character => ({
-                    "&": "&amp;",
-                    "<": "&lt;",
-                    ">": "&gt;",
-                    "'": "&#39;",
-                    '"': "&quot;"
-                }[character])
+
+    // =====================================================
+    // CREATE MAP
+    // =====================================================
+
+    const map = L.map("safetyMap").setView(
+        [19.0760, 72.8777],
+        11
+    );
+
+
+    L.tileLayer(
+        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            maxZoom: 19,
+
+            attribution:
+                "&copy; OpenStreetMap contributors"
+        }
+    ).addTo(map);
+
+
+    // =====================================================
+    // ESCAPE HTML
+    // =====================================================
+
+    function escapeHtml(value) {
+
+        return String(value).replace(
+            /[&<>'"]/g,
+
+            character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                "'": "&#39;",
+                '"': "&quot;"
+            }[character])
+        );
+    }
+
+
+    // =====================================================
+    // ADD EACH COMPLAINT AS ITS OWN MARKER
+    // =====================================================
+
+    const bounds = [];
+
+
+    alerts.forEach(alert => {
+
+        const latitude =
+            Number(alert.latitude);
+
+        const longitude =
+            Number(alert.longitude);
+
+
+        // Ignore invalid coordinates
+
+        if (
+            Number.isNaN(latitude)
+            ||
+            Number.isNaN(longitude)
+        ) {
+            console.warn(
+                "Invalid complaint coordinates:",
+                alert
             );
+
+            return;
         }
 
-        const bounds = [];
-        alerts.forEach(alert => {
-            
-            const marker = L.circleMarker(
-                [alert.latitude, alert.longitude],
-                {
-                    radius: 6,
-                    color: "#b42318",
-                    fillColor: "#d92d20",
-                    fillOpacity: 0.9,
-                    weight: 2
-                }
-            ).addTo(map);
 
-            marker.bindPopup(`
-                <strong>${escapeHtml(alert.location)}</strong><br>
-                ${alert.report_count} reviewed report${alert.report_count === 1 ? "" : "s"}<br>
-                ${escapeHtml(alert.alert_level)}<br>
-               <small>Latest report: ${escapeHtml(alert.latest_report_at)}</small>
-               `);
+        // -------------------------------------------------
+        // EXACT SHOP MARKER
+        // -------------------------------------------------
 
-               bounds.push([alert.latitude, alert.longitude]);
-            });
+        const marker =
+            L.marker([
+                latitude,
+                longitude
+            ]).addTo(map);
 
-            if (bounds.length === 1) {
-                
-                map.setView(bounds[0], 15, {
-                    animate: true,
-                    duration: 0.8
-               });
 
-            } else if (bounds.length > 1) {
+        // -------------------------------------------------
+        // POPUP
+        // -------------------------------------------------
 
-                map.fitBounds(bounds, {
-                    padding: [80, 80],
-                    maxZoom: 15,
-                    animate: true,
-                    duration: 0.8
-                });
+        marker.bindPopup(`
 
+            <div style="min-width:240px">
+
+                <strong>
+                    ${escapeHtml(alert.shop_name)}
+                </strong>
+
+                <br>
+
+                <span>
+                    ${escapeHtml(alert.location)}
+                </span>
+
+                <hr style="
+                    margin:8px 0;
+                    border:0;
+                    border-top:1px solid #ddd;
+                ">
+
+                <strong>
+                    Product:
+                </strong>
+
+                ${escapeHtml(alert.product_name)}
+
+                <br>
+
+                <strong>
+                    Complaint ID:
+                </strong>
+
+                ${escapeHtml(alert.complaint_id)}
+
+                <br>
+
+                <strong>
+                    Status:
+                </strong>
+
+                ${escapeHtml(alert.status)}
+
+                <br>
+
+                <strong>
+                    Reported:
+                </strong>
+
+                ${escapeHtml(alert.reported_at)}
+
+            </div>
+
+        `);
+
+
+        bounds.push([
+            latitude,
+            longitude
+        ]);
+
+    });
+
+
+    // =====================================================
+    // FIT MAP TO ALL COMPLAINT MARKERS
+    // =====================================================
+
+    if (bounds.length === 1) {
+
+        map.setView(
+            bounds[0],
+            17
+        );
+
+    }
+    else if (bounds.length > 1) {
+
+        map.fitBounds(
+            bounds,
+            {
+                padding: [50, 50]
             }
-    </script>
-    {% endif %}
+        );
+    }
 
-<script src="{{ url_for('static', filename='js/scan.js') }}"></script>
+
+    // =====================================================
+    // FIX LEAFLET SIZE
+    // =====================================================
+
+    setTimeout(() => {
+
+        map.invalidateSize();
+
+    }, 300);
+
+</script>
+
+{% endif %}
 
 </body>
 </html>

@@ -852,865 +852,12 @@
         </div>
 
     </main>
-
-</div>
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>VerifyIN - File a Complaint</title>
-    <link rel="icon" type="image/x-icon"
-      href="{{ url_for('static', filename='images/favicon/favicon.ico') }}">
-
-    <!-- SAME FONTS AS SCAN PAGE -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet">
-    
-
-    <!-- SAME MATERIAL ICONS -->
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,0..200"
-          rel="stylesheet">
-
-    <!-- SAME THEME AS SCAN PAGE -->
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/theme.css') }}">
-
-    <!-- COMPLAINT PAGE -->
-     <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/complaint.css') }}">
-    
-          
-    <link rel="stylesheet"
-          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    >
-    
-    
-</head>
-
-<body class="complaint-page">
-
-<!-- =====================================================
-     DECORATIVE DOODLES
-===================================================== -->
-
-<div class="doodle-layer" aria-hidden="true">
-    <span class="doodle doodle-1">✦</span>
-    <span class="doodle doodle-2">⌁</span>
-    <span class="doodle doodle-3">✿</span>
-    <span class="doodle doodle-4">◌</span>
-    <span class="doodle doodle-5">♡</span>
-    <span class="doodle doodle-6">✧</span>
-    <span class="doodle doodle-7">⌁</span>
-    <span class="doodle doodle-8">✦</span>
 </div>
 
 
-<div class="app">
-
-    <!-- =================================================
-         SIDEBAR
-    ================================================== -->
-
-    <aside class="sidebar" id="sidebar">
-
-        <div class="brand">
-
-            <div class="brand-logo">
-                <span class="material-symbols-outlined">
-                    verified_user
-                </span>
-            </div>
-
-            <div class="brand-text">
-                <div class="brand-name">
-                    Verify<span>IN</span>
-                </div>
-
-                <div class="brand-tagline">
-                   FOOD SAFETY. EVERYONE'S RIGHT
-                </div>
-            </div>
-
-        </div>
-
-
-        <nav class="sidebar-nav">
-
-            <a href="{{ url_for('home') }}"
-               class="nav-item">
-
-                <span class="material-symbols-outlined">
-                    home
-                </span>
-
-                <span>Home</span>
-
-            </a>
-
-
-            <a href="{{ url_for('scan') }}"
-               class="nav-item">
-
-                <span class="material-symbols-outlined">
-                    qr_code_scanner
-                </span>
-
-                <span>Scan Product</span>
-
-            </a>
-
-
-            <a href="{{ url_for('ingredient_check') }}"
-               class="nav-item">
-
-                <span class="material-symbols-outlined">
-                    biotech
-                </span>
-
-                <span>Ingredient Check</span>
-
-            </a>
-
-
-            <a href="{{ url_for('complaint') }}"
-               class="nav-item active">
-
-                <span class="material-symbols-outlined">
-                    report_problem
-                </span>
-
-                <span>Complaints</span>
-
-            </a>
-
-
-            <a href="{{ url_for('reports') }}"
-               class="nav-item">
-
-                <span class="material-symbols-outlined">
-                    analytics
-                </span>
-
-                <span>Safety Map</span>
-
-            </a>
-
-        </nav>
-
-
-        <div class="sidebar-info">
-
-            <h3>Anonymous by design</h3>
-
-            <p>
-                We don't ask for your name or contact information.
-                You'll receive a complaint ID to check your status later.
-            </p>
-
-        </div>
-
-    </aside>
-
-
-    <!-- =================================================
-         MAIN
-    ================================================== -->
-
-    <main class="main">
-
-
-        <!-- =================================================
-             TOPBAR
-        ================================================== -->
-
-        <header class="topbar">
-
-            <button class="mobile-menu"
-                    id="mobileMenuBtn"
-                    type="button">
-
-                <span class="material-symbols-outlined">
-                    menu
-                </span>
-
-            </button>
-
-
-            <div class="search-box">
-
-                <span class="material-symbols-outlined">
-                    search
-                </span>
-
-                <input
-                    type="text"
-                    placeholder="Search for products, ingredients, reports..."
-                    id="globalSearch"
-                >
-
-            </div>
-
-
-            <div class="top-actions">
-
-                <button class="icon-button notification-button"
-                        type="button">
-
-                    <span class="material-symbols-outlined">
-                        notifications
-                    </span>
-
-                </button>
-
-            </div>
-
-        </header>
-
-
-        <!-- =================================================
-             CONTENT
-        ================================================== -->
-
-        <div class="content">
-
-
-            <!-- BREADCRUMB -->
-
-            <div class="breadcrumb">
-
-                <a href="{{ url_for('home') }}">
-                    Home
-                </a>
-
-                <span class="material-symbols-outlined">
-                    chevron_right
-                </span>
-
-                <strong>
-                    File a Complaint
-                </strong>
-
-            </div>
-
-
-            <!-- PAGE HEADING -->
-
-            <div class="page-heading">
-
-                <div>
-
-                    <span class="section-eyebrow">
-                        PRODUCT SAFETY
-                    </span>
-
-                    <h1>
-                        File a Complaint
-                    </h1>
-
-                    <p>
-                        Report an unsafe or suspicious product.
-                        Your identity is never recorded.
-                    </p>
-
-                </div>
-
-
-                <a href="{{ url_for('complaint_status') }}"
-                   class="status-link">
-
-                    <span class="material-symbols-outlined">
-                        search
-                    </span>
-
-                    Check existing complaint
-
-                </a>
-
-            </div>
-
-
-            <!-- =================================================
-                 COMPLAINT LAYOUT
-            ================================================== -->
-
-            <section class="complaint-layout">
-
-
-                <!-- =================================================
-                     MAIN FORM CARD
-                ================================================== -->
-
-                <div class="complaint-card card doodle-card">
-
-                    <!-- Decorative doodles -->
-
-                    <span class="card-doodle card-doodle-a"
-                          aria-hidden="true">
-                        ✿
-                    </span>
-
-                    <span class="card-doodle card-doodle-b"
-                          aria-hidden="true">
-                        ⌁
-                    </span>
-
-
-                    <!-- CARD HEADER -->
-
-                    <div class="complaint-header">
-
-                        <div class="complaint-header-icon">
-
-                            <span class="material-symbols-outlined">
-                                report_problem
-                            </span>
-
-                        </div>
-
-                        <div>
-
-                            <span class="section-eyebrow">
-                                REPORT AN ISSUE
-                            </span>
-
-                            <h2>
-                                Product Complaint
-                            </h2>
-
-                            <p>
-                                Provide the details below so the
-                                product can be reviewed.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- FORM -->
-
-                    <form
-                        class="complaint-form"
-                        action="{{ url_for('complaint') }}"
-                        method="POST"
-                        enctype="multipart/form-data"
-                    >
-                    {% if error %}
-                    <div class="complaint-error">
-                        <span class="material-symbols-outlined">
-                            warning
-                        </span>
-                        <span>
-                            {{ error }}
-                        </span>
-                    </div>
-                    {% endif %}
-
-
-                        <!-- SHOP -->
-
-                        <div class="form-group">
-
-                            <label for="shop_name">
-                                Shop / Seller Name
-                            </label>
-
-                            <div class="input-wrapper">
-
-                                <span class="material-symbols-outlined">
-                                    store
-                                </span>
-
-                                <input
-                                    type="text"
-                                    id="shop_name"
-                                    name="shop_name"
-                                    placeholder="Enter shop or seller name"
-                                    required
-                                >
-
-                            </div>
-
-                        </div>
-
-
-                       <!-- LOCATION -->
-                        
-                       <div class="form-group">
-                        
-                        <label for="location">
-                            
-                            Location / Area
-                        
-                        </label>
-                        
-                        <div class="input-wrapper">
-                            
-                            <span class="material-symbols-outlined">
-                                
-                                location_on
-                            
-                            </span>
-                            
-                            <input
-                            
-                            type="text"
-                            id="location"
-                            name="location"
-                            placeholder="Type shop address or locality"
-                            required
-                        >
-                        
-                        </div>
-                        
-                        <div class="location-map-actions">
-                            
-                            <button
-                            
-                              type="button"
-                              id="searchLocationBtn"
-                              class="map-search-button"
-                            >
-                                <span class="material-symbols-outlined">
-                                    search
-                                </span>
-                                
-                                Show typed location on map
-                              
-                            </button>
-
-                            <button
-                                type="button"
-                                id="useMyLocationBtn"
-                                class="map-location-button"
-                            >
-                                <span class="material-symbols-outlined">
-                                    my_location
-                                </span>
-
-                                Use my current location
-                            </button>
-                        </div>
-
-                        <p class="location-help">
-                            You can type the shop location and search for it,
-                            or directly click the exact shop location on the map.
-                        </p>
-
-                        <div id="locationMap"></div>
-
-                        <input
-                            type="hidden"
-                            name="latitude"
-                            id="latitude"
-                        >
-
-                        <input
-                            type="hidden"
-                            name="longitude"
-                            id="longitude"
-                        >
-
-                        <p
-                            class="selected-location-text"
-                            id="selectedLocationText"
-                        >
-                            No exact point selected yet.
-                        </p>
-                    </div> 
-
-
-                        <!-- PRODUCT -->
-
-                        <div class="form-group">
-
-                            <label for="product_name">
-                                Product Name
-                            </label>
-
-                            <div class="input-wrapper">
-
-                                <span class="material-symbols-outlined">
-                                    inventory_2
-                                </span>
-
-                                <input
-                                    type="text"
-                                    id="product_name"
-                                    name="product_name"
-                                    value="{{ request.args.get('product', '') }}"
-                                    placeholder="Enter product name"
-                                >
-
-                            </div>
-
-                        </div>
-                        <!-- Complaint Description -->
-                         <div class="form-group">
-                            <label for="complaint_description">
-                                Complaint Description
-                                <span class="optional-label">Optional</span>
-                            </label>
-                            <div class="textarea-wrapper">
-                                <span class="material-symbols-outlined textarea-icon">
-                                    description
-                                </span>
-                                <textarea
-                                    id="complaint_description"
-                                    name="complaint_description"
-                                    rows="5"
-                                    maxlength="1000"
-                                    placeholder="Describe your concern, what you noticed, and why you believe the product or seller may be unsafe..."
-                                ></textarea>
-                            </div>
-                            <div class="field-hint">
-                                Optional — provide additional details that may help authorities understand your complaint
-                            </div>
-                        </div>
-
-
-                        <!-- LINKED EXPIRY -->
-
-                        {% if request.args.get('expiry') %}
-
-                        <input
-                            type="hidden"
-                            name="expiry_date"
-                            value="{{ request.args.get('expiry') }}"
-                        >
-
-                        <div class="linked-scan">
-
-                            <div class="linked-scan-icon">
-
-                                <span class="material-symbols-outlined">
-                                    verified
-                                </span>
-
-                            </div>
-
-                            <div>
-
-                                <strong>
-                                    Linked to your product scan
-                                </strong>
-
-                                <p>
-                                    Expiry date
-                                    <strong>
-                                        {{ request.args.get('expiry') }}
-                                    </strong>
-                                    will be attached to this complaint.
-                                </p>
-
-                            </div>
-
-                        </div>
-
-                        {% endif %}
-
-                        
-
-
-                        <!-- PHOTO -->
-
-                        <div class="form-group">
-
-                            <label for="photo">
-                                Evidence Photo
-                                <span class="optional">
-                                    Optional
-                                </span>
-                            </label>
-
-
-                            <input
-                                type="file"
-                                id="photo"
-                                name="photo"
-                                accept=".jpg,.jpeg,.png,.webp"
-                                hidden
-                            >
-
-
-                            <label
-                                for="photo"
-                                class="evidence-dropzone"
-                                id="evidenceDropzone"
-                            >
-
-                                <span class="evidence-icon">
-
-                                    <span class="material-symbols-outlined">
-                                        cloud_upload
-                                    </span>
-
-                                </span>
-
-
-                                <span class="evidence-copy">
-
-                                    <strong id="evidenceFileName">
-                                        Upload evidence photo
-                                    </strong>
-
-                                    <span id="evidenceHint">
-                                        JPG, JPEG, PNG or WEBP
-                                    </span>
-
-                                </span>
-
-
-                                <span class="browse-button">
-                                    Browse
-                                </span>
-
-                            </label>
-
-                        </div>
-
-
-                        <!-- PRIVACY NOTICE -->
-
-                        <div class="privacy-notice">
-
-                            <span class="material-symbols-outlined">
-                                lock
-                            </span>
-
-                            <div>
-
-                                <strong>
-                                    Your report is anonymous
-                                </strong>
-
-                                <p>
-                                    VerifyIN does not require your
-                                    name, phone number or email address
-                                    to submit this complaint.
-                                </p>
-
-                            </div>
-
-                        </div>
-                        
-
-
-                        <!-- SUBMIT -->
-
-                        <button
-                            type="submit"
-                            class="complaint-submit"
-                        >
-
-                            <span class="material-symbols-outlined">
-                                send
-                            </span>
-
-                            Submit Complaint
-
-                        </button>
-
-
-                    </form>
-
-                </div>
-
-
-                <!-- =================================================
-                     RIGHT INFORMATION COLUMN
-                ================================================== -->
-
-                <div class="complaint-side">
-
-
-                    <!-- WHAT HAPPENS -->
-
-                    <div class="info-card card">
-
-                        <div class="card-heading">
-
-                            <div class="heading-icon purple">
-
-                                <span class="material-symbols-outlined">
-                                    timeline
-                                </span>
-
-                            </div>
-
-                            <div>
-
-                                <h3>
-                                    What happens next?
-                                </h3>
-
-                                <p>
-                                    Your report goes through
-                                    VerifyIN's review process.
-                                </p>
-
-                            </div>
-
-                        </div>
-
-
-                        <div class="process-list">
-
-
-                            <div class="process-item">
-
-                                <div class="process-number">
-                                    01
-                                </div>
-
-                                <div>
-
-                                    <strong>
-                                        Complaint submitted
-                                    </strong>
-
-                                    <p>
-                                        Your report receives a
-                                        unique complaint ID.
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-
-                            <div class="process-item">
-
-                                <div class="process-number">
-                                    02
-                                </div>
-
-                                <div>
-
-                                    <strong>
-                                        Evidence reviewed
-                                    </strong>
-
-                                    <p>
-                                        Product and location details
-                                        are checked.
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-
-                            <div class="process-item">
-
-                                <div class="process-number">
-                                    03
-                                </div>
-
-                                <div>
-
-                                    <strong>
-                                        Status updated
-                                    </strong>
-
-                                    <p>
-                                        Use your complaint ID to
-                                        check progress.
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- STATUS CARD -->
-
-                    <div class="status-card card">
-
-                        <div class="status-card-icon">
-
-                            <span class="material-symbols-outlined">
-                                manage_search
-                            </span>
-
-                        </div>
-
-                        <div>
-
-                            <span class="section-eyebrow">
-                                ALREADY REPORTED?
-                            </span>
-
-                            <h3>
-                                Track your complaint
-                            </h3>
-
-                            <p>
-                                Have a complaint ID? Check its
-                                current status here.
-                            </p>
-
-                            <a
-                                href="{{ url_for('complaint_status') }}"
-                                class="track-button"
-                            >
-
-                                Check Status
-
-                                <span class="material-symbols-outlined">
-                                    arrow_forward
-                                </span>
-
-                            </a>
-
-                        </div>
-
-                    </div>
-
-
-                    <!-- SAFETY NOTE -->
-
-                    <div class="safety-note">
-
-                        <span class="material-symbols-outlined">
-                            lightbulb
-                        </span>
-
-                        <div>
-
-                            <strong>
-                                Useful evidence
-                            </strong>
-
-                            <p>
-                                Photos showing the product label,
-                                expiry date, packaging or seller
-                                details make a complaint easier
-                                to verify.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                </div>
-
-            </section>
-
-        </div>
-
-    </main>
-
-</div>
-<!-- LEAFLET JAVASCRIPT -->
+<!-- =========================================================
+     LEAFLET JAVASCRIPT
+========================================================= -->
 
 <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
@@ -1723,19 +870,24 @@ document.addEventListener(
     "DOMContentLoaded",
     () => {
 
-
-        /* ==========================================
-           SHOP LOCATION MAP
-        ========================================== */
+        /* =====================================================
+           GET HTML ELEMENTS
+        ===================================================== */
 
         const locationInput =
-            document.getElementById("location");
+            document.getElementById(
+                "location"
+            );
 
         const latitudeInput =
-            document.getElementById("latitude");
+            document.getElementById(
+                "latitude"
+            );
 
         const longitudeInput =
-            document.getElementById("longitude");
+            document.getElementById(
+                "longitude"
+            );
 
         const selectedLocationText =
             document.getElementById(
@@ -1752,9 +904,20 @@ document.addEventListener(
                 "useMyLocationBtn"
             );
 
+        const shopInput =
+            document.getElementById(
+                "shop_name"
+            );
+
+
+        /* =====================================================
+           CHECK LEAFLET + MAP
+        ===================================================== */
 
         if (
-            !document.getElementById("locationMap")
+            !document.getElementById(
+                "locationMap"
+            )
             ||
             typeof L === "undefined"
         ) {
@@ -1764,13 +927,12 @@ document.addEventListener(
             );
 
             return;
-
         }
 
 
-        /* ==========================================
+        /* =====================================================
            CREATE MAP
-        ========================================== */
+        ===================================================== */
 
         const map =
             L.map(
@@ -1789,33 +951,217 @@ document.addEventListener(
                 attribution:
                     "&copy; OpenStreetMap contributors"
             }
-        ).addTo(map);
+        ).addTo(
+            map
+        );
 
 
-        let selectedMarker = null;
+        let selectedMarker =
+            null;
 
 
-        /* ==========================================
-           SELECT LOCATION
-        ========================================== */
+        /* =====================================================
+           NORMALIZE TEXT
+        ===================================================== */
+
+        function normalizeWords(
+            value
+        ) {
+
+            return String(
+                value || ""
+            )
+                .toLowerCase()
+                .replace(
+                    /[^a-z0-9\s]/g,
+                    " "
+                )
+                .split(
+                    /\s+/
+                )
+                .filter(
+                    word =>
+                        word.length >= 3
+                );
+
+        }
+
+
+        /* =====================================================
+           CHECK SHOP MATCH
+        ===================================================== */
+
+        function shopMatches(
+            requestedShop,
+            result
+        ) {
+
+            const requestedWords =
+                normalizeWords(
+                    requestedShop
+                );
+
+
+            /*
+             * These words are generic.
+             * They should NOT decide whether
+             * two businesses are the same.
+             */
+
+            const genericWords =
+                new Set([
+                    "shop",
+                    "store",
+                    "superstore",
+                    "mart",
+                    "market",
+                    "hypermarket",
+                    "hyper",
+                    "retail",
+                    "retailer",
+                    "outlet",
+                    "department",
+                    "departmental"
+                ]);
+
+
+            const importantRequestedWords =
+                requestedWords.filter(
+                    word =>
+                        !genericWords.has(
+                            word
+                        )
+                );
+
+
+            if (
+                importantRequestedWords.length === 0
+            ) {
+
+                return false;
+            }
+
+
+            const resultName =
+                String(
+                    result.name || ""
+                ).toLowerCase();
+
+
+            const resultDisplayName =
+                String(
+                    result.display_name || ""
+                ).toLowerCase();
+
+
+            const resultNameWords =
+                normalizeWords(
+                    resultName
+                );
+
+
+            const resultDisplayWords =
+                normalizeWords(
+                    resultDisplayName
+                );
+
+
+            let matchedWords = 0;
+
+
+            for (
+                const word
+                of importantRequestedWords
+            ) {
+
+                if (
+                    resultNameWords.includes(
+                        word
+                    )
+                    ||
+                    resultDisplayWords.includes(
+                        word
+                    )
+                ) {
+
+                    matchedWords++;
+
+                }
+
+            }
+
+
+            const matchRatio =
+                matchedWords
+                /
+                importantRequestedWords.length;
+
+
+            console.log(
+                "SHOP MATCH CHECK:",
+                {
+                    requestedShop:
+                        requestedShop,
+
+                    resultName:
+                        result.name,
+
+                    displayName:
+                        result.display_name,
+
+                    matchedWords:
+                        matchedWords,
+
+                    totalImportantWords:
+                        importantRequestedWords.length,
+
+                    matchRatio:
+                        matchRatio
+                }
+            );
+
+
+            /*
+             * At least 70% of important words
+             * must match.
+             */
+
+            return (
+                matchRatio >= 0.70
+            );
+
+        }
+
+
+        /* =====================================================
+           SET EXACT LOCATION
+        ===================================================== */
 
         function setSelectedLocation(
             latitude,
             longitude,
-            zoomLevel = 17
+            zoomLevel = 18
         ) {
 
             latitude =
-                Number(latitude);
+                Number(
+                    latitude
+                );
 
             longitude =
-                Number(longitude);
+                Number(
+                    longitude
+                );
 
 
             if (
-                Number.isNaN(latitude)
+                Number.isNaN(
+                    latitude
+                )
                 ||
-                Number.isNaN(longitude)
+                Number.isNaN(
+                    longitude
+                )
             ) {
 
                 console.error(
@@ -1824,12 +1170,17 @@ document.addEventListener(
                     longitude
                 );
 
-                return;
-
+                return false;
             }
 
 
-            if (selectedMarker) {
+            /* -------------------------------------------------
+               REMOVE OLD MARKER
+            ------------------------------------------------- */
+
+            if (
+                selectedMarker
+            ) {
 
                 map.removeLayer(
                     selectedMarker
@@ -1838,14 +1189,24 @@ document.addEventListener(
             }
 
 
+            /* -------------------------------------------------
+               CREATE NEW MARKER
+            ------------------------------------------------- */
+
             selectedMarker =
                 L.marker(
                     [
                         latitude,
                         longitude
                     ]
-                ).addTo(map);
+                ).addTo(
+                    map
+                );
 
+
+            /* -------------------------------------------------
+               MOVE MAP
+            ------------------------------------------------- */
 
             map.setView(
                 [
@@ -1856,38 +1217,59 @@ document.addEventListener(
             );
 
 
-            latitudeInput.value =
-                latitude.toFixed(7);
+            /* -------------------------------------------------
+               SAVE COORDINATES
+            ------------------------------------------------- */
 
+            latitudeInput.value =
+                latitude.toFixed(
+                    7
+                );
 
             longitudeInput.value =
-                longitude.toFixed(7);
+                longitude.toFixed(
+                    7
+                );
 
+
+            /* -------------------------------------------------
+               SHOW STATUS
+            ------------------------------------------------- */
 
             selectedLocationText.textContent =
                 "Exact map location selected: "
                 +
-                latitude.toFixed(6)
+                latitude.toFixed(
+                    6
+                )
                 +
                 ", "
                 +
-                longitude.toFixed(6);
+                longitude.toFixed(
+                    6
+                );
 
 
             console.log(
-                "SELECTED LOCATION:",
+                "EXACT SELECTED LOCATION:",
                 {
-                    latitude: latitude,
-                    longitude: longitude
+                    latitude:
+                        latitude,
+
+                    longitude:
+                        longitude
                 }
             );
+
+
+            return true;
 
         }
 
 
-        /* ==========================================
-           CLICK MAP TO SELECT LOCATION
-        ========================================== */
+        /* =====================================================
+           CLICK MAP = EXACT SHOP LOCATION
+        ===================================================== */
 
         map.on(
             "click",
@@ -1895,16 +1277,21 @@ document.addEventListener(
 
                 setSelectedLocation(
                     event.latlng.lat,
-                    event.latlng.lng
+                    event.latlng.lng,
+                    18
                 );
+
+
+                selectedLocationText.textContent =
+                    "Exact shop location selected. These coordinates will be saved with your complaint.";
 
             }
         );
 
 
-        /* ==========================================
-           SEARCH TYPED LOCATION
-        ========================================== */
+        /* =====================================================
+           SEARCH SHOP + LOCATION
+        ===================================================== */
 
         if (
             searchLocationBtn
@@ -1916,18 +1303,39 @@ document.addEventListener(
                 "click",
                 async () => {
 
-
                     const typedLocation =
                         locationInput.value.trim();
 
 
-                    if (!typedLocation) {
+                    const typedShop =
+                        shopInput
+                            ? shopInput.value.trim()
+                            : "";
+
+
+                    /* -----------------------------------------
+                       VALIDATION
+                    ----------------------------------------- */
+
+                    if (
+                        !typedShop
+                    ) {
 
                         selectedLocationText.textContent =
-                            "Please type a location first.";
+                            "Please enter the shop / seller name first.";
 
                         return;
+                    }
 
+
+                    if (
+                        !typedLocation
+                    ) {
+
+                        selectedLocationText.textContent =
+                            "Please enter the shop location first.";
+
+                        return;
                     }
 
 
@@ -1936,130 +1344,292 @@ document.addEventListener(
 
 
                     selectedLocationText.textContent =
-                        "Searching location...";
+                        "Searching for shop location...";
+
+
+                    /* -----------------------------------------
+                       CLEAR OLD EXACT COORDINATES
+                    ----------------------------------------- */
+
+                    latitudeInput.value =
+                        "";
+
+                    longitudeInput.value =
+                        "";
+
+
+                    if (
+                        selectedMarker
+                    ) {
+
+                        map.removeLayer(
+                            selectedMarker
+                        );
+
+                        selectedMarker =
+                            null;
+                    }
 
 
                     try {
 
+                        /* =====================================
+                           SEND SHOP + LOCATION TO FLASK
+                        ===================================== */
 
-                        const searchQueries =
-                            [
-                                typedLocation,
-                                "Gulzar Nagar, Bhiwandi, Maharashtra",
+                        const searchParams =
+                            new URLSearchParams({
 
-                                "Kacheri Pada, Bhiwandi, Maharashtra",
+                                shop:
+                                    typedShop,
 
-                                "Bhiwandi, Maharashtra, India"
-                            ];
+                                location:
+                                    typedLocation
 
-
-                        let results = [];
-
-
-                        for (
-                            const query
-                            of
-                            searchQueries
-                        ) {
+                            });
 
 
-                            const searchParams =
-                                new URLSearchParams(
-                                    {
-                                        q: query,
-
-                                        format: "json",
-
-                                        limit: "5",
-
-                                        addressdetails: "1",
-                                    }
-                                );
-
-
-                            const response =
-                                await fetch(
-                                    "/search-location?"
-                                    +
-                                    searchParams.toString(),
-                                );
-                                    
-
-
-                            if (!response.ok) {
-
-                                throw new Error(
-                                    "Location search failed with status "
-                                    +
-                                    response.status
-                                );
-
-                            }
-
-
-                            results =
-                                await response.json();
-
-
-                            console.log(
-                                "LOCATION SEARCH QUERY:",
-                                query
+                        const response =
+                            await fetch(
+                                "/search-location?"
+                                +
+                                searchParams.toString()
                             );
-
-
-                            console.log(
-                                "LOCATION SEARCH RESULTS:",
-                                results
-                            );
-
-
-                            if (
-                                Array.isArray(results)
-                                &&
-                                results.length > 0
-                            ) {
-
-                                break;
-
-                            }
-
-                        }
 
 
                         if (
-                            !Array.isArray(results)
+                            !response.ok
+                        ) {
+
+                            throw new Error(
+                                "Location search failed with status "
+                                +
+                                response.status
+                            );
+                        }
+
+
+                        const results =
+                            await response.json();
+
+
+                        console.log(
+                            "======================================"
+                        );
+
+                        console.log(
+                            "SHOP SEARCH:",
+                            typedShop
+                        );
+
+                        console.log(
+                            "LOCATION SEARCH:",
+                            typedLocation
+                        );
+
+                        console.log(
+                            "RESULTS:",
+                            results
+                        );
+
+                        console.log(
+                            "======================================"
+                        );
+
+
+                        /* =====================================
+                           NO RESULTS
+                        ===================================== */
+
+                        if (
+                            !Array.isArray(
+                                results
+                            )
                             ||
                             results.length === 0
                         ) {
 
                             selectedLocationText.textContent =
-                                "Location not found. Click the approximate area on the map to select the shop location.";
+                                "Location could not be found automatically. Please click the exact shop location on the map.";
 
                             return;
+                        }
+
+
+                        /* =====================================
+                           LOOK FOR ACTUAL SHOP MATCH
+                        ===================================== */
+
+                        let matchedResult =
+                            null;
+
+
+                        for (
+                            const result
+                            of results
+                        ) {
+
+                            if (
+                                shopMatches(
+                                    typedShop,
+                                    result
+                                )
+                            ) {
+
+                                matchedResult =
+                                    result;
+
+                                break;
+                            }
 
                         }
 
 
-                        const result =
+                        /* =====================================
+                           MATCHING SHOP FOUND
+                        ===================================== */
+
+                        if (
+                            matchedResult
+                        ) {
+
+                            const latitude =
+                                parseFloat(
+                                    matchedResult.lat
+                                );
+
+
+                            const longitude =
+                                parseFloat(
+                                    matchedResult.lon
+                                );
+
+
+                            if (
+                                Number.isNaN(
+                                    latitude
+                                )
+                                ||
+                                Number.isNaN(
+                                    longitude
+                                )
+                            ) {
+
+                                selectedLocationText.textContent =
+                                    "The shop was found, but its coordinates are invalid. Please click the exact shop on the map.";
+
+                                return;
+                            }
+
+
+                            setSelectedLocation(
+                                latitude,
+                                longitude,
+                                18
+                            );
+
+
+                            selectedLocationText.textContent =
+                                "Shop found. Please verify that the marker is exactly on the shop. Click the map to correct it if needed.";
+
+
+                            console.log(
+                                "MATCHED SHOP:",
+                                matchedResult
+                            );
+
+
+                            return;
+                        }
+
+
+                        /* =====================================
+                           SHOP NOT IDENTIFIED
+                        ===================================== */
+
+                        /*
+                         * DO NOT use another shop's
+                         * coordinates as the exact location.
+                         *
+                         * We only move the map near the
+                         * searched address.
+                         *
+                         * Latitude and longitude stay EMPTY.
+                         */
+
+                        const locationResult =
                             results[0];
 
 
-                        setSelectedLocation(
-                            result.lat,
-                            result.lon,
-                            17
+                        const latitude =
+                            parseFloat(
+                                locationResult.lat
+                            );
+
+
+                        const longitude =
+                            parseFloat(
+                                locationResult.lon
+                            );
+
+
+                        if (
+                            Number.isNaN(
+                                latitude
+                            )
+                            ||
+                            Number.isNaN(
+                                longitude
+                            )
+                        ) {
+
+                            selectedLocationText.textContent =
+                                "The location could not be mapped. Please click the exact shop location on the map.";
+
+                            return;
+                        }
+
+
+                        /* -------------------------------------
+                           MOVE MAP ONLY
+                        ------------------------------------- */
+
+                        map.setView(
+                            [
+                                latitude,
+                                longitude
+                            ],
+                            16
                         );
+
+
+                        /*
+                         * Make absolutely sure these
+                         * are not submitted.
+                         */
+
+                        latitudeInput.value =
+                            "";
+
+                        longitudeInput.value =
+                            "";
+
+
+                        selectedLocationText.textContent =
+                            "The exact shop was not identified automatically. The map was moved near the address. Please click the exact shop location on the map.";
 
 
                         console.log(
-                            "LOCATION FOUND:",
-                            result
+                            "ADDRESS ONLY RESULT:",
+                            locationResult
                         );
 
-
                     }
-                    catch (error) {
 
+
+                    catch (
+                        error
+                    ) {
 
                         console.error(
                             "LOCATION SEARCH ERROR:",
@@ -2068,12 +1638,19 @@ document.addEventListener(
 
 
                         selectedLocationText.textContent =
-                            "Location search failed. Please select the location directly on the map.";
+                            "Location search failed. Please click the exact shop location on the map.";
 
+
+                        latitudeInput.value =
+                            "";
+
+                        longitudeInput.value =
+                            "";
 
                     }
-                    finally {
 
+
+                    finally {
 
                         searchLocationBtn.disabled =
                             false;
@@ -2086,12 +1663,13 @@ document.addEventListener(
         }
 
 
-        /* ==========================================
+        /* =====================================================
            USE CURRENT LOCATION
-        ========================================== */
+        ===================================================== */
 
-        if (useMyLocationBtn) {
-
+        if (
+            useMyLocationBtn
+        ) {
 
             useMyLocationBtn.addEventListener(
                 "click",
@@ -2106,7 +1684,6 @@ document.addEventListener(
                             "Your browser does not support location access.";
 
                         return;
-
                     }
 
 
@@ -2116,9 +1693,7 @@ document.addEventListener(
 
                     navigator.geolocation.getCurrentPosition(
 
-
                         position => {
-
 
                             const latitude =
                                 position.coords.latitude;
@@ -2131,35 +1706,29 @@ document.addEventListener(
                             setSelectedLocation(
                                 latitude,
                                 longitude,
-                                17
+                                18
                             );
+
+
+                            selectedLocationText.textContent =
+                                "Your current location has been selected. Verify the marker is at the shop before submitting.";
 
 
                             console.log(
                                 "CURRENT LOCATION:",
                                 {
-                                    latitude: latitude,
-                                    longitude: longitude
+                                    latitude:
+                                        latitude,
+
+                                    longitude:
+                                        longitude
                                 }
                             );
-
-
-                            if (
-                                locationInput
-                                &&
-                                !locationInput.value.trim()
-                            ) {
-
-                                locationInput.value =
-                                    "Current selected location";
-
-                            }
 
                         },
 
 
                         error => {
-
 
                             console.error(
                                 "GEOLOCATION ERROR:",
@@ -2168,17 +1737,20 @@ document.addEventListener(
 
 
                             selectedLocationText.textContent =
-                                "Current location could not be accessed. Please select a location manually.";
+                                "Current location could not be accessed. Please select the exact shop location manually on the map.";
 
                         },
 
 
                         {
-                            enableHighAccuracy: true,
+                            enableHighAccuracy:
+                                true,
 
-                            timeout: 15000,
+                            timeout:
+                                15000,
 
-                            maximumAge: 0
+                            maximumAge:
+                                0
                         }
 
                     );
@@ -2189,9 +1761,9 @@ document.addEventListener(
         }
 
 
-        /* ==========================================
+        /* =====================================================
            FORM VALIDATION
-        ========================================== */
+        ===================================================== */
 
         const complaintForm =
             document.querySelector(
@@ -2199,13 +1771,17 @@ document.addEventListener(
             );
 
 
-        if (complaintForm) {
-
+        if (
+            complaintForm
+        ) {
 
             complaintForm.addEventListener(
                 "submit",
                 event => {
 
+                    /* -----------------------------------------
+                       EXACT LOCATION REQUIRED
+                    ----------------------------------------- */
 
                     if (
                         !latitudeInput.value
@@ -2217,7 +1793,7 @@ document.addEventListener(
 
 
                         selectedLocationText.textContent =
-                            "Please select the shop location on the map before submitting.";
+                            "Please click the exact shop location on the map before submitting.";
 
 
                         document
@@ -2234,6 +1810,50 @@ document.addEventListener(
                                 }
                             );
 
+
+                        return;
+                    }
+
+
+                    /* -----------------------------------------
+                       VALIDATE COORDINATES
+                    ----------------------------------------- */
+
+                    const latitude =
+                        parseFloat(
+                            latitudeInput.value
+                        );
+
+
+                    const longitude =
+                        parseFloat(
+                            longitudeInput.value
+                        );
+
+
+                    if (
+                        Number.isNaN(
+                            latitude
+                        )
+                        ||
+                        Number.isNaN(
+                            longitude
+                        )
+                    ) {
+
+                        event.preventDefault();
+
+
+                        latitudeInput.value =
+                            "";
+
+                        longitudeInput.value =
+                            "";
+
+
+                        selectedLocationText.textContent =
+                            "Invalid shop coordinates. Please select the exact shop location on the map again.";
+
                     }
 
                 }
@@ -2242,9 +1862,9 @@ document.addEventListener(
         }
 
 
-        /* ==========================================
+        /* =====================================================
            FIX MAP SIZE
-        ========================================== */
+        ===================================================== */
 
         setTimeout(
             () => {
@@ -2260,6 +1880,7 @@ document.addEventListener(
 );
 
 </script>
+
 
 </body>
 </html>
