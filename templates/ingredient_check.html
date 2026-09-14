@@ -618,6 +618,10 @@
 
             color: var(--yellow);
         }
+        .ingredient-risk.low {
+            background: var(--green-soft);
+            color: var(--green);
+        }
 
 
         /* =================================================
@@ -1310,7 +1314,7 @@
 
 
                             <span
-                                class="ingredient-risk {{ 'high' if ing.risk == 'High' else 'moderate' }}"
+                                class="ingredient-risk {{ 'high' if ing.risk == 'High' else ('low' if ing.risk == 'Low' else 'moderate') }}"
                             >
                                 {{ ing.risk }} Risk
                             </span>

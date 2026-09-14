@@ -2,16 +2,21 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>VerifyIN - Food Safety Home Page</title>
-    <link rel="icon" type="image/x-icon"
-      href="{{ url_for('static', filename='images/favicon/favicon.ico') }}">
+
+    <link rel="icon"
+          type="image/x-icon"
+          href="{{ url_for('static', filename='images/favicon/favicon.ico') }}">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
@@ -21,15 +26,14 @@
           rel="stylesheet">
 
     <!-- VerifyIN CSS -->
-     <link rel="stylesheet"
+    <link rel="stylesheet"
           href="{{ url_for('static', filename='css/theme.css') }}">
+
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/home.css') }}">
-     
-    
-
 
 </head>
+
 
 <body>
 
@@ -42,10 +46,13 @@
     <div class="brand">
 
         <div class="brand-logo">
-            <span class="material-symbols-outlined">verified_user</span>
+            <span class="material-symbols-outlined">
+                verified_user
+            </span>
         </div>
 
         <div>
+
             <div class="brand-name">
                 Verify<span>IN</span>
             </div>
@@ -53,6 +60,7 @@
             <div class="brand-tagline">
                 Food Safety. Everyone's Right.
             </div>
+
         </div>
 
     </div>
@@ -60,29 +68,63 @@
 
     <nav class="sidebar-menu">
 
-        <a href="{{ url_for('home') }}" class="nav-item active">
-            <span class="material-symbols-outlined">Home</span>
+        <a href="{{ url_for('home') }}"
+           class="nav-item active">
+
+            <span class="material-symbols-outlined">
+                home
+            </span>
+
             <span>Home</span>
+
         </a>
 
-        <a href="{{ url_for('scan') }}" class="nav-item">
-            <span class="material-symbols-outlined">qr_code_scanner</span>
+
+        <a href="{{ url_for('scan') }}"
+           class="nav-item">
+
+            <span class="material-symbols-outlined">
+                qr_code_scanner
+            </span>
+
             <span>Scan Product</span>
+
         </a>
 
-        <a href="{{ url_for('ingredient_check') }}" class="nav-item">
-            <span class="material-symbols-outlined">biotech</span>
+
+        <a href="{{ url_for('ingredient_check') }}"
+           class="nav-item">
+
+            <span class="material-symbols-outlined">
+                biotech
+            </span>
+
             <span>Ingredient Check</span>
+
         </a>
 
-        <a href="{{ url_for('complaint') }}" class="nav-item">
-            <span class="material-symbols-outlined">report_problem</span>
+
+        <a href="{{ url_for('complaint') }}"
+           class="nav-item">
+
+            <span class="material-symbols-outlined">
+                report_problem
+            </span>
+
             <span>Complaints</span>
+
         </a>
 
-        <a href="{{ url_for('reports') }}" class="nav-item">
-            <span class="material-symbols-outlined">analytics</span>
+
+        <a href="{{ url_for('reports') }}"
+           class="nav-item">
+
+            <span class="material-symbols-outlined">
+                analytics
+            </span>
+
             <span>Safety Map</span>
+
         </a>
 
     </nav>
@@ -90,9 +132,15 @@
 
     <div class="sidebar-bottom">
 
-        <a href="{{ url_for('complaint') }}" class="report-button">
-            <span class="material-symbols-outlined">campaign</span>
+        <a href="{{ url_for('complaint') }}"
+           class="report-button">
+
+            <span class="material-symbols-outlined">
+                campaign
+            </span>
+
             Report an Issue
+
         </a>
 
     </div>
@@ -106,79 +154,49 @@
 
 <main class="main">
 
+
     <!-- TOP BAR -->
 
     <header class="topbar">
-        <button class="mobile-menu-button" type="button">
-            <span class="material-symbols-outlined">menu</span>
+
+        <button class="mobile-menu-button"
+                type="button">
+
+            <span class="material-symbols-outlined">
+                menu
+            </span>
+
         </button>
-        
+
+
         <div class="breadcrumb">
+
             <span>Dashboard</span>
+
             <span class="material-symbols-outlined">
                 chevron_right
             </span>
+
             <strong>Home</strong>
-        </div>
-
-
-        <div class="global-search">
-
-            <span class="material-symbols-outlined">
-                search
-            </span>
-
-            <input
-                type="text"
-                placeholder="Search products, ingredients, reports..."
-                autocomplete="off">
-
-        </div>
-
-
-        <div class="topbar-actions">
-
-            <button class="notification-button" type="button">
-
-                <span class="material-symbols-outlined">
-                    notifications
-                </span>
-
-                <span class="notification-dot"></span>
-
-            </button>
-
-
-            <button class="settings-button" type="button">
-
-                <span class="material-symbols-outlined">
-                    settings
-                </span>
-
-            </button>
-
-
-                <span class="material-symbols-outlined">
-                    expand_more
-                </span>
-
-            </div>
 
         </div>
 
     </header>
 
 
-    <!-- PAGE CONTENT -->
+    <!-- =================================================
+         PAGE CONTENT
+    ================================================= -->
 
     <div class="page-content">
 
 
         <!-- =================================================
              HERO
-        ================================================== -->
+        ================================================= -->
 
         <section class="hero-section">
+
 
             <div class="hero-content">
 
@@ -216,6 +234,7 @@
 
                 <div class="hero-buttons">
 
+
                     <a href="{{ url_for('scan') }}"
                        class="btn-primary">
 
@@ -230,26 +249,22 @@
                         </span>
 
                     </a>
-                    <a href="{{ url_for('ingredient_check') }}" class="btn-primary">
-                        
-                        <span class="material-symbols-outlined">
-                            
-                            science
-                        
-                        </span>
-                        
-                        Check Ingredients
-                        
-                        <span class="material-symbols-outlined">
-                        
-                            arrow_forward
-                        
-                        </span>
-                    </a>
-                    
-                    
-                    
 
+
+                    <a href="{{ url_for('ingredient_check') }}"
+                       class="btn-primary">
+
+                        <span class="material-symbols-outlined">
+                            science
+                        </span>
+
+                        Check Ingredients
+
+                        <span class="material-symbols-outlined">
+                            arrow_forward
+                        </span>
+
+                    </a>
 
 
                     <a href="{{ url_for('complaint') }}"
@@ -270,16 +285,18 @@
 
             <!-- =================================================
                  PRODUCT COLLAGE
-            ================================================== -->
+            ================================================= -->
 
             <div class="product-collage">
 
                 <!-- Soft background glow -->
+
                 <div class="collage-glow glow-one"></div>
                 <div class="collage-glow glow-two"></div>
 
 
                 <!-- Leaves -->
+
                 <div class="extra-leaf leaf-one"></div>
                 <div class="extra-leaf leaf-two"></div>
                 <div class="extra-leaf leaf-three"></div>
@@ -289,6 +306,7 @@
 
 
                 <!-- Dotted patterns -->
+
                 <div class="extra-dots dots-one"></div>
                 <div class="extra-dots dots-two"></div>
                 <div class="extra-dots dots-three"></div>
@@ -297,12 +315,14 @@
 
 
                 <!-- Dotted connector lines -->
+
                 <div class="dotted-line line-one"></div>
                 <div class="dotted-line line-two"></div>
                 <div class="dotted-line line-three"></div>
 
 
                 <!-- Hand-drawn circles -->
+
                 <div class="extra-circle circle-one"></div>
                 <div class="extra-circle circle-two"></div>
                 <div class="extra-circle circle-three"></div>
@@ -311,6 +331,7 @@
 
 
                 <!-- Safe / verified checks -->
+
                 <div class="extra-check check-one">✓</div>
                 <div class="extra-check check-two">✓</div>
                 <div class="extra-check check-three">✓</div>
@@ -318,6 +339,7 @@
 
 
                 <!-- Danger / warning marks -->
+
                 <div class="extra-warning warning-one">!</div>
                 <div class="extra-warning warning-two">!</div>
                 <div class="extra-warning warning-three">!</div>
@@ -325,28 +347,30 @@
 
 
                 <!-- Scanner corners -->
+
                 <div class="scanner-doodle scanner-one"></div>
                 <div class="scanner-doodle scanner-two"></div>
 
 
                 <!-- Curved hand-drawn lines -->
+
                 <div class="curved-doodle curve-one"></div>
                 <div class="curved-doodle curve-two"></div>
                 <div class="curved-doodle curve-three"></div>
 
 
                 <!-- Sparks -->
+
                 <div class="spark-doodle spark-one">✦</div>
                 <div class="spark-doodle spark-two">✧</div>
                 <div class="spark-doodle spark-three">✦</div>
                 <div class="spark-doodle spark-four">✧</div>
+
+
                 <div class="small-circle circle-left-bottom"></div>
 
 
                 <!-- PRODUCTS -->
-
-                
-                
 
                 <img
                     src="{{ url_for('static', filename='images/noodles.png') }}"
@@ -370,22 +394,32 @@
                     src="{{ url_for('static', filename='images/munch.png') }}"
                     class="product product-munch"
                     alt="Crunzo Cheesy Crunch Bites">
+
+
                 <img
                     src="{{ url_for('static', filename='images/oil.png') }}"
                     class="product product-oil"
                     alt="Olive Oil">
+
+
                 <img
                     src="{{ url_for('static', filename='images/rice.png') }}"
                     class="product product-rice"
                     alt="Basmati Rice">
+
+
                 <img
                     src="{{ url_for('static', filename='images/biscuit1.png') }}"
                     class="product product-biscuit1"
                     alt="Biteora Honey Crunch Biscuits">
+
+
                 <img
                     src="{{ url_for('static', filename='images/tomato.png') }}"
                     class="product product-tomato"
                     alt="Tomato Ketchup">
+
+
                 <img
                     src="{{ url_for('static', filename='images/milk2.png') }}"
                     class="product product-milk2"
@@ -398,9 +432,10 @@
 
         <!-- =================================================
              QUICK ACTIONS
-        ================================================== -->
+        ================================================= -->
 
         <section class="quick-actions">
+
 
             <div class="section-heading">
 
@@ -421,6 +456,8 @@
 
             <div class="action-grid">
 
+
+                <!-- Scan Product -->
 
                 <a href="{{ url_for('scan') }}"
                    class="action-card">
@@ -453,7 +490,10 @@
                 </a>
 
 
-                <a href="{{ url_for('ingredient_check') }}" class="action-card">
+                <!-- Ingredient Check -->
+
+                <a href="{{ url_for('ingredient_check') }}"
+                   class="action-card">
 
                     <div class="action-icon purple">
 
@@ -483,7 +523,10 @@
                 </a>
 
 
-                <a href="{{ url_for('complaint') }}" class="action-card">
+                <!-- Report Product -->
+
+                <a href="{{ url_for('complaint') }}"
+                   class="action-card">
 
                     <div class="action-icon orange">
 
@@ -500,7 +543,8 @@
                         </h3>
 
                         <p>
-                            Report product before it harm someone else.
+                            Report product before it harms
+                            someone else.
                         </p>
 
                     </div>
@@ -518,19 +562,24 @@
 
         <!-- =================================================
              DASHBOARD
-        ================================================== -->
+        ================================================= -->
 
         <section class="dashboard-grid">
 
 
-            <!-- LEFT -->
+            <!-- =================================================
+                 LEFT
+            ================================================= -->
 
             <div class="dashboard-main">
 
 
-                <!-- SAFETY SNAPSHOT -->
+                <!-- =================================================
+                     SAFETY SNAPSHOT
+                ================================================= -->
 
                 <section class="snapshot-section">
+
 
                     <div class="section-heading">
 
@@ -552,13 +601,17 @@
                     <div class="stats-grid">
 
 
+                        <!-- Products Checked -->
+
                         <div class="stat-card">
 
                             <span class="material-symbols-outlined stat-icon">
                                 inventory_2
                             </span>
 
-                            <strong>{{ products_checked }}</strong>
+                            <strong>
+                                {{ products_checked }}
+                            </strong>
 
                             <span>
                                 Products Checked
@@ -567,13 +620,17 @@
                         </div>
 
 
+                        <!-- Ingredients Reviewed -->
+
                         <div class="stat-card">
 
                             <span class="material-symbols-outlined stat-icon">
                                 science
                             </span>
 
-                            <strong>{{ ingredient_checks }}</strong>
+                            <strong>
+                                {{ ingredient_checks }}
+                            </strong>
 
                             <span>
                                 Ingredients Reviewed
@@ -582,13 +639,17 @@
                         </div>
 
 
+                        <!-- Reports Submitted -->
+
                         <div class="stat-card">
 
                             <span class="material-symbols-outlined stat-icon">
                                 report
                             </span>
 
-                            <strong>{{ reports_submitted }}</strong>
+                            <strong>
+                                {{ reports_submitted }}
+                            </strong>
 
                             <span>
                                 Reports Submitted
@@ -597,13 +658,17 @@
                         </div>
 
 
+                        <!-- Safety Alerts -->
+
                         <div class="stat-card danger">
 
                             <span class="material-symbols-outlined stat-icon">
                                 warning
                             </span>
 
-                            <strong>{{ safety_alerts }}</strong>
+                            <strong>
+                                {{ safety_alerts }}
+                            </strong>
 
                             <span>
                                 Safety Alerts
@@ -616,9 +681,12 @@
                 </section>
 
 
-                <!-- RECENT SCANS -->
+                <!-- =================================================
+                     RECENT SCANS
+                ================================================= -->
 
                 <section class="recent-scans">
+
 
                     <div class="section-heading section-heading-row">
 
@@ -634,6 +702,7 @@
 
                         </div>
 
+
                         <a href="{{ url_for('reports') }}">
                             View all
                         </a>
@@ -644,176 +713,145 @@
                     <div class="scan-list">
 
 
-                        <!-- NOODLES -->
+                        {% if recent_scans %}
 
-                        <div class="scan-item"
-                             data-search="noodliva spicy masala noodles">
 
-                            <div class="scan-product">
+                            {% for scan in recent_scans %}
 
-                                <div class="scan-image">
 
-                                    <img
-                                        src="{{ url_for('static', filename='images/noodles.png') }}"
-                                        alt="Noodliva">
+                                <div class="scan-item"
+                                     data-search="{{ scan.product_name|lower }}">
+
+
+                                    <div class="scan-product">
+
+
+                                        <div class="scan-image">
+
+
+                                            {% if scan.image_path %}
+
+                                                <img
+                                                    src="{{ url_for('static', filename=scan.image_path) }}"
+                                                    alt="{{ scan.product_name }}"
+                                                >
+
+                                            {% else %}
+
+                                                <span class="material-symbols-outlined">
+                                                    image
+                                                </span>
+
+                                            {% endif %}
+
+
+                                        </div>
+
+
+                                        <div>
+
+                                            <h3>
+                                                {{ scan.product_name }}
+                                            </h3>
+
+
+                                            <p>
+
+                                                {% if scan.scanned_at %}
+
+                                                    {{ scan.scanned_at.strftime('%d %b %Y, %I:%M %p') }}
+
+                                                {% else %}
+
+                                                    Recently scanned
+
+                                                {% endif %}
+
+                                            </p>
+
+                                        </div>
+
+
+                                    </div>
+
+
+                                    <!-- STATUS -->
+
+                                    {% if scan.status == 'VALID' %}
+
+
+                                        <div class="scan-result safe">
+
+                                            <span class="material-symbols-outlined">
+                                                check_circle
+                                            </span>
+
+                                            Safe
+
+                                        </div>
+
+
+                                    {% elif scan.status == 'EXPIRED' %}
+
+
+                                        <div class="scan-result unsafe">
+
+                                            <span class="material-symbols-outlined">
+                                                cancel
+                                            </span>
+
+                                            Expired
+
+                                        </div>
+
+
+                                    {% else %}
+
+
+                                        <div class="scan-result unknown">
+
+                                            <span class="material-symbols-outlined">
+                                                help
+                                            </span>
+
+                                            Unknown
+
+                                        </div>
+
+
+                                    {% endif %}
+
 
                                 </div>
 
-                                <div>
 
-                                    <h3>
-                                        Spicy Masala Noodles
-                                    </h3>
-
-                                    <p>
-                                        Scanned 10 mins ago
-                                    </p>
-
-                                </div>
-
-                            </div>
+                            {% endfor %}
 
 
-                            <div class="scan-result safe">
+                        {% else %}
+
+
+                            <!-- NO SCANS -->
+
+                            <div class="empty-state">
 
                                 <span class="material-symbols-outlined">
-                                    check_circle
+                                    qr_code_scanner
                                 </span>
 
-                                Safe
+                                <h3>
+                                    No scans yet
+                                </h3>
 
-                            </div>
-
-                        </div>
-
-
-                        <!-- JUICE -->
-
-                        <div class="scan-item"
-                             data-search="golden harvest orange juice">
-
-                            <div class="scan-product">
-
-                                <div class="scan-image">
-
-                                    <img
-                                        src="{{ url_for('static', filename='images/juice.png') }}"
-                                        alt="Golden Harvest Juice">
-
-                                </div>
-
-                                <div>
-
-                                    <h3>
-                                        Golden Harvest Orange Juice
-                                    </h3>
-
-                                    <p>
-                                        Scanned 1 hour ago
-                                    </p>
-
-                                </div>
+                                <p>
+                                    Scan a product to see it appear here.
+                                </p>
 
                             </div>
 
 
-                            <div class="scan-result moderate">
+                        {% endif %}
 
-                                <span class="material-symbols-outlined">
-                                    warning
-                                </span>
-
-                                Moderate Risk
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- POTATO CHIPS -->
-
-                        <div class="scan-item"
-                             data-search="crunchy cove potato chips">
-
-                            <div class="scan-product">
-
-                                <div class="scan-image">
-
-                                    <img
-                                        src="{{ url_for('static', filename='images/chips.png') }}"
-                                        alt="Crunchy Cove Chips">
-
-                                </div>
-
-                                <div>
-
-                                    <h3>
-                                        Potato Chips
-                                    </h3>
-
-                                    <p>
-                                        Scanned 3 hours ago
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-
-                            <div class="scan-result unsafe">
-
-                                <span class="material-symbols-outlined">
-                                    cancel
-                                </span>
-
-                                Unsafe
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- CRUNZO -->
-
-                        <div class="scan-item"
-                             data-search="crunzo cheesy crunch bites">
-
-                            <div class="scan-product">
-
-                                <div class="scan-image">
-
-                                    <img
-                                        src="{{ url_for('static', filename='images/munch.png') }}"
-                                        alt="Crunzo Snack">
-
-                                </div>
-
-                                <div>
-
-                                    <h3>
-                                        Crunzo Cheesy Crunch Bites
-                                    </h3>
-
-                                    <p>
-                                        Yesterday
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-
-                            <div class="scan-result safe">
-
-                                <span class="material-symbols-outlined">
-                                    check_circle
-                                </span>
-
-                                Safe
-
-                            </div>
-
-                        </div>
 
                     </div>
 
@@ -822,14 +860,19 @@
             </div>
 
 
-            <!-- RIGHT -->
+            <!-- =================================================
+                 RIGHT SIDEBAR
+            ================================================= -->
 
             <aside class="dashboard-sidebar">
 
 
-                <!-- UPLOAD -->
+                <!-- =================================================
+                     UPLOAD
+                ================================================= -->
 
                 <section class="upload-widget">
+
 
                     <div class="upload-icon">
 
@@ -888,9 +931,12 @@
                 </section>
 
 
-                <!-- FOOD ALERTS -->
+                <!-- =================================================
+                     FOOD ALERTS
+                ================================================= -->
 
                 <section class="food-alerts">
+
 
                     <div class="alerts-heading">
 
@@ -904,6 +950,8 @@
 
                     </div>
 
+
+                    <!-- Product Safety Alerts -->
 
                     <div class="alert-card">
 
@@ -923,6 +971,7 @@
                             </p>
 
                             <a href="{{ url_for('reports') }}">
+
                                 View alerts
 
                                 <span class="material-symbols-outlined">
@@ -935,6 +984,8 @@
 
                     </div>
 
+
+                    <!-- FSSAI Updates -->
 
                     <div class="alert-card">
 
@@ -954,6 +1005,7 @@
                             </p>
 
                             <a href="#">
+
                                 View updates
 
                                 <span class="material-symbols-outlined">
@@ -969,9 +1021,12 @@
                 </section>
 
 
-                <!-- TRUST -->
+                <!-- =================================================
+                     TRUST
+                ================================================= -->
 
                 <section class="trust-card">
+
 
                     <div class="trust-icon">
 
@@ -980,6 +1035,7 @@
                         </span>
 
                     </div>
+
 
                     <div>
 
@@ -997,14 +1053,18 @@
 
                 </section>
 
+
             </aside>
 
         </section>
 
 
-        <!-- FOOTER -->
+        <!-- =================================================
+             FOOTER
+        ================================================= -->
 
         <footer class="footer">
+
 
             <div>
                 © 2026 VerifyIN. All rights reserved.
@@ -1013,11 +1073,17 @@
 
             <div class="footer-links">
 
-                <a href="#">Privacy Policy</a>
+                <a href="#">
+                    Privacy Policy
+                </a>
 
-                <a href="#">Terms of Use</a>
+                <a href="#">
+                    Terms of Use
+                </a>
 
-                <a href="#">Contact Us</a>
+                <a href="#">
+                    Contact Us
+                </a>
 
             </div>
 
@@ -1032,25 +1098,39 @@
 
             </div>
 
+
         </footer>
+
 
     </div>
 
 </main>
 
 
-<!-- JavaScript -->
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
+
 <script src="{{ url_for('static', filename='js/home.js') }}"></script>
+
+
 <script>
+
 document.addEventListener("DOMContentLoaded", function () {
 
+
     requestAnimationFrame(() => {
+
         document.body.classList.add("page-loaded");
+
     });
+
 
     document.querySelectorAll("a").forEach(link => {
 
+
         const href = link.getAttribute("href");
+
 
         if (
             !href ||
@@ -1058,26 +1138,42 @@ document.addEventListener("DOMContentLoaded", function () {
             href.startsWith("http") ||
             href.startsWith("mailto:")
         ) {
+
             return;
+
         }
+
 
         link.addEventListener("click", function (e) {
 
             e.preventDefault();
 
+
             const destination = this.href;
 
+
             document.body.classList.remove("page-loaded");
+
             document.body.classList.add("page-exit");
 
+
             setTimeout(() => {
+
                 window.location.href = destination;
+
             }, 450);
+
         });
+
+
     });
 
+
 });
+
 </script>
 
+
 </body>
+
 </html>

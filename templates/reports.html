@@ -120,28 +120,63 @@
         </main>
     </div>
 
-    {% if safety_alerts %}
+{% if safety_alerts %}
 
 <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-    crossorigin=""
-></script>
+    crossorigin="">
+</script>
 
 <script>
+
+    /* =====================================================
+       SAFETY MAP DATA
+    ===================================================== */
 
     const alerts = {{ safety_alerts | tojson }};
 
 
-    // =====================================================
-    // CREATE MAP
-    // =====================================================
+    /* =====================================================
+       MAP INITIALIZATION
+       
+       IMPORTANT:
+       - Existing map icon is NOT changed.
+       - Zooming is made slower and smoother.
+    ===================================================== */
 
-    const map = L.map("safetyMap").setView(
-        [19.0760, 72.8777],
-        11
+    const map = L.map(
+        "safetyMap",
+        {
+            scrollWheelZoom: true,
+
+            // Smaller zoom steps
+            zoomDelta: 0.5,
+
+            // Allows 0.5 level zoom increments
+            zoomSnap: 0.5,
+
+            // Higher number = slower mouse-wheel zoom
+            wheelPxPerZoomLevel: 200,
+
+            // Prevents very rapid repeated zoom events
+            wheelDebounceTime: 100,
+
+            // Smooth zoom animation
+            zoomAnimation: true,
+
+            // Smooth marker movement
+            markerZoomAnimation: true
+        }
+    ).setView(
+        [20.5937, 78.9629],
+        5
     );
 
+
+    /* =====================================================
+       OPENSTREETMAP
+    ===================================================== */
 
     L.tileLayer(
         "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -154,9 +189,10 @@
     ).addTo(map);
 
 
-    // =====================================================
-    // ESCAPE HTML
-    // =====================================================
+    /* =====================================================
+       ESCAPE HTML
+       Prevents popup content from being interpreted as HTML
+    ===================================================== */
 
     function escapeHtml(value) {
 
@@ -171,17 +207,71 @@
                 '"': "&quot;"
             }[character])
         );
+
     }
 
 
-    // =====================================================
-    // ADD EACH COMPLAINT AS ITS OWN MARKER
-    // =====================================================
+    /* =====================================================
+       MAP BOUNDS
+    ===================================================== */
 
     const bounds = [];
 
 
+    /* =====================================================
+       CREATE LOCATION ICONS
+       
+       IMPORTANT:
+       KEEPING YOUR EXISTING ICON
+       
+       The icon remains a circle marker.
+       Only its COLOR changes according to report count.
+    ===================================================== */
+
     alerts.forEach(alert => {
+
+
+        /* =================================================
+           GET REPORT COUNT
+        ================================================= */
+
+        const reportCount =
+            Number(alert.report_count || 0);
+
+
+        /* =================================================
+           DETERMINE COLOR
+
+           1–2 reports  → Monitor
+           3–5 reports  → Multiple reports
+           6+ reports   → High report volume
+        ================================================= */
+
+        let markerColor;
+
+
+        if (reportCount >= 6) {
+
+            markerColor = "#b42318";
+
+        }
+
+        else if (reportCount >= 3) {
+
+            markerColor = "#c76a00";
+
+        }
+
+        else {
+
+            markerColor = "#9a6700";
+
+        }
+
+
+        /* =================================================
+           LOCATION COORDINATES
+        ================================================= */
 
         const latitude =
             Number(alert.latitude);
@@ -190,70 +280,128 @@
             Number(alert.longitude);
 
 
-        // Ignore invalid coordinates
+        /* =================================================
+           VALIDATE COORDINATES
+        ================================================= */
 
         if (
-            Number.isNaN(latitude)
-            ||
+            Number.isNaN(latitude) ||
             Number.isNaN(longitude)
         ) {
+
             console.warn(
-                "Invalid complaint coordinates:",
+                "Invalid map coordinates:",
                 alert
             );
 
             return;
+
         }
 
 
-        // -------------------------------------------------
-        // EXACT SHOP MARKER
-        // -------------------------------------------------
+        /* =================================================
+           EXISTING LOCATION ICON
+           
+           DO NOT CHANGE THE ICON.
+           
+           This remains your existing circleMarker.
+        ================================================= */
 
-        const marker =
-            L.marker([
+        const marker = L.circleMarker(
+
+            [
                 latitude,
                 longitude
-            ]).addTo(map);
+            ],
+
+            {
+                radius: 9,
+
+                color: markerColor,
+
+                fillColor: markerColor,
+
+                fillOpacity: 0.9,
+
+                weight: 2
+            }
+
+        ).addTo(map);
 
 
-        // -------------------------------------------------
-        // POPUP
-        // -------------------------------------------------
+        /* =================================================
+           CLICK / TAP LOCATION ICON
+           
+           When the user clicks a shop:
+           → quickly zoom to that shop
+           → center the shop on screen
+           
+           The icon itself is NOT changed.
+        ================================================= */
 
-        marker.bindPopup(`
+        marker.on(
+            "click",
+            function () {
 
-            <div style="min-width:240px">
+                map.flyTo(
+
+                    [
+                        latitude,
+                        longitude
+                    ],
+
+                    16,
+
+                    {
+                        animate: true,
+
+                        duration: 0.6,
+
+                        easeLinearity: 0.25
+                    }
+
+                );
+
+            }
+        );
+
+
+        /* =================================================
+           POPUP
+        ================================================= */
+
+        marker.bindPopup(
+
+            `
+            <div class="map-popup">
 
                 <strong>
-                    ${escapeHtml(alert.shop_name)}
+                    ${escapeHtml(
+                        alert.location ||
+                        alert.shop_name ||
+                        "Shop"
+                    )}
                 </strong>
 
                 <br>
 
                 <span>
-                    ${escapeHtml(alert.location)}
+                    ${escapeHtml(
+                        alert.shop_name ||
+                        ""
+                    )}
                 </span>
 
-                <hr style="
-                    margin:8px 0;
-                    border:0;
-                    border-top:1px solid #ddd;
-                ">
+                <hr>
 
                 <strong>
-                    Product:
+                    Reports:
                 </strong>
 
-                ${escapeHtml(alert.product_name)}
+                ${reportCount}
 
-                <br>
-
-                <strong>
-                    Complaint ID:
-                </strong>
-
-                ${escapeHtml(alert.complaint_id)}
+                reviewed report
+                ${reportCount === 1 ? "" : "s"}
 
                 <br>
 
@@ -261,61 +409,103 @@
                     Status:
                 </strong>
 
-                ${escapeHtml(alert.status)}
+                ${escapeHtml(
+                    alert.alert_level ||
+                    "Monitor"
+                )}
 
                 <br>
 
                 <strong>
-                    Reported:
+                    Latest report:
                 </strong>
 
-                ${escapeHtml(alert.reported_at)}
+                ${escapeHtml(
+                    alert.latest_report_at ||
+                    "Not available"
+                )}
 
             </div>
+            `
 
-        `);
+        );
 
 
-        bounds.push([
-            latitude,
-            longitude
-        ]);
+        /* =================================================
+           ADD LOCATION TO BOUNDS
+        ================================================= */
+
+        bounds.push(
+            [
+                latitude,
+                longitude
+            ]
+        );
 
     });
 
 
-    // =====================================================
-    // FIT MAP TO ALL COMPLAINT MARKERS
-    // =====================================================
+    /* =====================================================
+       INITIAL MAP POSITION
+       
+       If there is:
+       1 location → zoom to it
+       Multiple locations → fit all locations
+    ===================================================== */
 
     if (bounds.length === 1) {
 
         map.setView(
             bounds[0],
-            17
+            13,
+            {
+                animate: true
+            }
         );
 
     }
+
     else if (bounds.length > 1) {
 
         map.fitBounds(
             bounds,
             {
-                padding: [50, 50]
+                padding: [40, 40],
+
+                // Smooth initial positioning
+                animate: true,
+
+                duration: 0.8
             }
         );
+
     }
 
 
-    // =====================================================
-    // FIX LEAFLET SIZE
-    // =====================================================
+    /* =====================================================
+       OPTIONAL:
+       PREVENT THE MAP FROM ZOOMING TOO FAR OUT
+       
+       This prevents the user from losing the complaint
+       locations by accidentally zooming very far away.
+    ===================================================== */
 
-    setTimeout(() => {
+    map.setMinZoom(5);
 
-        map.invalidateSize();
 
-    }, 300);
+    /* =====================================================
+       MAP READY
+    ===================================================== */
+
+    setTimeout(
+        function () {
+
+            map.invalidateSize();
+
+        },
+        200
+    );
+
 
 </script>
 

@@ -1384,7 +1384,7 @@ a {
         var(--navy);
 
     background:
-        var(--champagne);
+        var(--ivory);
 
     border: none;
 
@@ -2609,4 +2609,345 @@ a {
         width: 100%;
     }
 
+}
+/* =========================================================
+   MAHARASHTRA FDA OFFICIAL HELPLINE CARD
+========================================================= */
+
+.fda-card {
+    position: relative;
+    overflow: hidden;
+    padding: 24px;
+}
+
+
+/* ---------------------------------------------------------
+   HEADER
+--------------------------------------------------------- */
+
+.fda-card-heading {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+
+.fda-heading-icon {
+    width: 46px;
+    height: 46px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 14px;
+
+    background: rgba(59, 80, 125, 0.10);
+    color: #112250;
+}
+
+
+.fda-heading-icon .material-symbols-outlined {
+    font-size: 24px;
+}
+
+
+.fda-card-heading h3 {
+    margin: 3px 0 6px;
+
+    font-family: "DM Sans", serif;
+    font-size: 22px;
+    line-height: 1.05;
+
+    color: #112250;
+}
+
+
+.fda-card-heading p {
+    margin: 0;
+
+    font-family: "DM Sans", sans-serif;
+    font-size: 13px;
+    line-height: 1.55;
+
+    color: #3b507d;
+}
+
+
+/* ---------------------------------------------------------
+   CONTACT LIST
+--------------------------------------------------------- */
+
+.fda-contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+
+/* ---------------------------------------------------------
+   CONTACT ITEM
+--------------------------------------------------------- */
+
+.fda-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 12px 13px;
+
+    border: 1px solid rgba(17, 34, 80, 0.08);
+    border-radius: 12px;
+
+    background: rgba(245, 244, 240, 0.72);
+
+    text-decoration: none;
+
+    transition:
+        transform 0.18s ease,
+        border-color 0.18s ease,
+        background 0.18s ease;
+}
+
+
+.fda-contact-item:hover {
+    transform: translateY(-1px);
+
+    border-color: rgba(59, 80, 125, 0.22);
+
+    background: #f5f4f0;
+}
+
+
+.fda-contact-item > .material-symbols-outlined {
+    width: 34px;
+    height: 34px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    background: rgba(175, 194, 210, 0.28);
+
+    color: #112250;
+
+    font-size: 19px;
+}
+
+
+/* ---------------------------------------------------------
+   CONTACT TEXT
+--------------------------------------------------------- */
+
+.fda-contact-item div {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+
+.fda-contact-label {
+    font-family: "DM Sans", sans-serif;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+
+    color: #3b507d;
+}
+
+
+.fda-contact-item strong {
+    font-family: "Manrope", sans-serif;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    line-height: 1.3;
+
+    color: #112250;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* ---------------------------------------------------------
+   FOOTER
+--------------------------------------------------------- */
+
+.fda-footer {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-top: 16px;
+    padding-top: 14px;
+
+    border-top: 1px solid rgba(17, 34, 80, 0.08);
+
+    font-family: "DM Sans", sans-serif;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    color: #3b507d;
+}
+
+
+.fda-footer .material-symbols-outlined {
+    font-size: 17px;
+    color: #112250;
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 700px) {
+
+    .fda-card {
+        padding: 20px;
+    }
+
+    .fda-card-heading h3 {
+        font-size: 24px;
+    }
+
+    .fda-contact-item strong {
+        font-size: 13px;
+    }
+
+}
+/* =========================================================
+   MOBILE COMPLAINT PAGE — SINGLE COLUMN LAYOUT
+========================================================= */
+
+@media (max-width: 900px) {
+
+    /* Main complaint area becomes one column */
+    .complaint-layout {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        gap: 24px;
+    }
+
+    /* Main form comes first */
+    .complaint-card {
+        width: 100%;
+        min-width: 0;
+    }
+
+    /* Right-side information cards move below the form */
+    .complaint-side {
+        width: 100%;
+        min-width: 0;
+
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    /* Prevent cards from forcing horizontal overflow */
+    .complaint-card,
+    .info-card,
+    .status-card,
+    .fda-card,
+    .safety-note {
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* FDA contact cards fit properly */
+    .fda-contact-item {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+
+/* =========================================================
+   SMALL PHONE
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .content {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .page-heading {
+        width: 100%;
+    }
+
+    .page-heading h1 {
+        font-size: 42px;
+        line-height: 1.05;
+    }
+
+    .page-heading p {
+        font-size: 16px;
+        line-height: 1.6;
+    }
+
+    .status-link {
+        width: 100%;
+        box-sizing: border-box;
+        justify-content: center;
+    }
+
+    .complaint-layout {
+        gap: 20px;
+    }
+
+    .complaint-card {
+        padding: 22px 18px;
+    }
+
+    .info-card,
+    .status-card,
+    .fda-card,
+    .safety-note {
+        padding: 20px;
+    }
+
+    .fda-card-heading {
+        gap: 12px;
+    }
+
+    .fda-card-heading h3 {
+        font-size: 24px;
+    }
+
+    .fda-card-heading p {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    .fda-contact-item {
+        padding: 11px;
+    }
+
+    .fda-contact-item strong {
+        font-size: 13px;
+    }
+
+    /* Stop decorative elements from creating overflow */
+    .doodle-layer {
+        overflow: hidden;
+    }
 }
