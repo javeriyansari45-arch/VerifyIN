@@ -1381,10 +1381,10 @@ a {
         10px 14px;
 
     color:
-        var(--navy);
+        var(--ivory);
 
     background:
-        var(--ivory);
+        var(--navy);
 
     border: none;
 
@@ -2950,4 +2950,37 @@ a {
     .doodle-layer {
         overflow: hidden;
     }
+}
+#locationMap {
+    width: 100%;
+    height: 475px;
+    min-height: 475px;
+    position: relative;
+    overflow: hidden;
+    z-index: 1;
+}
+
+#locationMap .leaflet-container {
+    width: 100%;
+    height: 100%;
+}
+
+#locationMap .leaflet-tile {
+    max-width: none !important;
+    max-height: none !important;
+}
+
+#locationMap img {
+    max-width: none !important;
+    max-height: none !important;
+}
+
+.leaflet-container {
+    font-family: inherit;
+    background: #e7e2ce;
+}
+
+.leaflet-pane,
+.leaflet-control {
+    z-index: 400;
 }

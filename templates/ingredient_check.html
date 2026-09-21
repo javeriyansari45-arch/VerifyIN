@@ -1,870 +1,527 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>VerifyIN - Ingredient Check</title>
     <link rel="icon" type="image/x-icon"
-      href="{{ url_for('static', filename='images/favicon/favicon.ico') }}">
-
+      href="{{ url_for('static', filename='images/favicon/favicon.png') }}">
     <!-- =====================================================
          FONTS
     ====================================================== -->
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
     <link
         href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
         rel="stylesheet"
     >
-
     <!-- =====================================================
          MATERIAL SYMBOLS
     ====================================================== -->
-
     <link
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1"
         rel="stylesheet"
     >
-
     <!-- =====================================================
          THEME
     ====================================================== -->
-
     <link
         rel="stylesheet"
         href="{{ url_for('static', filename='css/theme.css') }}"
     >
-
     <!-- =====================================================
          SCAN PAGE DESIGN SYSTEM
     ====================================================== -->
-
     <link
         rel="stylesheet"
         href="{{ url_for('static', filename='css/scan.css') }}"
     >
-
     <!-- =====================================================
          INGREDIENT PAGE SPECIFIC DESIGN
     ====================================================== -->
-
     <style>
-
         /* =================================================
            INGREDIENT UPLOAD CARD
         ================================================= */
-
         .ingredient-upload-card {
             position: relative;
             z-index: 2;
-
             padding: 27px 28px;
             margin-bottom: 28px;
-
             overflow: hidden;
         }
-
-
         /* Decorative circle */
-
         .ingredient-upload-card::after {
             content: "";
-
             position: absolute;
-
             width: 100px;
             height: 100px;
-
             right: -30px;
             top: -30px;
-
             border-radius: 50%;
-
             background: rgba(100, 82, 158, 0.08);
-
             pointer-events: none;
         }
-
-
         /* =================================================
            HEADER
         ================================================= */
-
         .ingredient-card-header {
             position: relative;
             z-index: 2;
-
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-
             gap: 20px;
-
             margin-bottom: 22px;
         }
-
-
         .ingredient-card-header h2 {
             margin: 0;
-
             font-family: "Manrope", sans-serif;
-
             color: var(--primary);
-
             font-size: 21px;
             font-weight: 800;
-
             letter-spacing: -0.5px;
         }
-
-
         .ingredient-card-header p {
             max-width: 650px;
-
             margin: 7px 0 0;
-
             color: var(--text-soft);
-
             font-size: 13px;
-
             line-height: 1.55;
         }
-
-
         /* Doodle */
-
         .ingredient-doodle {
             color: var(--secondary);
-
             font-size: 27px;
-
             transform: rotate(12deg);
-
             flex-shrink: 0;
         }
-
-
         /* =================================================
            FILE INPUT
         ================================================= */
-
         .ingredient-file-input {
             display: none;
         }
-
-
         /* =================================================
            UPLOAD DROPZONE
         ================================================= */
-
         .ingredient-dropzone {
             min-height: 120px;
-
             padding: 22px;
-
             border: 1.5px dashed #c9c1b2;
-
             border-radius: 16px;
-
             background: var(--surface-soft);
-
             display: flex;
             align-items: center;
-
             gap: 16px;
-
             cursor: pointer;
-
             transition:
                 border-color 0.25s ease,
                 background 0.25s ease,
                 transform 0.25s ease;
         }
-
-
         .ingredient-dropzone:hover {
             border-color: var(--secondary);
-
             background: #f0ebf5;
-
             transform: translateY(-2px);
         }
-
-
         .ingredient-upload-icon {
             width: 52px;
             height: 52px;
-
             border-radius: 15px;
-
             background: var(--primary);
-
             color: #ffffff;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             flex-shrink: 0;
         }
-
-
         .ingredient-upload-icon .material-symbols-outlined {
             font-size: 25px;
         }
-
-
         .ingredient-upload-copy {
             display: flex;
             flex-direction: column;
-
             gap: 4px;
-
             min-width: 0;
         }
-
-
         .ingredient-upload-copy strong {
             color: var(--primary);
-
             font-family: "Manrope", sans-serif;
-
             font-size: 14px;
         }
-
-
         .ingredient-upload-copy span {
             color: var(--text-soft);
-
             font-size: 11px;
-
             line-height: 1.4;
-
             overflow: hidden;
             text-overflow: ellipsis;
         }
-
-
         .ingredient-browse {
             margin-left: auto;
-
             padding: 10px 15px;
-
             border-radius: 10px;
-
             background: var(--primary);
-
             color: #ffffff;
-
             font-size: 11px;
             font-weight: 700;
-
             white-space: nowrap;
-
             flex-shrink: 0;
         }
-
-
         /* =================================================
            MANUAL INPUT
         ================================================= */
-
         .manual-input-section {
             margin-top: 22px;
         }
-
-
         .manual-input-label {
             display: block;
-
             margin-bottom: 8px;
-
             color: var(--primary);
-
             font-family: "Manrope", sans-serif;
-
             font-size: 14px;
             font-weight: 800;
-
             letter-spacing: -0.2px;
         }
-
-
         .manual-input-description {
             margin: 0 0 9px;
-
             color: var(--text-soft);
-
             font-size: 11px;
         }
-
-
         .ingredient-textarea {
             width: 100%;
-
             min-height: 110px;
-
             padding: 14px 15px;
-
             resize: vertical;
-
             border: 1px solid var(--border);
-
             border-radius: 14px;
-
             outline: none;
-
             background: var(--surface-soft);
-
             color: var(--text);
-
             font-family: "DM Sans", sans-serif;
-
             font-size: 12px;
-
             line-height: 1.55;
-
             box-sizing: border-box;
-
             transition:
                 border-color 0.25s ease,
                 box-shadow 0.25s ease,
                 background 0.25s ease;
         }
-
-
         .ingredient-textarea::placeholder {
             color: #99978f;
         }
-
-
         .ingredient-textarea:focus {
             border-color: var(--secondary);
-
             background: var(--surface);
-
             box-shadow:
                 0 0 0 3px rgba(100, 82, 158, 0.08);
         }
-
-
         /* =================================================
            FORM FOOTER
         ================================================= */
-
         .ingredient-form-footer {
             margin-top: 15px;
-
             display: flex;
             align-items: center;
             justify-content: space-between;
-
             gap: 15px;
         }
-
-
         .ingredient-tip {
             display: flex;
             align-items: center;
-
             gap: 7px;
-
             color: var(--text-soft);
-
             font-size: 11px;
-
             line-height: 1.4;
         }
-
-
         .ingredient-tip .material-symbols-outlined {
             font-size: 17px;
-
             flex-shrink: 0;
         }
-
-
         /* =================================================
            SUBMIT BUTTON
         ================================================= */
-
         .ingredient-submit {
             min-height: 42px;
-
             padding: 0 17px;
-
             border: none;
-
             border-radius: 11px;
-
             background: var(--primary);
-
             color: #ffffff;
-
             font-family: "DM Sans", sans-serif;
-
             font-size: 12px;
             font-weight: 700;
-
             display: flex;
             align-items: center;
-
             gap: 7px;
-
             cursor: pointer;
-
             transition:
                 transform 0.25s ease,
                 background 0.25s ease,
                 box-shadow 0.25s ease;
         }
-
-
         .ingredient-submit:hover {
             background: var(--primary-light);
-
             transform: translateY(-2px);
-
             box-shadow:
                 0 8px 20px rgba(17, 29, 72, 0.18);
         }
-
-
         .ingredient-submit:active {
             transform: translateY(0);
         }
-
-
         .ingredient-submit .material-symbols-outlined {
             font-size: 18px;
         }
-
-
         /* =================================================
            RESULTS CARD
         ================================================= */
-
         .ingredient-results {
             position: relative;
             z-index: 2;
-
             max-width: 850px;
-
             padding: 23px;
-
             overflow: hidden;
         }
-
-
         .ingredient-results::after {
             content: "!";
-
             position: absolute;
-
             width: 28px;
             height: 28px;
-
             right: 24px;
             top: 22px;
-
             border: 1px solid rgba(180, 75, 75, 0.22);
-
             border-radius: 50%;
-
             color: rgba(180, 75, 75, 0.45);
-
             font-size: 13px;
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             transform: rotate(-10deg);
-
             pointer-events: none;
         }
-
-
         /* =================================================
            RESULT HEADER
         ================================================= */
-
         .ingredient-result-header {
             display: flex;
-
             gap: 12px;
-
             margin-bottom: 18px;
         }
-
-
         .ingredient-result-icon {
             width: 40px;
             height: 40px;
-
             border-radius: 12px;
-
             background: var(--purple-soft);
-
             color: var(--secondary);
-
             display: flex;
             align-items: center;
             justify-content: center;
-
             flex-shrink: 0;
         }
-
-
         .ingredient-result-icon .material-symbols-outlined {
             font-size: 21px;
         }
-
-
         .ingredient-result-header h3 {
             margin: 0;
-
             font-family: "Manrope", sans-serif;
-
             color: var(--primary);
-
             font-size: 17px;
             font-weight: 800;
-
             letter-spacing: -0.4px;
         }
-
-
         .ingredient-result-header p {
             margin: 4px 0 0;
-
             color: var(--text-soft);
-
             font-size: 11px;
         }
-
-
         /* =================================================
            INDIVIDUAL INGREDIENT
         ================================================= */
-
         .ingredient-result-item {
             padding: 14px 0;
-
             border-top: 1px solid #ebe7de;
         }
-
-
         .ingredient-result-top {
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
-
             gap: 10px;
         }
-
-
         .ingredient-result-item strong {
             color: var(--primary);
-
             font-size: 12px;
-
             line-height: 1.45;
         }
-
-
         .ingredient-result-item p {
             margin: 6px 0 0;
-
             color: var(--text-soft);
-
             font-size: 10px;
-
             line-height: 1.55;
         }
-
-
         /* =================================================
            RISK BADGE
         ================================================= */
-
         .ingredient-risk {
             padding: 4px 7px;
-
             border-radius: 7px;
-
             font-size: 8px;
             font-weight: 800;
-
             white-space: nowrap;
-
             flex-shrink: 0;
         }
-
-
         .ingredient-risk.high {
             background: var(--red-soft);
-
             color: var(--red);
         }
-
-
         .ingredient-risk.moderate {
             background: var(--yellow-soft);
-
             color: var(--yellow);
         }
         .ingredient-risk.low {
             background: var(--green-soft);
             color: var(--green);
         }
-
-
         /* =================================================
            SAFE MESSAGE
         ================================================= */
-
         .ingredient-safe-message {
             padding: 15px 0;
-
             border-top: 1px solid #ebe7de;
         }
-
-
         .ingredient-safe-message strong {
             color: var(--green);
-
             font-size: 12px;
         }
-
-
         .ingredient-safe-message p {
             margin: 5px 0 0;
-
             color: var(--text-soft);
-
             font-size: 10px;
-
             line-height: 1.55;
         }
-
-
         /* =================================================
            REFERENCE NOTE
         ================================================= */
-
         .ingredient-reference-note {
             margin: 14px 0 0;
-
             color: #999;
-
             font-size: 10px;
-
             line-height: 1.5;
         }
-
-
         /* =================================================
            ERROR
         ================================================= */
-
         .error-banner {
             position: relative;
             z-index: 2;
-
             margin-bottom: 20px;
-
             padding: 13px 15px;
-
             border-radius: 12px;
-
             background: var(--red-soft);
-
             border: 1px solid #ead0ca;
-
             color: var(--red);
-
             font-size: 12px;
-
             line-height: 1.5;
         }
-
-
         /* =================================================
            MOBILE
         ================================================= */
-
         @media (max-width: 640px) {
-
             .ingredient-upload-card {
                 padding: 20px;
-
                 border-radius: 17px;
             }
-
-
             .ingredient-card-header {
                 gap: 10px;
             }
-
-
             .ingredient-card-header h2 {
                 font-size: 18px;
             }
-
-
             .ingredient-card-header p {
                 font-size: 12px;
             }
-
-
             .ingredient-doodle {
                 font-size: 22px;
             }
-
-
             .ingredient-dropzone {
                 min-height: 150px;
-
                 padding: 18px;
-
                 flex-wrap: wrap;
             }
-
-
             .ingredient-upload-copy {
                 flex: 1;
             }
-
-
             .ingredient-browse {
                 margin-left: 0;
             }
-
-
             .ingredient-form-footer {
                 align-items: stretch;
-
                 flex-direction: column;
             }
-
-
             .ingredient-submit {
                 justify-content: center;
-
                 width: 100%;
             }
-
-
             .ingredient-results {
                 padding: 19px;
             }
-
-
             .ingredient-result-top {
                 flex-direction: column;
-
                 gap: 7px;
             }
-
         }
-
-
         /* =================================================
            SMALL MOBILE
         ================================================= */
-
         @media (max-width: 420px) {
-
             .ingredient-card-header {
                 flex-direction: column;
             }
-
-
             .ingredient-dropzone {
                 flex-direction: column;
-
                 align-items: flex-start;
             }
-
-
             .ingredient-upload-copy {
                 width: 100%;
             }
-
-
             .ingredient-browse {
                 width: 100%;
-
                 text-align: center;
-
                 box-sizing: border-box;
             }
-
-
             .ingredient-result-top {
                 flex-direction: column;
             }
-
-
             .ingredient-result-header {
                 gap: 9px;
             }
-
         }
-
     </style>
-
 </head>
-
-
 <body>
-
 <div class="app">
-
-
     <!-- =====================================================
          SIDEBAR
     ====================================================== -->
-
     <aside class="sidebar" id="sidebar">
-
         <div class="brand">
-
             <div class="brand-logo">
-
                 <span class="material-symbols-outlined">
                     verified_user
                 </span>
-
             </div>
-
-
             <div class="brand-text">
-
                 <div class="brand-name">
                     Verify<span>IN</span>
                 </div>
-
                 <div class="brand-tagline">
                     FOOD SAFETY. EVERYONE'S RIGHT
                 </div>
-
             </div>
-
         </div>
-
-
         <!-- =================================================
              NAVIGATION
         ================================================== -->
-
         <nav class="sidebar-nav">
-
             <a
                 href="{{ url_for('home') }}"
                 class="nav-item"
@@ -872,13 +529,10 @@
                 <span class="material-symbols-outlined">
                     home
                 </span>
-
                 <span>
                     Home
                 </span>
             </a>
-
-
             <a
                 href="{{ url_for('scan') }}"
                 class="nav-item"
@@ -886,13 +540,10 @@
                 <span class="material-symbols-outlined">
                     qr_code_scanner
                 </span>
-
                 <span>
                     Scan Product
                 </span>
             </a>
-
-
             <a
                 href="{{ url_for('ingredient_check') }}"
                 class="nav-item active"
@@ -900,13 +551,10 @@
                 <span class="material-symbols-outlined">
                     biotech
                 </span>
-
                 <span>
                     Ingredient Check
                 </span>
             </a>
-
-
             <a
                 href="{{ url_for('complaint') }}"
                 class="nav-item"
@@ -914,13 +562,10 @@
                 <span class="material-symbols-outlined">
                     report_problem
                 </span>
-
                 <span>
                     Complaints
                 </span>
             </a>
-
-
             <a
                 href="{{ url_for('reports') }}"
                 class="nav-item"
@@ -928,49 +573,33 @@
                 <span class="material-symbols-outlined">
                     analytics
                 </span>
-
                 <span>
                     Safety Map
                 </span>
             </a>
-
         </nav>
-
-
         <!-- =================================================
              SIDEBAR INFO
         ================================================== -->
-
         <div class="sidebar-info">
-
             <h3>
                 How this works
             </h3>
-
             <p>
                 Upload a photo of the ingredients panel,
                 or paste the list manually - either way
                 it's checked against known risky ingredients.
             </p>
-
         </div>
-
     </aside>
-
-
     <!-- =====================================================
          MAIN
     ====================================================== -->
-
     <main class="main">
-
-
         <!-- =================================================
              TOPBAR
         ================================================== -->
-
         <header class="topbar">
-
             <button
                 type="button"
                 class="mobile-menu"
@@ -981,36 +610,13 @@
                     menu
                 </span>
             </button>
-
-
-            <div class="search-box">
-
-                <span class="material-symbols-outlined">
-                    search
-                </span>
-
-                <input
-                    type="text"
-                    placeholder="Search for products, ingredients, reports..."
-                    id="globalSearch"
-                >
-
-            </div>
-
         </header>
-
-
         <!-- =================================================
              CONTENT
         ================================================== -->
-
         <div class="content">
-
-
             <!-- Decorative doodles -->
-
             <div class="doodle-layer">
-
                 <span class="doodle doodle-1">✦</span>
                 <span class="doodle doodle-2">○</span>
                 <span class="doodle doodle-3">✧</span>
@@ -1019,118 +625,77 @@
                 <span class="doodle doodle-6">⌁</span>
                 <span class="doodle doodle-7">✧</span>
                 <span class="doodle doodle-8">○</span>
-
             </div>
-
-
             <!-- =================================================
                  BREADCRUMB
             ================================================== -->
-
             <div class="breadcrumb">
-
                 <a href="{{ url_for('home') }}">
                     Home
                 </a>
-
                 <span class="material-symbols-outlined">
                     chevron_right
                 </span>
-
                 <strong>
                     Ingredient Check
                 </strong>
-
             </div>
-
-
             <!-- =================================================
                  PAGE HEADING
             ================================================== -->
-
             <div class="page-heading">
-
                 <div>
-
                     <h1>
                         Ingredient Check
                     </h1>
-
                     <p>
                         Upload a photo of the ingredients panel,
                         or paste the list manually
                     </p>
-
                 </div>
-
             </div>
-
-
             <!-- =================================================
                  ERROR
             ================================================== -->
-
             {% if error %}
-
             <div class="error-banner">
                 {{ error }}
             </div>
-
             {% endif %}
-
-
             <!-- =================================================
                  MAIN INGREDIENT CARD
             ================================================== -->
-
             <div class="card ingredient-upload-card">
-
-
                 <!-- Card Header -->
-
                 <div class="ingredient-card-header">
-
                     <div>
-
                         <span class="section-eyebrow">
                             INGREDIENT CHECK
                         </span>
-
                         <h2>
                             Check product ingredients
                         </h2>
-
                         <p>
                             Upload a clear photo of the ingredients
                             panel or paste the ingredient list manually.
                             VerifyIN will check it against known risky
                             ingredients.
                         </p>
-
                     </div>
-
-
                     <span class="material-symbols-outlined ingredient-doodle">
                         auto_awesome
                     </span>
-
                 </div>
-
-
                 <!-- =================================================
                      FORM
                 ================================================== -->
-
                 <form
                     class="upload-form"
                     action="{{ url_for('ingredient_check') }}"
                     method="POST"
                     enctype="multipart/form-data"
                 >
-
-
                     <!-- Hidden file input -->
-
                     <input
                         type="file"
                         id="photo"
@@ -1138,67 +703,45 @@
                         class="ingredient-file-input"
                         accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                     >
-
-
                     <!-- =================================================
                          IMAGE UPLOAD
                     ================================================== -->
-
                     <label
                         for="photo"
                         class="ingredient-dropzone"
                     >
-
                         <div class="ingredient-upload-icon">
-
                             <span class="material-symbols-outlined">
                                 cloud_upload
                             </span>
-
                         </div>
-
-
                         <div class="ingredient-upload-copy">
-
                             <strong>
                                 Choose ingredients image
                             </strong>
-
                             <span id="ingredient-file-name">
                                 JPG, JPEG, PNG or WEBP · upload a clear
                                 ingredients panel photo
                             </span>
-
                         </div>
-
-
                         <span class="ingredient-browse">
                             Browse files
                         </span>
-
                     </label>
-
-
                     <!-- =================================================
                          MANUAL INGREDIENT INPUT
                     ================================================== -->
-
                     <div class="manual-input-section">
-
                         <label
                             for="ingredients"
                             class="manual-input-label"
                         >
                             Or paste the ingredient list manually
                         </label>
-
-
                         <p class="manual-input-description">
                             Enter the ingredients exactly as they appear
                             on the product label.
                         </p>
-
-
                         <textarea
                             id="ingredients"
                             name="ingredients"
@@ -1206,133 +749,81 @@
                             rows="4"
                             placeholder="e.g. Water, Sugar, Sodium Benzoate (INS 211), Tartrazine (INS 102)..."
                         >{{ prefill or '' }}</textarea>
-
                     </div>
-
-
                     <!-- =================================================
                          FORM FOOTER
                     ================================================== -->
-
                     <div class="ingredient-form-footer">
-
-
                         <div class="ingredient-tip">
-
                             <span class="material-symbols-outlined">
                                 info
                             </span>
-
                             <span>
                                 If a photo is uploaded, it takes priority
                                 over the pasted text.
                             </span>
-
                         </div>
-
-
                         <button
                             type="submit"
                             class="ingredient-submit"
                         >
-
                             <span class="material-symbols-outlined">
                                 biotech
                             </span>
-
                             Check Ingredients
-
                         </button>
-
                     </div>
-
-
                 </form>
-
             </div>
-
-
             <!-- =================================================
                  RESULTS
             ================================================== -->
-
             {% if risky_ingredients is not none %}
-
             <div class="card ingredient-results">
-
-
                 <!-- =================================================
                      RESULT HEADER
                 ================================================== -->
-
                 <div class="ingredient-result-header">
-
                     <div class="ingredient-result-icon">
-
                         <span class="material-symbols-outlined">
                             biotech
                         </span>
-
                     </div>
-
-
                     <div>
-
                         <span class="section-eyebrow">
                             RESULTS
                         </span>
-
                         <h3>
                             Ingredient Analysis
                         </h3>
-
                         <p>
                             {{ risky_ingredients|length }}
                             concerning ingredient(s) found
                         </p>
-
                     </div>
-
                 </div>
-
-
                 <!-- =================================================
                      RISKY INGREDIENTS
                 ================================================== -->
-
                 {% if risky_ingredients %}
-
                     {% for ing in risky_ingredients %}
-
                     <div class="ingredient-result-item">
-
                         <div class="ingredient-result-top">
-
                             <strong>
                                 {{ ing.code }} ({{ ing.name }})
                             </strong>
-
-
                             <span
                                 class="ingredient-risk {{ 'high' if ing.risk == 'High' else ('low' if ing.risk == 'Low' else 'moderate') }}"
                             >
                                 {{ ing.risk }} Risk
                             </span>
-
                         </div>
-
-
                         {% if ing.note %}
-
                         <p>
                             {{ ing.note }}
                         </p>
-
                         {% endif %}
-
-
                         {% if ing.banned_in %}
-
                         <p
                             style="
                                 margin-top: 4px;
@@ -1344,111 +835,65 @@
                             Banned/restricted in:
                             {{ ing.banned_in|join(', ') }}
                         </p>
-
                         {% endif %}
-
                     </div>
-
                     {% endfor %}
-
-
                 <!-- =================================================
                      NO MATCHES
                 ================================================== -->
-
                 {% else %}
-
                     <div class="ingredient-safe-message">
-
                         <strong>
                             No matches found in our reference list.
                         </strong>
-
                         <p>
                             This does not confirm the ingredients are safe -
                             it only means none matched our limited
                             reference table.
                         </p>
-
                     </div>
-
                 {% endif %}
-
-
                 <!-- =================================================
                      REFERENCE NOTE
                 ================================================== -->
-
                 <p class="ingredient-reference-note">
                     Checked against a small hand-curated reference list,
                     not a complete FSSAI database.
                 </p>
-
-
             </div>
-
             {% endif %}
-
-
         </div>
-
     </main>
-
 </div>
-
-
 <!-- =====================================================
      JAVASCRIPT
 ====================================================== -->
-
 <script src="{{ url_for('static', filename='js/scan.js') }}"></script>
-
-
 <!-- =====================================================
      FILE NAME DISPLAY
 ====================================================== -->
-
 <script>
-
 document.addEventListener("DOMContentLoaded", function () {
-
     const fileInput = document.getElementById("photo");
     const dropzone = document.querySelector(".ingredient-dropzone");
     const uploadText = document.getElementById("ingredient-file-name");
-
     if (!fileInput || !dropzone || !uploadText) {
         return;
     }
-
-
     fileInput.addEventListener("change", function () {
-
         if (this.files && this.files.length > 0) {
-
             const file = this.files[0];
-
             uploadText.textContent = file.name;
-
             dropzone.style.borderColor = "var(--secondary)";
             dropzone.style.background = "#f0ebf5";
-
         } else {
-
             uploadText.textContent =
                 "JPG, JPEG, PNG or WEBP · upload a clear ingredients panel photo";
-
             dropzone.style.borderColor = "#c9c1b2";
             dropzone.style.background = "var(--surface-soft)";
-
         }
-
     });
-
 });
-
 </script>
-
-
 </body>
-
 </html>

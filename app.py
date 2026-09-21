@@ -711,7 +711,7 @@ Ingredients: <comma separated ingredients or Not found>
 
     response = client.chat.completions.create(
 
-        model="qwen/qwen3.6-27b",
+        model="qwen/qwen3.8-27b",
 
         reasoning_effort="none",
 
@@ -3335,681 +3335,2211 @@ def admin_logout():
     )
 
 # =========================================================
-# LOCATION SEARCH
+# SEARCH LOCATION
 # =========================================================
 
-# =========================================================
-# SEARCH SHOP / LOCATION
-# =========================================================
-
-# =========================================================
-# SEARCH SHOP / LOCATION
-# =========================================================
-
-@app.route("/search-location")
+@app.route(
+    "/search-location",
+    methods=["GET"]
+)
 def search_location():
+
+    import re
+    import time
+    import requests
 
     shop_name = request.args.get(
         "shop",
         ""
     ).strip()
 
-    location = request.args.get(
+    location_text = request.args.get(
         "location",
         ""
     ).strip()
 
+    if not shop_name and not location_text:
 
-    print("\n")
-    print("=" * 80)
-    print("SHOP SEARCH:", shop_name)
-    print("LOCATION SEARCH:", location)
-    print("=" * 80)
+        return jsonify({
+            "error":
+                "Please enter a shop name or location.",
+            "_verifyin_match_type":
+                "rejected",
+            "_verifyin_confidence":
+                0
+        }), 400
 
+    # =========================================================
+    # NORMALIZATION
+    # =========================================================
 
-    # =====================================================
-    # VALIDATION
-    # =====================================================
+    def normalize(value):
 
-    if not shop_name and not location:
+        value = str(value or "").lower()
 
-        print(
-            "ERROR: Shop name and location are empty."
+        value = re.sub(
+            r"[^a-z0-9]+",
+            " ",
+            value
         )
 
-        return jsonify([])
+        value = re.sub(
+            r"\s+",
+            " ",
+            value
+        ).strip()
 
+        return value
 
-    # =====================================================
-    # BUILD SEARCH QUERIES
-    # =====================================================
+    def tokens(value):
 
-    search_queries = []
+        ignored = {
+            "shop",
+            "shopno",
+            "shopnumber",
+            "no",
+            "number",
+            "road",
+            "rd",
+            "street",
+            "st",
+            "lane",
+            "ln",
+            "maharashtra",
+            "india",
+            "east",
+            "west",
+            "north",
+            "south",
+            "near",
+            "nearby",
+            "by",
+            "old",
+            "new",
+            "phase",
+            "block",
+            "sector",
+            "area",
+            "roadside"
+        }
 
+        return {
+            word
+            for word in normalize(value).split()
+            if len(word) >= 3
+            and word not in ignored
+        }
 
-    # -----------------------------------------------------
-    # QUERY 1
-    # Exact shop + complete address
-    # -----------------------------------------------------
+    def extract_postcode(value):
 
-    if shop_name and location:
-
-        search_queries.append(
-            f"{shop_name}, {location}, India"
+        match = re.search(
+            r"\b([1-9][0-9]{5})\b",
+            str(value or "")
         )
 
+        if match:
+            return match.group(1)
 
-    # -----------------------------------------------------
-    # QUERY 2
-    # Complete address only
-    # -----------------------------------------------------
+        return ""
 
-    if location:
-
-        search_queries.append(
-            f"{location}, India"
-        )
-
-
-    # -----------------------------------------------------
-    # SPLIT ADDRESS INTO PARTS
-    # -----------------------------------------------------
-
-    location_parts = [
-
-        part.strip()
-
-        for part in location.split(",")
-
-        if part.strip()
-
-    ]
-
-
-    print(
-        "LOCATION PARTS:",
-        location_parts
+    postcode = extract_postcode(
+        location_text
     )
 
+    normalized_shop = normalize(
+        shop_name
+    )
 
-    # =====================================================
-    # EXTRACT IMPORTANT LOCALITY INFORMATION
-    # =====================================================
+    shop_tokens = tokens(
+        shop_name
+    )
 
-    state_name = "Maharashtra"
+    # =========================================================
+    # ADDRESS HELPERS
+    # =========================================================
 
-    city_name = ""
-    locality_name = ""
+    def get_address(result):
 
+        address = result.get(
+            "address",
+            {}
+        )
 
-    for part in location_parts:
+        if isinstance(address, dict):
+            return address
 
-        part_lower = part.lower()
+        return {}
 
+    def get_postcode(result):
 
-        # -------------------------------------------------
-        # CITY
-        # -------------------------------------------------
+        address = get_address(
+            result
+        )
 
-        if part_lower in [
-            "kalyan",
-            "dombivli",
-            "bhiwandi",
-            "thane",
-            "mumbai"
+        value = address.get(
+            "postcode",
+            ""
+        )
+
+        if value:
+            return str(value).strip()
+
+        return extract_postcode(
+            result.get(
+                "display_name",
+                ""
+            )
+        )
+
+    def result_city(result):
+
+        address = get_address(
+            result
+        )
+
+        for key in [
+            "city",
+            "town",
+            "municipality",
+            "village",
+            "city_district",
+            "state_district"
         ]:
 
-            city_name = part
-
-
-        # -------------------------------------------------
-        # LOCALITY
-        # -------------------------------------------------
-
-        if part_lower in [
-            "khadakpada",
-            "gandhar nagar",
-            "ambivali"
-        ]:
-
-            locality_name = part
-
-
-    # -----------------------------------------------------
-    # If locality was not detected,
-    # use the third-last / nearby address component
-    # -----------------------------------------------------
-
-    if not locality_name:
-
-        if len(location_parts) >= 3:
-
-            possible_locality = (
-                location_parts[-3]
+            value = address.get(
+                key,
+                ""
             )
 
-            if len(possible_locality) >= 3:
-
-                locality_name = (
-                    possible_locality
+            if value:
+                return normalize(
+                    value
                 )
 
+        return ""
 
-    print(
-        "DETECTED CITY:",
-        city_name
-    )
+    def result_localities(result):
 
-    print(
-        "DETECTED LOCALITY:",
-        locality_name
-    )
-
-
-    # =====================================================
-    # QUERY 3
-    # Locality + city + state
-    # =====================================================
-
-    if (
-        locality_name
-        and
-        city_name
-    ):
-
-        search_queries.append(
-
-            f"{locality_name}, "
-            f"{city_name}, "
-            f"{state_name}, India"
-
+        address = get_address(
+            result
         )
 
+        values = []
 
-    # =====================================================
-    # QUERY 4
-    # City + state
-    # =====================================================
+        for key in [
+            "suburb",
+            "neighbourhood",
+            "quarter",
+            "residential",
+            "village",
+            "town",
+            "city_district",
+            "municipality"
+        ]:
 
-    if city_name:
-
-        search_queries.append(
-
-            f"{city_name}, "
-            f"{state_name}, India"
-
-        )
-
-
-    # =====================================================
-    # QUERY 5
-    # SHOP + LOCALITY + CITY
-    # =====================================================
-
-    if (
-        shop_name
-        and
-        locality_name
-        and
-        city_name
-    ):
-
-        search_queries.append(
-
-            f"{shop_name}, "
-            f"{locality_name}, "
-            f"{city_name}, "
-            f"{state_name}, India"
-
-        )
-
-
-    # =====================================================
-    # REMOVE DUPLICATE QUERIES
-    # =====================================================
-
-    search_queries = list(
-        dict.fromkeys(
-            search_queries
-        )
-    )
-
-
-    print(
-        "SEARCH QUERIES:",
-        search_queries
-    )
-
-
-    # =====================================================
-    # SEARCH NOMINATIM
-    # =====================================================
-
-    try:
-
-        all_results = []
-
-
-        for search_query in search_queries:
-
-            print("\n")
-            print(
-                "NOMINATIM QUERY:",
-                search_query
+            value = address.get(
+                key,
+                ""
             )
 
+            if value:
+                values.append(
+                    normalize(value)
+                )
+
+        return values
+
+    def result_road(result):
+
+        address = get_address(
+            result
+        )
+
+        return normalize(
+            address.get(
+                "road",
+                ""
+            )
+        )
+
+    def result_building(result):
+
+        address = get_address(
+            result
+        )
+
+        for key in [
+            "building",
+            "house_number"
+        ]:
+
+            value = address.get(
+                key,
+                ""
+            )
+
+            if value:
+                return normalize(
+                    value
+                )
+
+        return ""
+
+    def result_text(result):
+
+        address = get_address(
+            result
+        )
+
+        values = [
+            result.get(
+                "name",
+                ""
+            ),
+            result.get(
+                "display_name",
+                ""
+            ),
+            address.get(
+                "shop",
+                ""
+            ),
+            address.get(
+                "brand",
+                ""
+            ),
+            address.get(
+                "building",
+                ""
+            ),
+            address.get(
+                "road",
+                ""
+            ),
+            address.get(
+                "suburb",
+                ""
+            ),
+            address.get(
+                "neighbourhood",
+                ""
+            ),
+            address.get(
+                "city",
+                ""
+            ),
+            address.get(
+                "town",
+                ""
+            ),
+            address.get(
+                "village",
+                ""
+            )
+        ]
+
+        return normalize(
+            " ".join(
+                str(value)
+                for value in values
+                if value
+            )
+        )
+
+    def result_type(result):
+
+        return normalize(
+            result.get(
+                "type",
+                ""
+            )
+        )
+
+    def result_class(result):
+
+        return normalize(
+            result.get(
+                "class",
+                ""
+            )
+        )
+
+    def is_poi(result):
+
+        r_type = result_type(
+            result
+        )
+
+        r_class = result_class(
+            result
+        )
+
+        poi_types = {
+            "shop",
+            "retail",
+            "supermarket",
+            "convenience",
+            "bakery",
+            "restaurant",
+            "cafe",
+            "fast_food",
+            "market",
+            "mall",
+            "department_store",
+            "clothes",
+            "beauty",
+            "pharmacy",
+            "butcher",
+            "electronics"
+        }
+
+        poi_classes = {
+            "shop",
+            "amenity",
+            "tourism",
+            "office"
+        }
+
+        return (
+            r_type in poi_types
+            or
+            r_class in poi_classes
+        )
+
+    # =========================================================
+    # MAHARASHTRA VALIDATION
+    # =========================================================
+
+    def explicit_non_maharashtra(
+        value
+    ):
+
+        text = normalize(
+            value
+        )
+
+        non_maharashtra_states = {
+            "haryana",
+            "delhi",
+            "uttar pradesh",
+            "uttarakhand",
+            "rajasthan",
+            "gujarat",
+            "madhya pradesh",
+            "goa",
+            "karnataka",
+            "telangana",
+            "andhra pradesh",
+            "tamil nadu",
+            "kerala",
+            "west bengal",
+            "odisha",
+            "bihar",
+            "jharkhand",
+            "chhattisgarh",
+            "punjab",
+            "himachal pradesh",
+            "assam",
+            "jammu and kashmir",
+            "ladakh",
+            "sikkim",
+            "tripura",
+            "meghalaya",
+            "manipur",
+            "mizoram",
+            "nagaland",
+            "arunachal pradesh"
+        }
+
+        for state in non_maharashtra_states:
+
+            if state in text:
+                return True
+
+        return False
+
+    def is_maharashtra(result):
+
+        address = get_address(
+            result
+        )
+
+        country_code = normalize(
+            address.get(
+                "country_code",
+                ""
+            )
+        )
+
+        state = normalize(
+            address.get(
+                "state",
+                ""
+            )
+        )
+
+        display_name = normalize(
+            result.get(
+                "display_name",
+                ""
+            )
+        )
+
+        if (
+            country_code
+            and
+            country_code != "in"
+        ):
+            return False
+
+        if "maharashtra" in state:
+            return True
+
+        if "maharashtra" in display_name:
+            return True
+
+        return False
+
+    if explicit_non_maharashtra(
+        location_text
+    ):
+
+        return jsonify({
+            "error":
+                "The entered address is outside Maharashtra.",
+            "_verifyin_match_type":
+                "rejected",
+            "_verifyin_confidence":
+                0
+        })
+
+    # =========================================================
+    # NOMINATIM
+    # =========================================================
+
+    search_url = (
+        "https://nominatim.openstreetmap.org/search"
+    )
+
+    headers = {
+        "User-Agent":
+            "VerifyIN-Food-Safety-App/1.0"
+            " (food safety verification project)"
+    }
+
+    def run_search(params):
+
+        request_params = {
+            **params,
+
+            "format":
+                "jsonv2",
+
+            "addressdetails":
+                1,
+
+            "namedetails":
+                1,
+
+            "accept-language":
+                "en",
+
+            "countrycodes":
+                "in"
+        }
+
+        try:
 
             response = requests.get(
-
-                "https://nominatim.openstreetmap.org/search",
-
-                params={
-
-                    "q":
-                        search_query,
-
-                    "format":
-                        "json",
-
-                    "limit":
-                        10,
-
-                    "addressdetails":
-                        1,
-
-                    "countrycodes":
-                        "in"
-
-                },
-
-                headers={
-
-                    "User-Agent":
-                        "VerifyIN-FoodSafety/1.0"
-
-                },
-
+                search_url,
+                params=request_params,
+                headers=headers,
                 timeout=15
-
             )
 
-
             print(
-                "NOMINATIM STATUS:",
+                "Nominatim status:",
                 response.status_code
             )
 
-
-            response.raise_for_status()
-
-
-            results = response.json()
-
-
             print(
-                "RESULT COUNT:",
-                len(results)
+                "Nominatim URL:",
+                response.url
             )
 
+            if response.status_code != 200:
 
-            if results:
-
-                all_results.extend(
-                    results
+                print(
+                    "Nominatim response:",
+                    response.text[:500]
                 )
 
+                return []
 
-        # =================================================
-        # REMOVE DUPLICATE COORDINATES
-        # =================================================
+            content_type = (
+                response.headers
+                .get(
+                    "Content-Type",
+                    ""
+                )
+                .lower()
+            )
 
-        unique_results = []
+            if "json" not in content_type:
 
-        seen_coordinates = set()
+                print(
+                    "Nominatim returned non-JSON:",
+                    content_type
+                )
 
+                print(
+                    "Raw response:",
+                    response.text[:500]
+                )
 
-        for result in all_results:
+                return []
 
-            latitude = result.get(
+            try:
+
+                data = response.json()
+
+            except ValueError as error:
+
+                print(
+                    "Nominatim JSON error:",
+                    error
+                )
+
+                print(
+                    "Raw response:",
+                    response.text[:500]
+                )
+
+                return []
+
+            if not isinstance(
+                data,
+                list
+            ):
+                return []
+
+            print(
+                "Nominatim results:",
+                len(data)
+            )
+
+            for index, item in enumerate(
+                data[:10],
+                start=1
+            ):
+
+                print(
+                    f"RESULT {index}:",
+                    item.get(
+                        "display_name",
+                        ""
+                    ),
+                    "| lat:",
+                    item.get(
+                        "lat"
+                    ),
+                    "| lon:",
+                    item.get(
+                        "lon"
+                    ),
+                    "| type:",
+                    item.get(
+                        "type"
+                    ),
+                    "| class:",
+                    item.get(
+                        "class"
+                    ),
+                    "| address:",
+                    item.get(
+                        "address",
+                        {}
+                    )
+                )
+
+            return data
+
+        except requests.exceptions.RequestException as error:
+
+            print(
+                "Nominatim request error:",
+                error
+            )
+
+            return []
+
+    # =========================================================
+    # RESULT COLLECTION
+    # =========================================================
+
+    shop_results = []
+    area_results = []
+
+    seen_shop_coordinates = set()
+    seen_area_coordinates = set()
+
+    def add_shop_results(results):
+
+        for result in results:
+
+            if not is_maharashtra(
+                result
+            ):
+                continue
+
+            lat = result.get(
                 "lat"
             )
 
-            longitude = result.get(
+            lon = result.get(
                 "lon"
             )
 
+            if not lat or not lon:
+                continue
 
-            if not latitude or not longitude:
+            try:
+
+                key = (
+                    round(
+                        float(lat),
+                        6
+                    ),
+                    round(
+                        float(lon),
+                        6
+                    )
+                )
+
+            except (
+                TypeError,
+                ValueError
+            ):
 
                 continue
 
-
-            coordinate_key = (
-                latitude,
-                longitude
-            )
-
-
-            if coordinate_key in seen_coordinates:
-
+            if key in seen_shop_coordinates:
                 continue
 
-
-            seen_coordinates.add(
-                coordinate_key
+            seen_shop_coordinates.add(
+                key
             )
 
-
-            unique_results.append(
+            shop_results.append(
                 result
             )
 
+    def add_area_results(results):
 
-        print(
-            "\nUNIQUE RESULT COUNT:",
-            len(unique_results)
+        for result in results:
+
+            if not is_maharashtra(
+                result
+            ):
+                continue
+
+            lat = result.get(
+                "lat"
+            )
+
+            lon = result.get(
+                "lon"
+            )
+
+            if not lat or not lon:
+                continue
+
+            try:
+
+                key = (
+                    round(
+                        float(lat),
+                        6
+                    ),
+                    round(
+                        float(lon),
+                        6
+                    )
+                )
+
+            except (
+                TypeError,
+                ValueError
+            ):
+
+                continue
+
+            if key in seen_area_coordinates:
+                continue
+
+            seen_area_coordinates.add(
+                key
+            )
+
+            area_results.append(
+                result
+            )
+
+    # =========================================================
+    # CLEAN ADDRESS
+    # =========================================================
+
+    clean_location = location_text
+
+    clean_location = re.sub(
+        r",?\s*Maharashtra\s*",
+        ", ",
+        clean_location,
+        flags=re.IGNORECASE
+    )
+
+    clean_location = re.sub(
+        r",?\s*India\s*$",
+        "",
+        clean_location,
+        flags=re.IGNORECASE
+    )
+
+    clean_location = re.sub(
+        r",\s*,+",
+        ", ",
+        clean_location
+    )
+
+    clean_location = re.sub(
+        r"\s+",
+        " ",
+        clean_location
+    ).strip(" ,")
+
+    location_parts = [
+        part.strip()
+        for part in clean_location.split(",")
+        if part.strip()
+    ]
+
+    # =========================================================
+    # STAGE 1 — EXACT SHOP SEARCH
+    # =========================================================
+
+    shop_queries = []
+
+    if shop_name and location_text:
+
+        shop_queries.append({
+            "q":
+                f"{shop_name}, "
+                f"{clean_location}, "
+                "Maharashtra, India",
+
+            "layer":
+                "poi",
+
+            "limit":
+                10
+        })
+
+    if shop_name and postcode:
+
+        shop_queries.append({
+            "amenity":
+                shop_name,
+
+            "postalcode":
+                postcode,
+
+            "state":
+                "Maharashtra",
+
+            "country":
+                "India",
+
+            "layer":
+                "poi",
+
+            "limit":
+                10
+        })
+
+    if shop_name:
+
+        shop_queries.append({
+            "q":
+                f"{shop_name}, "
+                "Maharashtra, India",
+
+            "layer":
+                "poi",
+
+            "limit":
+                10
+        })
+
+    for index, params in enumerate(
+        shop_queries
+    ):
+
+        results = run_search(
+            params
         )
 
-
-        # =================================================
-        # FIRST PRIORITY:
-        # FIND ACTUAL SHOP / STORE POI
-        # =================================================
-
-        shop_result = None
-
-
-        normalized_shop = (
-            shop_name
-            .lower()
-            .strip()
+        add_shop_results(
+            results
         )
 
+        if index < len(
+            shop_queries
+        ) - 1:
+
+            time.sleep(
+                1.1
+            )
+
+    # =========================================================
+    # SHOP SCORING
+    # =========================================================
+
+    def calculate_shop_score(
+        result
+    ):
+
+        address = get_address(
+            result
+        )
+
+        full_text = result_text(
+            result
+        )
+
+        result_name = normalize(
+            result.get(
+                "name",
+                ""
+            )
+        )
+
+        result_shop = normalize(
+            address.get(
+                "shop",
+                ""
+            )
+        )
+
+        result_brand = normalize(
+            address.get(
+                "brand",
+                ""
+            )
+        )
+
+        possible_names = [
+            result_name,
+            result_shop,
+            result_brand
+        ]
+
+        score = 0
+
+        shop_exact = False
+        shop_partial = False
 
         if normalized_shop:
 
-            # Remove punctuation for comparison
+            for name in possible_names:
 
-            normalized_shop_clean = "".join(
+                if not name:
+                    continue
 
-                character
+                if name == normalized_shop:
 
-                for character
-                in normalized_shop
+                    shop_exact = True
 
-                if character.isalnum()
+                    break
 
-            )
+                if (
+                    normalized_shop in name
+                    or
+                    name in normalized_shop
+                ):
 
+                    shop_partial = True
 
-            for result in unique_results:
+            if shop_exact:
 
-                result_name = str(
+                score += 30
 
-                    result.get(
-                        "name",
-                        ""
-                    )
+            elif shop_partial:
 
-                ).lower().strip()
+                score += 24
 
+            elif shop_tokens:
 
-                result_display = str(
-
-                    result.get(
-                        "display_name",
-                        ""
-                    )
-
-                ).lower()
-
-
-                result_name_clean = "".join(
-
-                    character
-
-                    for character
-                    in result_name
-
-                    if character.isalnum()
-
+                matched = sum(
+                    1
+                    for token
+                    in shop_tokens
+                    if token in full_text
                 )
 
+                ratio = (
+                    matched
+                    /
+                    len(shop_tokens)
+                )
 
-                # -----------------------------------------
-                # Exact / partial shop name match
-                # -----------------------------------------
+                if ratio >= 0.80:
 
-                if (
+                    score += 20
 
-                    result_name_clean
-                    and
+                elif ratio >= 0.60:
 
-                    (
-                        result_name_clean
-                        ==
-                        normalized_shop_clean
+                    score += 12
 
-                        or
+                elif ratio >= 0.40:
 
-                        normalized_shop_clean
-                        in
-                        result_name_clean
+                    score += 6
 
-                        or
+        # -----------------------------------------------------
+        # PIN
+        # -----------------------------------------------------
 
-                        result_name_clean
-                        in
-                        normalized_shop_clean
-                    )
+        result_postcode = get_postcode(
+            result
+        )
 
-                ):
+        postcode_match = False
 
-                    shop_result = result
+        if postcode:
 
-                    break
+            if result_postcode == postcode:
 
+                score += 25
 
-                # -----------------------------------------
-                # Shop name inside display name
-                # -----------------------------------------
+                postcode_match = True
 
-                if (
+            elif result_postcode:
 
-                    normalized_shop_clean
-                    and
+                score -= 30
 
-                    normalized_shop_clean
-                    in
-                    "".join(
+        # -----------------------------------------------------
+        # CITY
+        # -----------------------------------------------------
 
-                        character
+        result_city_name = result_city(
+            result
+        )
 
-                        for character
-                        in result_display
+        city_match = False
 
-                        if character.isalnum()
+        if result_city_name:
 
-                    )
-
-                ):
-
-                    shop_result = result
-
-                    break
-
-
-        # =================================================
-        # ACTUAL SHOP FOUND
-        # =================================================
-
-        if shop_result:
-
-            print(
-                "\nEXACT SHOP RESULT FOUND:"
+            city_tokens = tokens(
+                result_city_name
             )
 
-            print(
-                shop_result
+            location_words = tokens(
+                clean_location
             )
 
+            if city_tokens & location_words:
 
-            return jsonify(
-                [
-                    shop_result
+                city_match = True
+
+                score += 15
+
+        # -----------------------------------------------------
+        # LOCALITY
+        # -----------------------------------------------------
+
+        locality_text = normalize(
+            " ".join(
+                result_localities(
+                    result
+                )
+            )
+        )
+
+        location_tokens = tokens(
+            clean_location
+        )
+
+        locality_matches = sum(
+            1
+            for token in location_tokens
+            if token in locality_text
+        )
+
+        if location_tokens:
+
+            locality_ratio = (
+                locality_matches
+                /
+                len(location_tokens)
+            )
+
+            if locality_ratio >= 0.50:
+
+                score += 15
+
+            elif locality_ratio >= 0.25:
+
+                score += 8
+
+        # -----------------------------------------------------
+        # ROAD
+        # -----------------------------------------------------
+
+        road = result_road(
+            result
+        )
+
+        road_tokens = tokens(
+            road
+        )
+
+        location_road_tokens = tokens(
+            clean_location
+        )
+
+        road_match = bool(
+            road_tokens
+            &
+            location_road_tokens
+        )
+
+        if road_match:
+
+            score += 10
+
+        # -----------------------------------------------------
+        # POI
+        # -----------------------------------------------------
+
+        poi = is_poi(
+            result
+        )
+
+        if poi:
+
+            if result_type(
+                result
+            ) in {
+                "shop",
+                "retail",
+                "supermarket",
+                "convenience"
+            }:
+
+                score += 5
+
+            elif result_class(
+                result
+            ) in {
+                "shop",
+                "amenity"
+            }:
+
+                score += 3
+
+        if result_type(
+            result
+        ) in {
+            "postcode",
+            "county",
+            "state",
+            "country"
+        }:
+
+            score -= 40
+
+        score = max(
+            0,
+            min(
+                100,
+                score
+            )
+        )
+
+        return {
+            "score":
+                int(score),
+
+            "shop_exact":
+                shop_exact,
+
+            "shop_partial":
+                shop_partial,
+
+            "postcode_match":
+                postcode_match,
+
+            "city_match":
+                city_match,
+
+            "road_match":
+                road_match,
+
+            "is_poi":
+                poi,
+
+            "type":
+                result_type(
+                    result
+                ),
+
+            "class":
+                result_class(
+                    result
+                )
+        }
+
+    scored_shop_results = []
+
+    for result in shop_results:
+
+        scoring = calculate_shop_score(
+            result
+        )
+
+        result[
+            "_verifyin_score"
+        ] = scoring[
+            "score"
+        ]
+
+        result[
+            "_verifyin_scoring"
+        ] = scoring
+
+        scored_shop_results.append(
+            result
+        )
+
+        print(
+            "SHOP SCORE:",
+            scoring["score"],
+            "|",
+            result.get(
+                "display_name",
+                ""
+            )
+        )
+
+        print(
+            "SHOP DETAILS:",
+            scoring
+        )
+
+    scored_shop_results.sort(
+        key=lambda result:
+            result.get(
+                "_verifyin_score",
+                0
+            ),
+        reverse=True
+    )
+
+    # =========================================================
+    # EXACT SHOP VERIFICATION
+    # =========================================================
+
+    if scored_shop_results:
+
+        best_shop = (
+            scored_shop_results[0]
+        )
+
+        best_shop_score = int(
+            best_shop.get(
+                "_verifyin_score",
+                0
+            )
+        )
+
+        shop_scoring = (
+            best_shop.get(
+                "_verifyin_scoring",
+                {}
+            )
+        )
+
+        exact_shop_candidate = (
+            best_shop_score >= 80
+            and
+            shop_scoring.get(
+                "shop_exact",
+                False
+            )
+            and
+            shop_scoring.get(
+                "postcode_match",
+                not bool(postcode)
+            )
+            and
+            shop_scoring.get(
+                "is_poi",
+                False
+            )
+        )
+
+        if exact_shop_candidate:
+
+            response = {
+
+                "lat":
+                    best_shop.get(
+                        "lat"
+                    ),
+
+                "lon":
+                    best_shop.get(
+                        "lon"
+                    ),
+
+                "display_name":
+                    best_shop.get(
+                        "display_name",
+                        ""
+                    ),
+
+                "name":
+                    best_shop.get(
+                        "name",
+                        ""
+                    ),
+
+                "address":
+                    best_shop.get(
+                        "address",
+                        {}
+                    ),
+
+                "_verifyin_match_type":
+                    "exact",
+
+                "_verifyin_confidence":
+                    best_shop_score,
+
+                "_verifyin_message":
+                    "Exact shop location verified."
+            }
+
+            print(
+                "VERIFYIN FINAL:",
+                "exact",
+                best_shop_score,
+                "|",
+                best_shop.get(
+                    "display_name",
+                    ""
+                )
+            )
+
+            return jsonify([
+                response
+            ])
+
+    # =========================================================
+    # STAGE 2 — AREA FALLBACK
+    # =========================================================
+
+    area_queries = []
+
+    # ---------------------------------------------------------
+    # REMOVE NOISE FROM ADDRESS
+    # ---------------------------------------------------------
+
+    ignored_area_parts = {
+        "maharashtra",
+        "india",
+        "east",
+        "west",
+        "north",
+        "south",
+        "old",
+        "new",
+        "near",
+        "nearby",
+        "by",
+        "shop",
+        "shop no",
+        "shop number",
+        "building"
+    }
+
+    meaningful_parts = []
+
+    for part in location_parts:
+
+        normalized_part = normalize(
+            part
+        )
+
+        if not normalized_part:
+            continue
+
+        if normalized_part in ignored_area_parts:
+            continue
+
+        if re.fullmatch(
+            r"[0-9 ]+",
+            normalized_part
+        ):
+            continue
+
+        if len(
+            tokens(part)
+        ) == 0:
+            continue
+
+        meaningful_parts.append(
+            part
+        )
+
+    # ---------------------------------------------------------
+    # IDENTIFY CITY / DISTRICT
+    # ---------------------------------------------------------
+
+    city_candidates = []
+
+    known_maharashtra_city_words = {
+        "mumbai",
+        "thane",
+        "palghar",
+        "navi mumbai",
+        "kalyan",
+        "dombivli",
+        "bhiwandi",
+        "vasai",
+        "virar",
+        "pune",
+        "nashik",
+        "nagpur",
+        "aurangabad",
+        "chhatrapati sambhajinagar",
+        "kolhapur",
+        "satara",
+        "sangli",
+        "solapur",
+        "jalgaon",
+        "akola",
+        "amravati",
+        "ahmednagar",
+        "ahilyanagar",
+        "ratnagiri",
+        "sindhudurg",
+        "dhule",
+        "nandurbar",
+        "latur",
+        "beed",
+        "parbhani",
+        "hingoli",
+        "nanded",
+        "washim",
+        "yavatmal",
+        "wardha",
+        "buldhana",
+        "gondia",
+        "bhandara",
+        "chandrapur",
+        "gadchiroli",
+        "raigad"
+    }
+
+    for part in meaningful_parts:
+
+        normalized_part = normalize(
+            part
+        )
+
+        if normalized_part in known_maharashtra_city_words:
+
+            city_candidates.append(
+                part
+            )
+
+    # ---------------------------------------------------------
+    # PRIORITY 1 — LOCALITY + CITY
+    # ---------------------------------------------------------
+
+    for part in meaningful_parts:
+
+        normalized_part = normalize(
+            part
+        )
+
+        if normalized_part in {
+            normalize(city)
+            for city in city_candidates
+        }:
+
+            continue
+
+        if len(
+            tokens(part)
+        ) < 1:
+
+            continue
+
+        for city in city_candidates:
+
+            area_queries.append({
+                "q":
+                    f"{part}, "
+                    f"{city}, "
+                    "Maharashtra, India",
+
+                "layer":
+                    "address",
+
+                "limit":
+                    10
+            })
+
+    # ---------------------------------------------------------
+    # PRIORITY 2 — ROAD + CITY
+    # ---------------------------------------------------------
+
+    for part in meaningful_parts:
+
+        normalized_part = normalize(
+            part
+        )
+
+        is_road = (
+            "road" in normalized_part
+            or
+            normalized_part.endswith(
+                " rd"
+            )
+        )
+
+        if not is_road:
+            continue
+
+        if city_candidates:
+
+            for city in city_candidates:
+
+                area_queries.append({
+                    "q":
+                        f"{part}, "
+                        f"{city}, "
+                        "Maharashtra, India",
+
+                    "layer":
+                        "address",
+
+                    "limit":
+                        10
+                })
+
+        else:
+
+            area_queries.append({
+                "q":
+                    f"{part}, "
+                    "Maharashtra, India",
+
+                "layer":
+                    "address",
+
+                "limit":
+                    10
+            })
+
+    # ---------------------------------------------------------
+    # PRIORITY 3 — COMBINATIONS
+    # ---------------------------------------------------------
+
+    if len(
+        meaningful_parts
+    ) >= 2:
+
+        for count in [
+            2,
+            3
+        ]:
+
+            if len(
+                meaningful_parts
+            ) < count:
+
+                continue
+
+            combination = ", ".join(
+                meaningful_parts[
+                    -count:
                 ]
             )
 
+            area_queries.append({
+                "q":
+                    f"{combination}, "
+                    "Maharashtra, India",
 
-        # =================================================
-        # SHOP NOT FOUND
-        #
-        # IMPORTANT:
-        # Do NOT pretend a locality is the shop.
-        # Return the best locality only so JavaScript
-        # can move the map near the address.
-        # =================================================
+                "layer":
+                    "address",
 
-        location_result = None
+                "limit":
+                    10
+            })
 
+    # ---------------------------------------------------------
+    # PRIORITY 4 — CITY / DISTRICT
+    # ---------------------------------------------------------
 
-        # -------------------------------------------------
-        # Prefer locality / neighbourhood
-        # -------------------------------------------------
+    for city in city_candidates:
 
-        preferred_types = [
+        area_queries.append({
+            "q":
+                f"{city}, "
+                "Maharashtra, India",
 
+            "layer":
+                "address",
+
+            "limit":
+                10
+        })
+
+    # ---------------------------------------------------------
+    # PRIORITY 5 — FULL LOCATION
+    # ---------------------------------------------------------
+
+    if clean_location:
+
+        area_queries.append({
+            "q":
+                f"{clean_location}, "
+                "Maharashtra, India",
+
+            "layer":
+                "address",
+
+            "limit":
+                10
+        })
+
+    # ---------------------------------------------------------
+    # PRIORITY 6 — POSTCODE
+    # ---------------------------------------------------------
+
+    if postcode:
+
+        area_queries.append({
+            "postalcode":
+                postcode,
+
+            "state":
+                "Maharashtra",
+
+            "country":
+                "India",
+
+            "layer":
+                "address",
+
+            "limit":
+                10
+        })
+
+    # ---------------------------------------------------------
+    # REMOVE DUPLICATE QUERIES
+    # ---------------------------------------------------------
+
+    unique_area_queries = []
+
+    seen_queries = set()
+
+    for query in area_queries:
+
+        query_key = tuple(
+            sorted(
+                (
+                    str(key),
+                    str(value)
+                )
+                for key, value
+                in query.items()
+            )
+        )
+
+        if query_key in seen_queries:
+            continue
+
+        seen_queries.add(
+            query_key
+        )
+
+        unique_area_queries.append(
+            query
+        )
+
+    area_queries = (
+        unique_area_queries
+    )
+
+    # =========================================================
+    # RUN AREA SEARCHES
+    # =========================================================
+
+    for index, params in enumerate(
+        area_queries
+    ):
+
+        results = run_search(
+            params
+        )
+
+        add_area_results(
+            results
+        )
+
+        if index < len(
+            area_queries
+        ) - 1:
+
+            time.sleep(
+                1.1
+            )
+
+    # =========================================================
+    # AREA VALIDATION
+    # =========================================================
+
+    def is_useful_area(result):
+
+        r_type = result_type(
+            result
+        )
+
+        useful_types = {
+            "city",
+            "town",
+            "village",
+            "suburb",
             "neighbourhood",
             "quarter",
-            "suburb",
-            "village",
-            "town",
-            "city"
+            "residential",
+            "administrative",
+            "road"
+        }
 
+        return (
+            r_type in useful_types
+        )
+
+    # =========================================================
+    # AREA SCORING
+    # =========================================================
+
+    def calculate_area_score(
+        result
+    ):
+
+        if not is_useful_area(
+            result
+        ):
+
+            return {
+                "score":
+                    0,
+
+                "city_points":
+                    0,
+
+                "locality_points":
+                    0,
+
+                "road_points":
+                    0,
+
+                "postcode_points":
+                    0,
+
+                "building_points":
+                    0,
+
+                "type":
+                    result_type(
+                        result
+                    )
+            }
+
+        score = 0
+
+        details = {
+            "city": 0,
+            "locality": 0,
+            "road": 0,
+            "postcode": 0,
+            "building": 0,
+            "type":
+                result_type(
+                    result
+                )
+        }
+
+        city_name = result_city(
+            result
+        )
+
+        locality_values = (
+            result_localities(
+                result
+            )
+        )
+
+        locality_text = normalize(
+            " ".join(
+                locality_values
+            )
+        )
+
+        road = result_road(
+            result
+        )
+
+        result_postcode = get_postcode(
+            result
+        )
+
+        normalized_parts = [
+            normalize(part)
+            for part in meaningful_parts
         ]
 
+        normalized_parts = [
+            part
+            for part in normalized_parts
+            if part
+        ]
 
-        for preferred_type in preferred_types:
+        # -----------------------------------------------------
+        # CITY
+        # -----------------------------------------------------
 
-            for result in unique_results:
+        if city_name:
 
-                result_type = str(
+            city_tokens = tokens(
+                city_name
+            )
 
-                    result.get(
-                        "type",
-                        ""
-                    )
+            matched_city = False
 
-                ).lower()
+            for part in normalized_parts:
 
+                part_tokens = tokens(
+                    part
+                )
 
-                if result_type == preferred_type:
-
-                    location_result = result
-
-                    break
-
-
-            if location_result:
-
-                break
-
-
-        # =================================================
-        # FALLBACK:
-        # ANY RESULT WITH VALID COORDINATES
-        # =================================================
-
-        if location_result is None:
-
-            for result in unique_results:
+                if not part_tokens:
+                    continue
 
                 if (
-
-                    result.get("lat")
-                    and
-                    result.get("lon")
-
+                    city_tokens
+                    &
+                    part_tokens
                 ):
 
-                    location_result = result
+                    matched_city = True
 
                     break
 
+            if matched_city:
 
-        # =================================================
-        # NOTHING FOUND
-        # =================================================
+                details["city"] = 25
 
-        if location_result is None:
+                score += 25
 
-            print(
-                "\nNO LOCATION FOUND"
+        # -----------------------------------------------------
+        # LOCALITY
+        # -----------------------------------------------------
+
+        locality_matches = 0
+
+        for part in normalized_parts:
+
+            part_tokens = tokens(
+                part
             )
 
-            print(
-                "=" * 80
+            if not part_tokens:
+                continue
+
+            matched = sum(
+                1
+                for token
+                in part_tokens
+                if token in locality_text
             )
 
-            return jsonify([])
+            if matched == len(
+                part_tokens
+            ):
 
+                locality_matches += 1
 
-        # =================================================
-        # RETURN LOCALITY
-        # =================================================
+        if locality_matches >= 2:
 
-        print(
-            "\nEXACT SHOP NOT FOUND."
+            details["locality"] = 30
+
+            score += 30
+
+        elif locality_matches == 1:
+
+            details["locality"] = 20
+
+            score += 20
+
+        # -----------------------------------------------------
+        # ROAD
+        # -----------------------------------------------------
+
+        road_tokens = tokens(
+            road
+        )
+
+        location_road_tokens = tokens(
+            clean_location
+        )
+
+        if (
+            road_tokens
+            &
+            location_road_tokens
+        ):
+
+            details["road"] = 15
+
+            score += 15
+
+        # -----------------------------------------------------
+        # PIN
+        # -----------------------------------------------------
+
+        if postcode:
+
+            if result_postcode == postcode:
+
+                details["postcode"] = 15
+
+                score += 15
+
+            elif result_postcode:
+
+                score -= 20
+
+        # -----------------------------------------------------
+        # BUILDING
+        # -----------------------------------------------------
+
+        building = result_building(
+            result
+        )
+
+        if building:
+
+            building_tokens = tokens(
+                building
+            )
+
+            location_tokens_for_building = tokens(
+                clean_location
+            )
+
+            if (
+                building_tokens
+                &
+                location_tokens_for_building
+            ):
+
+                details["building"] = 5
+
+                score += 5
+
+        # -----------------------------------------------------
+        # TYPE
+        # -----------------------------------------------------
+
+        r_type = result_type(
+            result
+        )
+
+        if r_type in {
+            "suburb",
+            "neighbourhood",
+            "quarter",
+            "town",
+            "city",
+            "village",
+            "residential"
+        }:
+
+            score += 10
+
+        if r_type == "administrative":
+
+            if details["city"] == 0:
+
+                score -= 10
+
+        if r_type in {
+            "postcode",
+            "county",
+            "state",
+            "country"
+        }:
+
+            score -= 30
+
+        # -----------------------------------------------------
+        # POI PROTECTION
+        # -----------------------------------------------------
+
+        if is_poi(result):
+
+            if details["locality"] < 20:
+
+                score -= 10
+
+        score = max(
+            0,
+            min(
+                100,
+                score
+            )
+        )
+
+        return {
+            "score":
+                int(score),
+
+            "city_points":
+                details["city"],
+
+            "locality_points":
+                details["locality"],
+
+            "road_points":
+                details["road"],
+
+            "postcode_points":
+                details["postcode"],
+
+            "building_points":
+                details["building"],
+
+            "type":
+                r_type
+        }
+
+    scored_area_results = []
+
+    for result in area_results:
+
+        scoring = calculate_area_score(
+            result
+        )
+
+        result[
+            "_verifyin_area_score"
+        ] = scoring[
+            "score"
+        ]
+
+        result[
+            "_verifyin_area_scoring"
+        ] = scoring
+
+        scored_area_results.append(
+            result
         )
 
         print(
-            "BEST LOCALITY RESULT:",
-            location_result
-        )
-
-
-        print(
-            "=" * 80
-        )
-
-
-        return jsonify(
-            [
-                location_result
-            ]
-        )
-
-
-    # =====================================================
-    # ERROR HANDLING
-    # =====================================================
-
-    except requests.exceptions.RequestException as error:
-
-        print(
-            "\nNOMINATIM REQUEST ERROR:",
-            repr(error)
+            "AREA SCORE:",
+            scoring["score"],
+            "|",
+            result.get(
+                "display_name",
+                ""
+            )
         )
 
         print(
-            "=" * 80
+            "AREA DETAILS:",
+            scoring
         )
 
-        return jsonify([])
+    scored_area_results.sort(
+        key=lambda result:
+            result.get(
+                "_verifyin_area_score",
+                0
+            ),
+        reverse=True
+    )
 
+    # =========================================================
+    # AREA RESULT
+    # =========================================================
 
-    except Exception as error:
+    if scored_area_results:
 
-        print(
-            "\nLOCATION SEARCH ERROR:",
-            repr(error)
+        best_area = (
+            scored_area_results[0]
         )
 
-        print(
-            "=" * 80
+        area_score = int(
+            best_area.get(
+                "_verifyin_area_score",
+                0
+            )
         )
 
-        return jsonify([])
+        area_scoring = (
+            best_area.get(
+                "_verifyin_area_scoring",
+                {}
+            )
+        )
+
+        valid_area = (
+            area_score >= 25
+            and
+            (
+                area_scoring.get(
+                    "city_points",
+                    0
+                ) > 0
+                or
+                area_scoring.get(
+                    "locality_points",
+                    0
+                ) > 0
+                or
+                area_scoring.get(
+                    "road_points",
+                    0
+                ) > 0
+            )
+        )
+
+        if valid_area:
+
+            response = {
+
+                "lat":
+                    best_area.get(
+                        "lat"
+                    ),
+
+                "lon":
+                    best_area.get(
+                        "lon"
+                    ),
+
+                "display_name":
+                    best_area.get(
+                        "display_name",
+                        ""
+                    ),
+
+                "name":
+                    best_area.get(
+                        "name",
+                        ""
+                    ),
+
+                "address":
+                    best_area.get(
+                        "address",
+                        {}
+                    ),
+
+                "_verifyin_match_type":
+                    "area",
+
+                "_verifyin_confidence":
+                    area_score,
+
+                "_verifyin_message":
+                    (
+                        "Nearby area found. "
+                        "The exact shop could not "
+                        "be verified automatically. "
+                        "Please click the exact shop "
+                        "location on the map before "
+                        "submitting."
+                    )
+            }
+
+            print(
+                "VERIFYIN FINAL:",
+                "area",
+                area_score,
+                "|",
+                best_area.get(
+                    "display_name",
+                    ""
+                )
+            )
+
+            return jsonify([
+                response
+            ])
+
+    # =========================================================
+    # MANUAL LOCATION
+    # =========================================================
+
+    response = {
+
+        "lat":
+            None,
+
+        "lon":
+            None,
+
+        "display_name":
+            "",
+
+        "name":
+            shop_name,
+
+        "address":
+            {},
+
+        "_verifyin_match_type":
+            "manual",
+
+        "_verifyin_confidence":
+            0,
+
+        "_verifyin_message":
+            (
+                "The exact shop and nearby "
+                "area could not be reliably "
+                "identified. Please click the "
+                "exact shop location on the map."
+            )
+    }
+
+    print(
+        "VERIFYIN FINAL:",
+        "manual",
+        0
+    )
+
+    return jsonify([
+        response
+    ])
 
     
 # =========================================================

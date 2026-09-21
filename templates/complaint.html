@@ -1131,13 +1131,11 @@
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
 ></script>
 
-
 <script>
 
 document.addEventListener(
     "DOMContentLoaded",
     () => {
-
 
         /* =====================================================
            GET HTML ELEMENTS
@@ -1148,36 +1146,30 @@ document.addEventListener(
                 "location"
             );
 
-
         const latitudeInput =
             document.getElementById(
                 "latitude"
             );
-
 
         const longitudeInput =
             document.getElementById(
                 "longitude"
             );
 
-
         const selectedLocationText =
             document.getElementById(
                 "selectedLocationText"
             );
-
 
         const searchLocationBtn =
             document.getElementById(
                 "searchLocationBtn"
             );
 
-
         const useMyLocationBtn =
             document.getElementById(
                 "useMyLocationBtn"
             );
-
 
         const shopInput =
             document.getElementById(
@@ -1190,16 +1182,18 @@ document.addEventListener(
         ===================================================== */
 
         if (
-            !document.getElementById(
-                "locationMap"
-            )
-            ||
             typeof L === "undefined"
         ) {
-
             console.error(
-                "Leaflet map could not be initialized."
+                "Leaflet could not be loaded."
             );
+
+            if (
+                selectedLocationText
+            ) {
+                selectedLocationText.textContent =
+                    "Map could not be loaded.";
+            }
 
             return;
         }
@@ -1211,9 +1205,19 @@ document.addEventListener(
 
         const map =
             L.map(
-                "locationMap"
+                "locationMap",
+                {
+                    zoomControl: true,
+                    scrollWheelZoom: true,
+                    doubleClickZoom: true,
+                    touchZoom: true,
+                    dragging: true
+                }
             ).setView(
-                [19.2813, 73.0483],
+                [
+                    19.2813,
+                    73.0483
+                ],
                 13
             );
 
@@ -1222,9 +1226,8 @@ document.addEventListener(
             "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
             {
                 maxZoom: 19,
-
                 attribution:
-                    "&copy; OpenStreetMap contributors"
+                    '&copy; OpenStreetMap contributors'
             }
         ).addTo(
             map
@@ -1232,6 +1235,12 @@ document.addEventListener(
 
 
         let selectedMarker =
+            null;
+
+        let currentLocationMarker =
+            null;
+
+        let currentLocationCircle =
             null;
 
 
@@ -1243,102 +1252,112 @@ document.addEventListener(
             value
         ) {
 
-            return String(
-                value || ""
-            )
+            if (
+                !value
+            ) {
+                return "";
+            }
+
+            return value
+                .toString()
                 .toLowerCase()
                 .replace(
                     /[^a-z0-9\s]/g,
                     " "
                 )
-                .split(
-                    /\s+/
+                .replace(
+                    /\s+/g,
+                    " "
                 )
-                .filter(
-                    word =>
-                        word.length >= 3
-                );
-
+                .trim();
         }
 
 
         /* =====================================================
-           CHECK SHOP MATCH
+           SHOP MATCHING
         ===================================================== */
 
         function shopMatches(
-            requestedShop,
+            shopName,
             result
         ) {
 
-            const requestedWords =
+            const normalizedShop =
                 normalizeWords(
-                    requestedShop
+                    shopName
                 );
-
-
-            /*
-             * These words are generic.
-             * They should NOT decide whether
-             * two businesses are the same.
-             */
-
-            const genericWords =
-                new Set([
-                    "shop",
-                    "store",
-                    "superstore",
-                    "mart",
-                    "market",
-                    "hypermarket",
-                    "hyper",
-                    "retail",
-                    "retailer",
-                    "outlet",
-                    "department",
-                    "departmental"
-                ]);
-
-
-            const importantRequestedWords =
-                requestedWords.filter(
-                    word =>
-                        !genericWords.has(
-                            word
-                        )
-                );
-
 
             if (
-                importantRequestedWords.length === 0
+                !normalizedShop
             ) {
-
                 return false;
             }
 
-
             const resultName =
-                String(
+                normalizeWords(
                     result.name || ""
-                ).toLowerCase();
+                );
 
-
-            const resultDisplayName =
-                String(
+            const displayName =
+                normalizeWords(
                     result.display_name || ""
-                ).toLowerCase();
-
-
-            const resultNameWords =
-                normalizeWords(
-                    resultName
                 );
 
+            const address =
+                result.address || {};
 
-            const resultDisplayWords =
+            const amenity =
                 normalizeWords(
-                    resultDisplayName
+                    address.amenity || ""
                 );
+
+            const shop =
+                normalizeWords(
+                    address.shop || ""
+                );
+
+            const building =
+                normalizeWords(
+                    address.building || ""
+                );
+
+            const allText =
+                [
+                    resultName,
+                    displayName,
+                    amenity,
+                    shop,
+                    building
+                ]
+                    .filter(
+                        Boolean
+                    )
+                    .join(" ");
+
+
+            if (
+                allText.includes(
+                    normalizedShop
+                )
+            ) {
+                return true;
+            }
+
+
+            const shopWords =
+                normalizedShop
+                    .split(" ")
+                    .filter(
+                        word =>
+                            word.length >= 3
+                    );
+
+
+            if (
+                shopWords.length === 0
+            ) {
+                return false;
+            }
 
 
             let matchedWords = 0;
@@ -1346,65 +1365,57 @@ document.addEventListener(
 
             for (
                 const word
-                of importantRequestedWords
+                of shopWords
             ) {
 
                 if (
-                    resultNameWords.includes(
-                        word
-                    )
-                    ||
-                    resultDisplayWords.includes(
+                    allText.includes(
                         word
                     )
                 ) {
-
                     matchedWords++;
-
                 }
 
             }
 
 
-            const matchRatio =
-                matchedWords
-                /
-                importantRequestedWords.length;
-
-
-            console.log(
-                "SHOP MATCH CHECK:",
-                {
-                    requestedShop:
-                        requestedShop,
-
-                    resultName:
-                        result.name,
-
-                    displayName:
-                        result.display_name,
-
-                    matchedWords:
-                        matchedWords,
-
-                    totalImportantWords:
-                        importantRequestedWords.length,
-
-                    matchRatio:
-                        matchRatio
-                }
-            );
-
-
-            /*
-             * At least 70% of important words
-             * must match.
-             */
-
             return (
-                matchRatio >= 0.70
+                matchedWords ===
+                shopWords.length
             );
+        }
 
+
+        /* =====================================================
+           REMOVE CURRENT LOCATION DISPLAY
+        ===================================================== */
+
+        function clearCurrentLocation() {
+
+            if (
+                currentLocationMarker
+            ) {
+
+                map.removeLayer(
+                    currentLocationMarker
+                );
+
+                currentLocationMarker =
+                    null;
+            }
+
+
+            if (
+                currentLocationCircle
+            ) {
+
+                map.removeLayer(
+                    currentLocationCircle
+                );
+
+                currentLocationCircle =
+                    null;
+            }
         }
 
 
@@ -1419,13 +1430,12 @@ document.addEventListener(
         ) {
 
             latitude =
-                Number(
+                parseFloat(
                     latitude
                 );
 
-
             longitude =
-                Number(
+                parseFloat(
                     longitude
                 );
 
@@ -1440,19 +1450,12 @@ document.addEventListener(
                 )
             ) {
 
-                console.error(
-                    "Invalid coordinates:",
-                    latitude,
-                    longitude
-                );
-
                 return false;
             }
 
 
-            /* -------------------------------------------------
-               REMOVE OLD MARKER
-            ------------------------------------------------- */
+            clearCurrentLocation();
+
 
             if (
                 selectedMarker
@@ -1462,12 +1465,10 @@ document.addEventListener(
                     selectedMarker
                 );
 
+                selectedMarker =
+                    null;
             }
 
-
-            /* -------------------------------------------------
-               CREATE NEW MARKER
-            ------------------------------------------------- */
 
             selectedMarker =
                 L.marker(
@@ -1480,10 +1481,6 @@ document.addEventListener(
                 );
 
 
-            /* -------------------------------------------------
-               MOVE MAP
-            ------------------------------------------------- */
-
             map.setView(
                 [
                     latitude,
@@ -1493,15 +1490,10 @@ document.addEventListener(
             );
 
 
-            /* -------------------------------------------------
-               SAVE COORDINATES
-            ------------------------------------------------- */
-
             latitudeInput.value =
                 latitude.toFixed(
                     7
                 );
-
 
             longitudeInput.value =
                 longitude.toFixed(
@@ -1540,7 +1532,138 @@ document.addEventListener(
 
 
             return true;
+        }
 
+
+        /* =====================================================
+           SHOW AREA ONLY
+        ===================================================== */
+
+        function showAreaLocation(
+            latitude,
+            longitude,
+            confidence
+        ) {
+
+            latitude =
+                parseFloat(
+                    latitude
+                );
+
+            longitude =
+                parseFloat(
+                    longitude
+                );
+
+
+            if (
+                Number.isNaN(
+                    latitude
+                )
+                ||
+                Number.isNaN(
+                    longitude
+                )
+            ) {
+
+                return false;
+            }
+
+
+            clearCurrentLocation();
+
+
+            if (
+                selectedMarker
+            ) {
+
+                map.removeLayer(
+                    selectedMarker
+                );
+
+                selectedMarker =
+                    null;
+            }
+
+
+            selectedMarker =
+                L.marker(
+                    [
+                        latitude,
+                        longitude
+                    ]
+                )
+                .addTo(
+                    map
+                );
+
+
+            map.setView(
+                [
+                    latitude,
+                    longitude
+                ],
+                16
+            );
+
+
+            /*
+             * IMPORTANT:
+             *
+             * Area/building/road results are NOT
+             * treated as the exact shop location.
+             */
+
+            latitudeInput.value =
+                "";
+
+            longitudeInput.value =
+                "";
+
+
+            let message =
+                "Nearby area found.";
+
+            if (
+                confidence
+                !== undefined
+                &&
+                confidence !== null
+            ) {
+
+                message +=
+                    " Location confidence: "
+                    +
+                    confidence
+                    +
+                    "%.";
+            }
+
+
+            message +=
+                " Please click the exact shop location on the map before submitting.";
+
+
+            selectedLocationText.textContent =
+                message;
+
+
+            console.log(
+                "AREA LOCATION:",
+                {
+                    latitude:
+                        latitude,
+
+                    longitude:
+                        longitude,
+
+                    confidence:
+                        confidence
+                }
+            );
+
+
+            return true;
         }
 
 
@@ -1561,7 +1684,6 @@ document.addEventListener(
 
                 selectedLocationText.textContent =
                     "Exact shop location selected. These coordinates will be saved with your complaint.";
-
             }
         );
 
@@ -1579,7 +1701,6 @@ document.addEventListener(
             searchLocationBtn.addEventListener(
                 "click",
                 async () => {
-
 
                     const typedLocation =
                         locationInput.value.trim();
@@ -1636,6 +1757,9 @@ document.addEventListener(
                         "";
 
 
+                    clearCurrentLocation();
+
+
                     if (
                         selectedMarker
                     ) {
@@ -1651,20 +1775,17 @@ document.addEventListener(
 
                     try {
 
-
                         /* =====================================
                            SEND SHOP + LOCATION TO FLASK
                         ===================================== */
 
                         const searchParams =
                             new URLSearchParams({
-
                                 shop:
                                     typedShop,
 
                                 location:
                                     typedLocation
-
                             });
 
 
@@ -1685,7 +1806,6 @@ document.addEventListener(
                                 +
                                 response.status
                             );
-
                         }
 
 
@@ -1733,127 +1853,52 @@ document.addEventListener(
                             results.length === 0
                         ) {
 
+                            latitudeInput.value =
+                                "";
+
+                            longitudeInput.value =
+                                "";
+
+
                             selectedLocationText.textContent =
                                 "Location could not be found automatically. Please click the exact shop location on the map.";
 
-                            return;
-                        }
-
-
-                        /* =====================================
-                           LOOK FOR ACTUAL SHOP MATCH
-                        ===================================== */
-
-                        let matchedResult =
-                            null;
-
-
-                        for (
-                            const result
-                            of results
-                        ) {
-
-                            if (
-                                shopMatches(
-                                    typedShop,
-                                    result
-                                )
-                            ) {
-
-                                matchedResult =
-                                    result;
-
-                                break;
-                            }
-
-                        }
-
-
-                        /* =====================================
-                           MATCHING SHOP FOUND
-                        ===================================== */
-
-                        if (
-                            matchedResult
-                        ) {
-
-                            const latitude =
-                                parseFloat(
-                                    matchedResult.lat
-                                );
-
-
-                            const longitude =
-                                parseFloat(
-                                    matchedResult.lon
-                                );
-
-
-                            if (
-                                Number.isNaN(
-                                    latitude
-                                )
-                                ||
-                                Number.isNaN(
-                                    longitude
-                                )
-                            ) {
-
-                                selectedLocationText.textContent =
-                                    "The shop was found, but its coordinates are invalid. Please click the exact shop on the map.";
-
-                                return;
-                            }
-
-
-                            setSelectedLocation(
-                                latitude,
-                                longitude,
-                                18
-                            );
-
-
-                            selectedLocationText.textContent =
-                                "Shop found. Please verify that the marker is exactly on the shop. Click the map to correct it if needed.";
-
-
-                            console.log(
-                                "MATCHED SHOP:",
-                                matchedResult
-                            );
-
 
                             return;
                         }
 
 
                         /* =====================================
-                           SHOP NOT IDENTIFIED
+                           USE BACKEND MATCH TYPE
                         ===================================== */
 
-                        /*
-                         * DO NOT use another shop's
-                         * coordinates as the exact location.
-                         *
-                         * We only move the map near the
-                         * searched address.
-                         *
-                         * Latitude and longitude stay EMPTY.
-                         */
-
-                        const locationResult =
+                        const bestResult =
                             results[0];
+
+
+                        const matchType =
+                            (
+                                bestResult
+                                    ._verifyin_match_type
+                                || ""
+                            )
+                                .toLowerCase();
+
+
+                        const confidence =
+                            bestResult
+                                ._verifyin_confidence;
 
 
                         const latitude =
                             parseFloat(
-                                locationResult.lat
+                                bestResult.lat
                             );
 
 
                         const longitude =
                             parseFloat(
-                                locationResult.lon
+                                bestResult.lon
                             );
 
 
@@ -1867,49 +1912,134 @@ document.addEventListener(
                             )
                         ) {
 
+                            latitudeInput.value =
+                                "";
+
+                            longitudeInput.value =
+                                "";
+
+
                             selectedLocationText.textContent =
-                                "The location could not be mapped. Please click the exact shop location on the map.";
+                                "A location result was found, but its coordinates are invalid. Please click the exact shop location on the map.";
+
 
                             return;
                         }
 
 
-                        /* -------------------------------------
-                           MOVE MAP ONLY
-                        ------------------------------------- */
+                        /* =====================================
+                           EXACT SHOP FOUND
+                        ===================================== */
 
-                        map.setView(
-                            [
+                        if (
+                            matchType ===
+                            "shop"
+                        ) {
+
+                            /*
+                             * Secondary frontend check.
+                             *
+                             * The backend is the primary
+                             * authority. This prevents an
+                             * unexpected result from being
+                             * automatically treated as exact.
+                             */
+
+                            const frontendShopMatch =
+                                shopMatches(
+                                    typedShop,
+                                    bestResult
+                                );
+
+
+                            if (
+                                frontendShopMatch
+                            ) {
+
+                                setSelectedLocation(
+                                    latitude,
+                                    longitude,
+                                    18
+                                );
+
+
+                                selectedLocationText.textContent =
+                                    "Shop found automatically. Please verify that the marker is exactly on the shop. Click the map to correct it if needed.";
+
+
+                                console.log(
+                                    "EXACT SHOP MATCH:",
+                                    {
+                                        result:
+                                            bestResult,
+
+                                        confidence:
+                                            confidence
+                                    }
+                                );
+
+
+                                return;
+                            }
+
+
+                            /*
+                             * Backend classified it as a shop,
+                             * but the frontend could not verify
+                             * the shop name.
+                             */
+
+                            showAreaLocation(
                                 latitude,
-                                longitude
-                            ],
-                            16
+                                longitude,
+                                confidence
+                            );
+
+
+                            selectedLocationText.textContent =
+                                "A nearby shop/location was found, but the shop name could not be verified. Please click the exact shop location on the map.";
+
+
+                            return;
+                        }
+
+
+                        /* =====================================
+                           AREA / BUILDING / ROAD RESULT
+                        ===================================== */
+
+                        if (
+                            matchType ===
+                            "area"
+                        ) {
+
+                            showAreaLocation(
+                                latitude,
+                                longitude,
+                                confidence
+                            );
+
+
+                            return;
+                        }
+
+
+                        /* =====================================
+                           UNKNOWN RESULT TYPE
+                        ===================================== */
+
+                        showAreaLocation(
+                            latitude,
+                            longitude,
+                            confidence
                         );
-
-
-                        /*
-                         * Make absolutely sure these
-                         * are not submitted.
-                         */
-
-                        latitudeInput.value =
-                            "";
-
-                        longitudeInput.value =
-                            "";
 
 
                         selectedLocationText.textContent =
-                            "The exact shop was not identified automatically. The map was moved near the address. Please click the exact shop location on the map.";
+                            "A nearby location was found, but the exact shop could not be verified. Please click the exact shop location on the map.";
 
-
-                        console.log(
-                            "ADDRESS ONLY RESULT:",
-                            locationResult
-                        );
 
                     }
-
 
                     catch (
                         error
@@ -1930,7 +2060,6 @@ document.addEventListener(
 
                         longitudeInput.value =
                             "";
-
                     }
 
 
@@ -1938,12 +2067,10 @@ document.addEventListener(
 
                         searchLocationBtn.disabled =
                             false;
-
                     }
 
                 }
             );
-
         }
 
 
@@ -1958,7 +2085,6 @@ document.addEventListener(
             useMyLocationBtn.addEventListener(
                 "click",
                 () => {
-
 
                     if (
                         !navigator.geolocation
@@ -1975,28 +2101,41 @@ document.addEventListener(
                         "Getting your current location...";
 
 
-                    navigator.geolocation.getCurrentPosition(
+                    latitudeInput.value =
+                        "";
 
+                    longitudeInput.value =
+                        "";
+
+
+                    if (
+                        selectedMarker
+                    ) {
+
+                        map.removeLayer(
+                            selectedMarker
+                        );
+
+                        selectedMarker =
+                            null;
+                    }
+
+
+                    clearCurrentLocation();
+
+
+                    navigator.geolocation.getCurrentPosition(
 
                         position => {
 
                             const latitude =
                                 position.coords.latitude;
 
-
                             const longitude =
                                 position.coords.longitude;
 
-
-                            setSelectedLocation(
-                                latitude,
-                                longitude,
-                                18
-                            );
-
-
-                            selectedLocationText.textContent =
-                                "Your current location has been selected. Verify the marker is at the shop before submitting.";
+                            const accuracy =
+                                position.coords.accuracy;
 
 
                             console.log(
@@ -2006,9 +2145,153 @@ document.addEventListener(
                                         latitude,
 
                                     longitude:
-                                        longitude
+                                        longitude,
+
+                                    accuracy:
+                                        accuracy
                                 }
                             );
+
+
+                            currentLocationMarker =
+                                L.circleMarker(
+                                    [
+                                        latitude,
+                                        longitude
+                                    ],
+                                    {
+                                        radius: 8
+                                    }
+                                )
+                                .addTo(
+                                    map
+                                );
+
+
+                            currentLocationCircle =
+                                L.circle(
+                                    [
+                                        latitude,
+                                        longitude
+                                    ],
+                                    {
+                                        radius:
+                                            accuracy
+                                    }
+                                )
+                                .addTo(
+                                    map
+                                );
+
+
+                            let zoomLevel =
+                                15;
+
+
+                            if (
+                                accuracy <= 25
+                            ) {
+
+                                zoomLevel =
+                                    18;
+
+                            }
+                            else if (
+                                accuracy <= 50
+                            ) {
+
+                                zoomLevel =
+                                    17;
+
+                            }
+                            else if (
+                                accuracy <= 100
+                            ) {
+
+                                zoomLevel =
+                                    16;
+
+                            }
+                            else if (
+                                accuracy <= 200
+                            ) {
+
+                                zoomLevel =
+                                    15;
+
+                            }
+                            else {
+
+                                zoomLevel =
+                                    14;
+                            }
+
+
+                            map.setView(
+                                [
+                                    latitude,
+                                    longitude
+                                ],
+                                zoomLevel
+                            );
+
+
+                            /*
+                             * IMPORTANT:
+                             *
+                             * Browser location is only a
+                             * reference point.
+                             *
+                             * It is NOT automatically saved
+                             * as the exact shop location.
+                             */
+
+                            latitudeInput.value =
+                                "";
+
+                            longitudeInput.value =
+                                "";
+
+
+                            if (
+                                accuracy <= 25
+                            ) {
+
+                                selectedLocationText.textContent =
+                                    "Your current location was found with approximately "
+                                    +
+                                    Math.round(
+                                        accuracy
+                                    )
+                                    +
+                                    " m accuracy. Click the exact shop location on the map to confirm it.";
+
+                            }
+                            else if (
+                                accuracy <= 100
+                            ) {
+
+                                selectedLocationText.textContent =
+                                    "Your current location was found with approximately "
+                                    +
+                                    Math.round(
+                                        accuracy
+                                    )
+                                    +
+                                    " m accuracy. Verify the shop location and click the exact position on the map.";
+
+                            }
+                            else {
+
+                                selectedLocationText.textContent =
+                                    "Your current location has approximately "
+                                    +
+                                    Math.round(
+                                        accuracy
+                                    )
+                                    +
+                                    " m accuracy. It may not represent the exact shop. Please click the exact shop location on the map.";
+                            }
 
                         },
 
@@ -2021,8 +2304,45 @@ document.addEventListener(
                             );
 
 
-                            selectedLocationText.textContent =
-                                "Current location could not be accessed. Please select the exact shop location manually on the map.";
+                            latitudeInput.value =
+                                "";
+
+                            longitudeInput.value =
+                                "";
+
+
+                            if (
+                                error.code ===
+                                error.PERMISSION_DENIED
+                            ) {
+
+                                selectedLocationText.textContent =
+                                    "Location permission was denied. Please allow location access or click the exact shop location on the map.";
+
+                            }
+                            else if (
+                                error.code ===
+                                error.POSITION_UNAVAILABLE
+                            ) {
+
+                                selectedLocationText.textContent =
+                                    "Your current location could not be determined. Please click the exact shop location on the map.";
+
+                            }
+                            else if (
+                                error.code ===
+                                error.TIMEOUT
+                            ) {
+
+                                selectedLocationText.textContent =
+                                    "Location request timed out. Please try again or click the exact shop location on the map.";
+
+                            }
+                            else {
+
+                                selectedLocationText.textContent =
+                                    "Unable to get your current location. Please click the exact shop location on the map.";
+                            }
 
                         },
 
@@ -2032,17 +2352,15 @@ document.addEventListener(
                                 true,
 
                             timeout:
-                                15000,
+                                20000,
 
                             maximumAge:
                                 0
                         }
-
                     );
 
                 }
             );
-
         }
 
 
@@ -2052,7 +2370,7 @@ document.addEventListener(
 
         const complaintForm =
             document.querySelector(
-                ".complaint-form"
+                "form"
             );
 
 
@@ -2064,87 +2382,31 @@ document.addEventListener(
                 "submit",
                 event => {
 
+                    const latitude =
+                        latitudeInput.value.trim();
 
-                    /* -----------------------------------------
-                       EXACT LOCATION REQUIRED
-                    ----------------------------------------- */
+                    const longitude =
+                        longitudeInput.value.trim();
+
 
                     if (
-                        !latitudeInput.value
+                        !latitude
                         ||
-                        !longitudeInput.value
+                        !longitude
                     ) {
 
                         event.preventDefault();
 
 
                         selectedLocationText.textContent =
-                            "Please click the exact shop location on the map before submitting.";
-
-
-                        document
-                            .getElementById(
-                                "locationMap"
-                            )
-                            .scrollIntoView(
-                                {
-                                    behavior:
-                                        "smooth",
-
-                                    block:
-                                        "center"
-                                }
-                            );
+                            "Please click the exact shop location on the map before submitting your complaint.";
 
 
                         return;
                     }
 
-
-                    /* -----------------------------------------
-                       VALIDATE COORDINATES
-                    ----------------------------------------- */
-
-                    const latitude =
-                        parseFloat(
-                            latitudeInput.value
-                        );
-
-
-                    const longitude =
-                        parseFloat(
-                            longitudeInput.value
-                        );
-
-
-                    if (
-                        Number.isNaN(
-                            latitude
-                        )
-                        ||
-                        Number.isNaN(
-                            longitude
-                        )
-                    ) {
-
-                        event.preventDefault();
-
-
-                        latitudeInput.value =
-                            "";
-
-                        longitudeInput.value =
-                            "";
-
-
-                        selectedLocationText.textContent =
-                            "Invalid shop coordinates. Please select the exact shop location on the map again.";
-
-                    }
-
                 }
             );
-
         }
 
 
@@ -2161,12 +2423,9 @@ document.addEventListener(
             500
         );
 
-
     }
 );
 
 </script>
-
-
 </body>
 </html>
